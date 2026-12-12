@@ -67,9 +67,14 @@ export function isThirdPartyExpense(tx: ClassifiableTransaction): boolean {
  *
  * É o conceito certo para "quanto eu gastei": alimenta os gastos por categoria
  * da Visão Geral e a parte própria das faturas.
+ * O pagamento da fatura liquida as compras já registradas.
  */
 export function isOwnExpense(tx: ClassifiableTransaction): boolean {
-  return isExpenseTransaction(tx) && !tx.personId
+  return (
+    tx.type !== TransactionType.INVOICE_PAYMENT &&
+    isExpenseTransaction(tx) &&
+    !tx.personId
+  )
 }
 
 /** Um estorno, que devolve dinheiro de uma compra anterior. */

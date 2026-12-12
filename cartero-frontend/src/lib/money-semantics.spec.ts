@@ -3,6 +3,7 @@ import { TransactionType } from '@/types'
 import {
   breakdownExpenses,
   expenseSignedAmount,
+  isExpenseTransaction,
   isIncomeTransaction,
   isOwnExpense,
   isThirdPartyExpense,
@@ -44,6 +45,14 @@ describe('Classificação de um lançamento', () => {
 
     expect(isOwnExpense(own)).toBe(true)
     expect(isThirdPartyExpense(own)).toBe(false)
+  })
+
+  it('conta a compra no cartão como gasto próprio e a quitação como movimentação', () => {
+    const purchase = tx({ type: TransactionType.CREDIT_CARD, amount: 100 })
+    const payment = tx({ type: TransactionType.INVOICE_PAYMENT, amount: 100 })
+
+    expect([purchase, payment].filter(isOwnExpense)).toEqual([purchase])
+    expect(isExpenseTransaction(payment)).toBe(true)
   })
 
   it('gasto com pessoa é third-party, não own', () => {
