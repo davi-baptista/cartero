@@ -29,17 +29,19 @@ import { NavigationProgress } from '@/components/ui/navigation-progress'
 import { MonthNav, MonthPeriodProvider, useMonthPeriod } from '@/components/month-nav'
 import { SubscriptionRunner } from '@/components/subscription-runner'
 import { getNavigationGroup, navSections } from '@/lib/dashboard-navigation'
+import { CarteroBrand } from '@/components/cartero-brand'
+import { DashboardMobileNav } from '@/components/dashboard-mobile-nav'
 import Image from 'next/image'
 
 function SidebarNav({ pathname }: { pathname: string }) {
   const { isMobile, setOpenMobile } = useSidebar()
 
   return (
-    <SidebarContent>
+    <SidebarContent className="gap-3 px-2 group-data-[collapsible=icon]:px-0">
       {navSections.map(({ label: groupLabel, items }) => (
         <SidebarGroup key={items[0].href} className="py-1.5">
           {groupLabel && (
-            <SidebarGroupLabel>{groupLabel.toLocaleUpperCase('pt-BR')}</SidebarGroupLabel>
+            <SidebarGroupLabel>{groupLabel}</SidebarGroupLabel>
           )}
           <SidebarGroupContent>
           <SidebarMenu className="gap-0.5">
@@ -65,7 +67,9 @@ function SidebarNav({ pathname }: { pathname: string }) {
                   <SidebarMenuButton
                     render={active ? <button type="button" /> : <Link href={href} />}
                     isActive={active}
+                    aria-current={active ? 'page' : undefined}
                     tooltip={label}
+                    className="h-10 gap-2.5 px-3 font-semibold text-muted-foreground data-active:font-bold data-active:text-sidebar-accent-foreground data-active:[&>svg]:text-sidebar-primary"
                     onClick={() => {
                       if (isMobile) setOpenMobile(false)
                     }}
@@ -109,14 +113,16 @@ function ProfileLink({ initials, name, email }: { initials: string; name: string
 function SidebarToggle() {
   const { state, toggleSidebar } = useSidebar()
   const isExpanded = state === 'expanded'
+  const label = isExpanded ? 'Recolher menu' : 'Expandir menu'
   return (
     <Button
       variant="ghost"
       size="icon-sm"
       onClick={toggleSidebar}
-      aria-label={isExpanded ? 'Recolher menu' : 'Expandir menu'}
-      title={isExpanded ? 'Recolher menu' : 'Expandir menu'}
-      className="text-muted-foreground hover:text-foreground"
+      aria-label={label}
+      aria-expanded={isExpanded}
+      title={label}
+      className="hidden text-muted-foreground hover:text-foreground md:inline-flex"
     >
       {isExpanded ? (
         <ChevronLeft className="size-4" />
@@ -175,14 +181,12 @@ function HeaderMonthNav({ pathname }: { pathname: string }) {
       viewport.scrollTo({ top, behavior: 'smooth' })
     })
   }
-  // No mobile o nome da página sai da barra, então o seletor ocupa o espaço
-  // livre centralizado; no desktop ele volta a encostar à direita.
   return (
     <MonthNav
       period={period}
       onChange={handlePeriodChange}
       compact
-      className="mx-auto sm:ml-auto sm:mr-0"
+      className="ml-auto rounded-lg border bg-card p-0.5"
     />
   )
 }
@@ -269,27 +273,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       <NavigationProgress />
       <SubscriptionRunner />
       <div data-slot="dashboard-root" className="flex h-dvh min-h-0 w-full overflow-hidden">
-        <Sidebar collapsible="icon">
+        <Sidebar collapsible="icon" desktopOnly>
           {/* Brand */}
-          <SidebarHeader className="px-4 py-5 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-4">
-            <div className="flex items-center group-data-[collapsible=icon]:justify-center">
-              <Image
-                src="/logo-vertical-sem-nome.png"
-                alt="Cartero"
-                width={28}
-                height={28}
-                className="size-7 shrink-0 object-contain group-data-[collapsible=icon]:block hidden"
-                unoptimized
-              />
-              <Image
-                src="/logo-horizontal.png"
-                alt="Cartero"
-                width={112}
-                height={28}
-                className="h-7 w-auto object-contain group-data-[collapsible=icon]:hidden"
-                unoptimized
-              />
-            </div>
+          <SidebarHeader className="px-6 pt-6 pb-5 group-data-[collapsible=icon]:px-0 group-data-[collapsible=icon]:py-4">
+            <CarteroBrand className="group-data-[collapsible=icon]:justify-center" />
           </SidebarHeader>
 
           {/* Navigation */}
@@ -320,10 +307,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div
             ref={dashboardScrollRef}
             data-slot="dashboard-scroll-viewport"
-            className="min-h-0 flex-1 overflow-y-auto"
+            className="min-h-0 flex-1 overflow-y-auto subtle-scrollbar"
           >
             <TimezoneMismatchNotice />
-            <header className="flex h-14 shrink-0 items-center gap-2 border-b px-4 sm:gap-3">
+            <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-sidebar px-4 sm:gap-3 sm:px-6">
               <SidebarToggle />
               <Image
                 src="/logo-vertical-sem-nome.png"
@@ -336,15 +323,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               {currentPageLabel && (
                 <>
                   <div className="hidden h-4 w-px shrink-0 bg-border sm:block" aria-hidden />
-                  <span className="hidden truncate text-sm font-medium sm:block">
+                  <span className="hidden truncate text-sm font-medium text-muted-foreground sm:block">
                     {currentPageLabel}
                   </span>
                 </>
               )}
               <HeaderMonthNav pathname={pathname} />
             </header>
-            <main className="min-w-0 p-6">{children}</main>
+            <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-7 sm:py-8 lg:px-9">{children}</main>
           </div>
+          <DashboardMobileNav pathname={pathname} onLogout={logout} />
         </div>
       </div>
     </SidebarProvider>

@@ -47,6 +47,7 @@ import {
 } from '@/lib/bank-invoice-selection'
 import { useMonthPeriod, type MonthPeriod } from '@/components/month-nav'
 import { useDetailNavigation } from '@/lib/detail-navigation'
+import { useRequestedCreation } from '@/lib/use-requested-creation'
 import { InvoiceDetailsDrawer } from '@/components/invoice-details-drawer'
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -355,6 +356,11 @@ export default function BanksPage() {
 
   const [sheetOpen, setSheetOpen] = useState(false)
   const [editBank, setEditBank] = useState<Bank | null>(null)
+  const openNewBank = () => {
+    setEditBank(null)
+    setSheetOpen(true)
+  }
+  useRequestedCreation(openNewBank)
   const [deleteTarget, setDeleteTarget] = useState<Bank | null>(null)
   const [tab, setTab] = useState<'active' | 'archived'>('active')
   const [emptyBankId, setEmptyBankId] = useState<string | null>(null)
@@ -623,10 +629,7 @@ export default function BanksPage() {
         />
         <Button
           className="shrink-0"
-          onClick={() => {
-            setEditBank(null)
-            setSheetOpen(true)
-          }}
+          onClick={openNewBank}
         >
           <Plus className="size-4" />
           Novo banco
@@ -770,10 +773,7 @@ export default function BanksPage() {
               variant="outline"
               size="sm"
               className="mt-5"
-              onClick={() => {
-                setEditBank(null)
-                setSheetOpen(true)
-              }}
+              onClick={openNewBank}
             >
               <Plus className="size-3.5" />
               Adicionar banco

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Plus } from 'lucide-react'
+import { ArrowDownLeft, ArrowLeft, ArrowUpRight, ChevronDown, ChevronRight, HandCoins, Plus, Receipt } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Label } from '@/components/ui/label'
 import {
@@ -59,6 +59,52 @@ const TARGETS: Record<AddIntent, Array<{ target: MovementAddTarget; title: strin
     { target: 'receivable', title: 'Vou receber' },
     { target: 'debt', title: 'Vou pagar' },
   ],
+}
+
+const QUICK_TARGETS = [
+  { target: 'expense', label: 'Despesa', icon: ArrowUpRight, tone: 'bg-accent text-accent-foreground' },
+  { target: 'income', label: 'Receita', icon: ArrowDownLeft, tone: 'bg-receivable/10 text-receivable' },
+  { target: 'debt', label: 'Conta a pagar', icon: Receipt, tone: 'bg-pending/10 text-pending' },
+  { target: 'receivable', label: 'Valor a receber', icon: HandCoins, tone: 'bg-receivable/10 text-receivable' },
+] as const
+
+const OTHER_CREATIONS = [
+  { href: '/recurring', label: 'Recorrência' },
+  { href: '/banks', label: 'Banco' },
+  { href: '/persons', label: 'Pessoa' },
+  { href: '/categories', label: 'Categoria' },
+] as const
+
+function QuickCreateChoices({ onSelect, onOpenRegistration }: {
+  onSelect: (target: MovementAddTarget) => void
+  onOpenRegistration: (href: string) => void
+}) {
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-2.5">
+        {QUICK_TARGETS.map(({ target, label, icon: Icon, tone }) => (
+          <button key={target} type="button" onClick={() => onSelect(target)} className="flex min-h-16 items-center gap-2.5 rounded-xl border bg-card px-2.5 py-2 text-left text-sm leading-tight font-bold transition-colors hover:border-primary/40 hover:bg-accent/35 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring">
+            <Icon className={cn('size-8 shrink-0 rounded-lg p-1.5', tone)} aria-hidden="true" />
+            {label}
+          </button>
+        ))}
+      </div>
+      <details className="group rounded-xl border px-3">
+        <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 rounded-lg text-sm font-bold focus-visible:outline-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden">
+          Outros cadastros
+          <ChevronDown className="size-4 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true" />
+        </summary>
+        <div className="divide-y divide-border border-t pb-1">
+          {OTHER_CREATIONS.map(({ href, label }) => (
+            <button key={href} type="button" onClick={() => onOpenRegistration(href)} className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg px-1 text-left text-sm font-semibold hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring">
+              {label}
+              <ChevronRight className="size-4 text-muted-foreground" aria-hidden="true" />
+            </button>
+          ))}
+        </div>
+      </details>
+    </>
+  )
 }
 
 function DecisionQuestions({
@@ -135,11 +181,11 @@ function DecisionQuestions({
   )
 }
 
-export function MovementsAddFlow() {
+export function MovementsAddFlow({ mobileDock = false }: { mobileDock?: boolean }) {
   const pathname = usePathname()
   const router = useRouter()
   const searchParams = useSearchParams()
-  const routeAddTarget = parseMovementAddTarget(searchParams.get('add'))
+  const routeAddTarget = mobileDock ? null : parseMovementAddTarget(searchParams.get('add'))
   const { user } = useAuth()
   const [open, setOpen] = useState(false)
   const [intent, setIntent] = useState<AddIntent | null>(null)
@@ -179,6 +225,7 @@ export function MovementsAddFlow() {
   }
 
   const handleOpenChange = (nextOpen: boolean) => {
+    if (mobileDock && !nextOpen && isSaving) return
     if (nextOpen) resetDecisions()
     setOpen(nextOpen)
   }
@@ -194,17 +241,34 @@ export function MovementsAddFlow() {
   const handleCreated = () => {
     const target = pendingCreateTarget.current
     if (!target) return
-    pendingDestination.current = movementPostCreateDestination(
-      target,
-      pathname,
-      searchParams.toString(),
-    )
+    if (!mobileDock) {
+      pendingDestination.current = movementPostCreateDestination(
+        target,
+        pathname,
+        searchParams.toString(),
+      )
+    }
     setOpen(false)
   }
 
-  const transactionMutation = useCreateTransactionMutation(handleCreated)
+  const transactionMutation = useCreateTransactionMutation()
   const debtMutation = useCreateDebtMutation(handleCreated)
   const receivableMutation = useCreateReceivableMutation(handleCreated)
+  const isSaving = transactionMutation.isPending || debtMutation.isPending || receivableMutation.isPending
+
+  const selectQuickTarget = (target: MovementAddTarget) => {
+    const happened = target === 'expense' || target === 'income'
+    setIntent(happened ? 'happened' : 'upcoming')
+    setTransactionKind(happened ? target : null)
+    setSelectedTarget(happened ? null : target)
+  }
+
+  const openRegistration = (href: string) => {
+    const params = new URLSearchParams(pathname === href ? searchParams.toString() : '')
+    params.set('criar', '1')
+    pendingDestination.current = `${href}?${params}`
+    setOpen(false)
+  }
 
   const handleIntentChange = (nextIntent: AddIntent) => {
     if (intent !== nextIntent) {
@@ -233,6 +297,7 @@ export function MovementsAddFlow() {
     : intent === 'upcoming'
       ? selectedTarget
       : null
+  const quickLabel = QUICK_TARGETS.find(({ target }) => target === activeTarget)?.label
 
   const handleTransactionSubmit = async (data: Parameters<typeof transactionMutation.mutateAsync>[0]) => {
     pendingCreateTarget.current = transactionKind
@@ -255,17 +320,31 @@ export function MovementsAddFlow() {
       onOpenChange={handleOpenChange}
       onOpenChangeComplete={handleOpenChangeComplete}
     >
-      <SheetTrigger render={<Button><Plus aria-hidden="true" />Adicionar</Button>} />
-      <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md" showCloseButton>
-        <SheetHeader className="shrink-0 gap-1 border-b border-border px-6 py-5 pr-14">
-          <SheetTitle className="text-lg leading-snug">Adicionar movimentação</SheetTitle>
+      <SheetTrigger render={mobileDock ? (
+        <Button aria-label="Adicionar" className="mx-1 size-12 rounded-xl p-0"><Plus className="size-6" aria-hidden="true" /></Button>
+      ) : (
+        <Button className="hidden md:inline-flex"><Plus aria-hidden="true" />Adicionar</Button>
+      )} />
+      <SheetContent
+        side={mobileDock ? 'bottom' : 'right'}
+        className={cn('flex w-full flex-col gap-0 p-0', mobileDock
+          ? 'max-h-[92dvh] rounded-t-2xl pb-[env(safe-area-inset-bottom)]'
+          : 'sm:max-w-md', mobileDock && activeTarget && 'data-[side=bottom]:h-[92dvh]')}
+        showCloseButton
+      >
+        <SheetHeader className="shrink-0 gap-1 border-b border-border px-5 py-5 pr-14 sm:px-6">
+          <SheetTitle className="text-lg leading-snug font-extrabold">{mobileDock ? quickLabel ?? 'Adicionar' : 'Adicionar movimentação'}</SheetTitle>
           <SheetDescription>
             {activeTarget ? TARGET_DESCRIPTIONS[activeTarget] : intent ? INTENT_DESCRIPTIONS[intent] : 'Escolha uma opção para continuar.'}
           </SheetDescription>
         </SheetHeader>
 
-        <div className={cn(DRAWER_SCROLL_REGION_CLASS, 'flex flex-col gap-4 px-6 py-5')}>
-          {decisionQuestions}
+        <div className={cn(DRAWER_SCROLL_REGION_CLASS, 'flex flex-col gap-4 py-5', mobileDock ? 'px-4' : 'px-6')}>
+          {mobileDock ? activeTarget ? (
+            <Button variant="ghost" type="button" className="h-11 self-start px-2" onClick={resetDecisions} disabled={isSaving}>
+              <ArrowLeft aria-hidden="true" /> Tipos de registro
+            </Button>
+          ) : <QuickCreateChoices onSelect={selectQuickTarget} onOpenRegistration={openRegistration} /> : decisionQuestions}
 
         {activeTarget && footerHost && (activeTarget === 'expense' || activeTarget === 'income' ? (
           <TransactionSheet
@@ -274,6 +353,7 @@ export function MovementsAddFlow() {
             onOpenChange={handleOpenChange}
             editTarget={null}
             onSubmit={handleTransactionSubmit}
+            onCreateComplete={handleCreated}
             timeZone={user?.timeZone}
             initialKind={activeTarget}
             embedded
@@ -312,11 +392,11 @@ export function MovementsAddFlow() {
           <div className="shrink-0 border-t border-border">
             <div ref={setFooterHost} className="contents" />
           </div>
-        ) : (
+        ) : !mobileDock ? (
           <SheetFooter className="shrink-0 border-t border-border px-6 py-4">
             <SheetClose render={<Button type="button" variant="outline">Cancelar</Button>} />
           </SheetFooter>
-        )}
+        ) : null}
       </SheetContent>
     </Sheet>
   )

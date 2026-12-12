@@ -21,6 +21,7 @@ import { CategorySheet, type CategoryFormData } from './category-sheet'
 import { getCategories, createCategory, updateCategory, deleteCategory } from '@/services/categories.service'
 import { apiErrorMessage } from '@/lib/api-error'
 import { resolveCategoryIcon } from '@/lib/category-icons'
+import { useRequestedCreation } from '@/lib/use-requested-creation'
 import type { Category } from '@/types'
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
@@ -135,6 +136,11 @@ export default function CategoriesPage() {
 
   const [sheetOpen, setSheetOpen] = useState(false)
   const [editCategory, setEditCategory] = useState<Category | null>(null)
+  const openNewCategory = () => {
+    setEditCategory(null)
+    setSheetOpen(true)
+  }
+  useRequestedCreation(openNewCategory)
   const [deleteTarget, setDeleteTarget] = useState<Category | null>(null)
   const [showSystem, setShowSystem] = useState(false)
 
@@ -172,7 +178,7 @@ export default function CategoriesPage() {
       updateCategory(id, {
         name: data.name,
         color: data.color || undefined,
-        icon: data.icon || undefined,
+        icon: data.icon || null,
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['categories'] })
@@ -215,14 +221,11 @@ export default function CategoriesPage() {
           title="Categorias"
           description="Organize seus gastos por categoria"
           infoLabel="Sobre Categorias"
-          infoContent="Use categorias para identificar seus gastos nas movimentações e acompanhar a distribuição por categoria na Visão Geral. Algumas categorias são mantidas pelo Cartero."
+          infoContent="Use categorias para identificar seus gastos nas movimentações e acompanhar a distribuição por categoria no Início. Algumas categorias são mantidas pelo Cartero."
         />
         <Button
           className="shrink-0"
-          onClick={() => {
-            setEditCategory(null)
-            setSheetOpen(true)
-          }}
+          onClick={openNewCategory}
         >
           <Plus className="size-4" />
           Nova categoria

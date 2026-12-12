@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs'
 import { navSections, getNavigationGroup } from './dashboard-navigation'
 
 const layout = readFileSync(new URL('../app/(dashboard)/layout.tsx', import.meta.url), 'utf8')
+const mobileNav = readFileSync(new URL('../components/dashboard-mobile-nav.tsx', import.meta.url), 'utf8')
 
 describe('dashboard navigation grouping', () => {
   it('uses the approved taxonomy as one sidebar authority', () => {
@@ -13,11 +14,11 @@ describe('dashboard navigation grouping', () => {
       ['Contas', ['/banks', '/persons']],
       ['Organização', ['/categories']],
     ])
-    expect(navSections[0].items[0].label).toBe('Visão Geral')
+    expect(navSections[0].items[0].label).toBe('Início')
 
     expect(layout).toContain('navSections.map(')
     expect(layout).toContain('groupLabel && (')
-    expect(layout).toContain('<SidebarGroupLabel>{groupLabel.toLocaleUpperCase(')
+    expect(layout).toContain('<SidebarGroupLabel>{groupLabel}</SidebarGroupLabel>')
     expect(layout).toContain('isNavItemActive(href, pathname)')
     expect(layout).toContain('tooltip={label}')
     expect(layout).toContain('<Icon className="size-4" />')
@@ -48,11 +49,15 @@ describe('dashboard navigation grouping', () => {
     expect(getNavigationGroup(path)).toBe(group)
   })
 
-  it('keeps profile separate and the chevron as the sidebar toggle', () => {
+  it('keeps profile separate and uses viewport-appropriate sidebar controls', () => {
     expect(layout).toContain("pathname === '/profile' ? 'Meu perfil' : undefined")
     expect(layout).toContain('onClick={toggleSidebar}')
     expect(layout).toContain("'Recolher menu' : 'Expandir menu'")
     expect(layout).not.toContain('router.back()')
-    expect(layout).toContain('hidden truncate text-sm font-medium sm:block')
+    expect(layout).toContain('hidden truncate text-sm font-medium text-muted-foreground sm:block')
+    expect(layout).toContain('md:inline-flex')
+    expect(layout).toContain('<DashboardMobileNav pathname={pathname} onLogout={logout} />')
+    expect(mobileNav).toContain('aria-label="Mais opções"')
+    expect(mobileNav).toContain('<MovementsAddFlow mobileDock />')
   })
 })

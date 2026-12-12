@@ -37,7 +37,6 @@ describe('Budget V2 contract and movement', () => {
     expect(layout).toContain("pathname.startsWith('/budget') && budgetAllTime")
     expect(layout).toContain('if (!scoped) return null')
     expect(page).not.toContain('Valores registrados no perÃ­odo.')
-    expect(page).toContain('Uma visão do que entrou, saiu e ainda está pendente no Cartero.')
     for (const label of ['Entradas registradas', 'Saídas registradas', 'Balanço registrado']) {
       expect(page).toContain(label)
     }
@@ -49,18 +48,16 @@ describe('Budget V2 contract and movement', () => {
     expect(page).not.toContain('w-full sm:w-44')
     expect(page).not.toContain('w-[72%]')
     expect(page).not.toContain('border-b-[4px]')
-    expect(page).toContain('flex min-w-0 flex-col items-center')
     expect(page).not.toContain('<Card')
     expect(page).toContain(BudgetV2PeriodPreset.MONTH)
     expect(page).toContain(BudgetV2PeriodPreset.ALL_TIME)
     expect(layout).toContain("  '/budget',")
   })
 
-  it('uses the compact 2-plus-1 metric grid with a narrow-screen fallback', () => {
-    expect(page).toContain('relative grid grid-cols-1 gap-x-3 gap-y-4 pt-2 min-[375px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 sm:pt-3')
-    expect(page).toContain('min-[375px]:col-span-2 sm:col-span-1')
-    expect(page).toContain('className="space-y-3"')
-    expect(page).toContain('className="space-y-5 sm:space-y-7"')
+  it('keeps balance and cash flows in separately labeled sections of the responsive summary', () => {
+    expect(page).toContain('lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]')
+    expect(page).toContain('aria-labelledby="budget-balance-title"')
+    expect(page).toContain('aria-labelledby="budget-movement-title"')
     expect(page).toContain('className="grid gap-x-4 gap-y-7 sm:grid-cols-2 sm:gap-4"')
     expect(page).toContain('className="space-y-8 sm:space-y-7"')
   })
@@ -69,15 +66,9 @@ describe('Budget V2 contract and movement', () => {
     expect(page).toContain('budget.pending.inflow')
     expect(page).toContain('budget.pending.outflow')
     expect(page).toContain('budget.resultAfterPending')
-    expect(page).toContain('pendentes')
+    expect(page).toContain('formatBudgetMoney(pending)')
     expect(page).toContain('Resultado após pendências')
     expect(page).toContain('aria-hidden="true"')
-    expect(page).toContain('sm:text-base')
-    expect(page).toContain('left-1/2 top-[calc(50%-0.5rem)]')
-    expect(page).toContain('text-base font-medium text-muted-foreground min-[375px]:block sm:hidden')
-    expect(page).toContain('sm:hidden mt-1')
-    expect(page).toContain('−')
-    expect(page).toContain('=')
     expect(page).not.toContain('Diferença em aberto')
     expect(page).not.toContain('budget.realized.inflow +')
     expect(page).not.toContain('budget.realized.outflow +')
@@ -104,8 +95,8 @@ describe('Budget V2 unified composition', () => {
   })
 
   it('separates registered and upcoming groups in both columns', () => {
-    expect(page).toContain('REGISTRADO NO PERÍODO')
-    expect(page).toContain('A VENCER NO PERÍODO')
+    expect(page).toContain('Registrado no período')
+    expect(page).toContain('A vencer no período')
     for (const field of [
       'manualIncome',
       'receivableReceipts',

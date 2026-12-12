@@ -6,227 +6,287 @@
     "colorMeta": {
       "background": {
         "role": "neutral",
-        "displayName": "Near-Void",
-        "canonical": "oklch(0.145 0 0)",
+        "displayName": "Canvas mineral",
+        "canonical": "#f4f4f1",
         "tonalRamp": [
-          "oklch(0.08 0 0)",
-          "oklch(0.145 0 0)",
-          "oklch(0.205 0 0)",
-          "oklch(0.269 0 0)",
-          "oklch(0.370 0 0)",
-          "oklch(0.500 0 0)",
-          "oklch(0.640 0 0)",
-          "oklch(0.820 0 0)"
+          "#444049",
+          "#6d6a70",
+          "#a19fa2",
+          "#cfcecd",
+          "#f4f4f1",
+          "#f7f7f4",
+          "#fafaf9",
+          "#fcfcfc"
         ]
       },
       "surface": {
         "role": "neutral",
-        "displayName": "Elevated Surface",
-        "canonical": "oklch(0.205 0 0)",
+        "displayName": "Painel",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "oklch(0.08 0 0)",
-          "oklch(0.145 0 0)",
-          "oklch(0.205 0 0)",
-          "oklch(0.269 0 0)",
-          "oklch(0.370 0 0)",
-          "oklch(0.500 0 0)",
-          "oklch(0.640 0 0)",
-          "oklch(0.820 0 0)"
+          "#46414b",
+          "#716e75",
+          "#a8a6aa",
+          "#d8d7d9",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
         ]
       },
       "primary": {
         "role": "primary",
-        "displayName": "Confident Indigo",
-        "canonical": "oklch(0.640 0.210 272)",
+        "displayName": "Violeta",
+        "canonical": "#5236b6",
         "tonalRamp": [
-          "oklch(0.150 0.050 272)",
-          "oklch(0.240 0.090 272)",
-          "oklch(0.330 0.130 272)",
-          "oklch(0.420 0.170 272)",
-          "oklch(0.510 0.190 272)",
-          "oklch(0.580 0.200 272)",
-          "oklch(0.640 0.210 272)",
-          "oklch(0.750 0.150 272)"
+          "#2c2340",
+          "#35285c",
+          "#402d7e",
+          "#4a329d",
+          "#5236b6",
+          "#7d68c8",
+          "#b1a5de",
+          "#d4cded"
         ]
       },
       "destructive": {
         "role": "semantic",
-        "displayName": "Ledger Red",
-        "canonical": "oklch(0.704 0.191 22.216)",
+        "displayName": "Atraso ou erro",
+        "canonical": "#a7344c",
         "tonalRamp": [
-          "oklch(0.150 0.060 22)",
-          "oklch(0.250 0.090 22)",
-          "oklch(0.350 0.120 22)",
-          "oklch(0.450 0.150 22)",
-          "oklch(0.550 0.170 22)",
-          "oklch(0.640 0.185 22)",
-          "oklch(0.704 0.191 22)",
-          "oklch(0.820 0.110 22)"
+          "#382330",
+          "#522737",
+          "#732c3f",
+          "#903046",
+          "#a7344c",
+          "#bd6779",
+          "#d7a4ae",
+          "#e9ccd2"
         ]
       },
       "positive": {
         "role": "semantic",
-        "displayName": "Income Green",
-        "canonical": "oklch(0.600 0.150 145)",
+        "displayName": "Receita",
+        "canonical": "#23654d",
         "tonalRamp": [
-          "oklch(0.150 0.050 145)",
-          "oklch(0.230 0.080 145)",
-          "oklch(0.320 0.110 145)",
-          "oklch(0.420 0.130 145)",
-          "oklch(0.520 0.140 145)",
-          "oklch(0.600 0.150 145)",
-          "oklch(0.690 0.130 145)",
-          "oklch(0.800 0.090 145)"
+          "#252a30",
+          "#243837",
+          "#24493f",
+          "#235947",
+          "#23654d",
+          "#5a8c7a",
+          "#9cbaaf",
+          "#c8d8d2"
         ]
       },
       "status-open": {
         "role": "semantic",
-        "displayName": "Open Blue",
-        "canonical": "oklch(0.600 0.170 220)",
+        "displayName": "Fatura aberta",
+        "canonical": "#5236b6",
         "tonalRamp": [
-          "oklch(0.150 0.060 220)",
-          "oklch(0.240 0.090 220)",
-          "oklch(0.330 0.120 220)",
-          "oklch(0.430 0.145 220)",
-          "oklch(0.520 0.160 220)",
-          "oklch(0.600 0.170 220)",
-          "oklch(0.700 0.140 220)",
-          "oklch(0.820 0.090 220)"
+          "#2c2340",
+          "#35285c",
+          "#402d7e",
+          "#4a329d",
+          "#5236b6",
+          "#7d68c8",
+          "#b1a5de",
+          "#d4cded"
         ]
       },
       "status-closed": {
         "role": "semantic",
-        "displayName": "Closure Amber",
-        "canonical": "oklch(0.720 0.150 60)",
+        "displayName": "Fatura fechada",
+        "canonical": "#895411",
         "tonalRamp": [
-          "oklch(0.200 0.060 60)",
-          "oklch(0.300 0.090 60)",
-          "oklch(0.400 0.115 60)",
-          "oklch(0.500 0.130 60)",
-          "oklch(0.600 0.140 60)",
-          "oklch(0.680 0.148 60)",
-          "oklch(0.720 0.150 60)",
-          "oklch(0.840 0.100 60)"
+          "#342827",
+          "#483222",
+          "#613f1b",
+          "#774b16",
+          "#895411",
+          "#a67f4c",
+          "#cab294",
+          "#e2d4c4"
         ]
       },
       "surface-muted": {
         "role": "neutral",
-        "displayName": "Elevated Graphite",
-        "canonical": "oklch(0.269 0 0)",
+        "displayName": "Superfície suave",
+        "canonical": "#efedf0",
         "tonalRamp": [
-          "oklch(0.150 0 0)",
-          "oklch(0.205 0 0)",
-          "oklch(0.269 0 0)",
-          "oklch(0.400 0 0)",
-          "oklch(0.556 0 0)",
-          "oklch(0.708 0 0)",
-          "oklch(0.850 0 0)",
-          "oklch(0.985 0 0)"
+          "#433f49",
+          "#6c6870",
+          "#9e9ba1",
+          "#cbc8cd",
+          "#efedf0",
+          "#f3f2f4",
+          "#f8f7f8",
+          "#fbfafb"
         ]
       },
       "foreground": {
         "role": "neutral",
-        "displayName": "Near White",
-        "canonical": "oklch(0.985 0 0)",
+        "displayName": "Tinta escura",
+        "canonical": "#25202b",
         "tonalRamp": [
-          "oklch(0.150 0 0)",
-          "oklch(0.205 0 0)",
-          "oklch(0.269 0 0)",
-          "oklch(0.400 0 0)",
-          "oklch(0.556 0 0)",
-          "oklch(0.708 0 0)",
-          "oklch(0.850 0 0)",
-          "oklch(0.985 0 0)"
+          "#25202b",
+          "#25202b",
+          "#25202b",
+          "#25202b",
+          "#25202b",
+          "#5c5860",
+          "#9d9ba0",
+          "#c8c7ca"
         ]
       },
       "foreground-muted": {
         "role": "neutral",
-        "displayName": "Muted Ash",
-        "canonical": "oklch(0.708 0 0)",
+        "displayName": "Texto secundário",
+        "canonical": "#625b69",
         "tonalRamp": [
-          "oklch(0.150 0 0)",
-          "oklch(0.205 0 0)",
-          "oklch(0.269 0 0)",
-          "oklch(0.400 0 0)",
-          "oklch(0.556 0 0)",
-          "oklch(0.708 0 0)",
-          "oklch(0.850 0 0)",
-          "oklch(0.985 0 0)"
+          "#2e2934",
+          "#3a3541",
+          "#4a4350",
+          "#57505e",
+          "#625b69",
+          "#89848e",
+          "#b8b5bc",
+          "#d8d6da"
         ]
       },
       "border": {
         "role": "neutral",
-        "displayName": "Hairline White",
-        "canonical": "oklch(1 0 0 / 10%)",
+        "displayName": "Divisória",
+        "canonical": "#e1dce5",
         "tonalRamp": [
-          "oklch(0.150 0 0)",
-          "oklch(0.205 0 0)",
-          "oklch(0.269 0 0)",
-          "oklch(0.400 0 0)",
-          "oklch(0.556 0 0)",
-          "oklch(0.708 0 0)",
-          "oklch(0.850 0 0)",
-          "oklch(0.985 0 0)"
+          "#413c47",
+          "#67626c",
+          "#96919b",
+          "#bfbac4",
+          "#e1dce5",
+          "#e8e5ec",
+          "#f2eff3",
+          "#f8f6f8"
         ]
       },
       "input-bg": {
         "role": "neutral",
-        "displayName": "Recessed Field",
-        "canonical": "oklch(1 0 0 / 5%)",
+        "displayName": "Campo",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "oklch(0.150 0 0)",
-          "oklch(0.205 0 0)",
-          "oklch(0.269 0 0)",
-          "oklch(0.400 0 0)",
-          "oklch(0.556 0 0)",
-          "oklch(0.708 0 0)",
-          "oklch(0.850 0 0)",
-          "oklch(0.985 0 0)"
+          "#46414b",
+          "#716e75",
+          "#a8a6aa",
+          "#d8d7d9",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
         ]
       },
       "primary-foreground": {
         "role": "primary",
-        "displayName": "Indigo Contrast",
-        "canonical": "oklch(0.985 0 0)",
+        "displayName": "Texto sobre violeta",
+        "canonical": "#ffffff",
         "tonalRamp": [
-          "oklch(0.150 0 0)",
-          "oklch(0.205 0 0)",
-          "oklch(0.269 0 0)",
-          "oklch(0.400 0 0)",
-          "oklch(0.556 0 0)",
-          "oklch(0.708 0 0)",
-          "oklch(0.850 0 0)",
-          "oklch(0.985 0 0)"
+          "#46414b",
+          "#716e75",
+          "#a8a6aa",
+          "#d8d7d9",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff",
+          "#ffffff"
         ]
       },
       "receivable": {
         "role": "tertiary",
-        "displayName": "Receivable Green",
-        "canonical": "oklch(0.600 0.150 145)",
+        "displayName": "Recebível",
+        "canonical": "#23654d",
         "tonalRamp": [
-          "oklch(0.150 0.040 145)",
-          "oklch(0.240 0.070 145)",
-          "oklch(0.330 0.100 145)",
-          "oklch(0.420 0.130 145)",
-          "oklch(0.510 0.145 145)",
-          "oklch(0.600 0.150 145)",
-          "oklch(0.700 0.170 145)",
-          "oklch(0.850 0.090 145)"
+          "#252a30",
+          "#243837",
+          "#24493f",
+          "#235947",
+          "#23654d",
+          "#5a8c7a",
+          "#9cbaaf",
+          "#c8d8d2"
         ]
       },
       "pending": {
         "role": "tertiary",
-        "displayName": "Pending Amber",
-        "canonical": "oklch(0.720 0.150 60)",
+        "displayName": "Prazo",
+        "canonical": "#895411",
         "tonalRamp": [
-          "oklch(0.150 0.040 60)",
-          "oklch(0.250 0.070 60)",
-          "oklch(0.350 0.100 60)",
-          "oklch(0.450 0.125 60)",
-          "oklch(0.550 0.140 60)",
-          "oklch(0.650 0.150 60)",
-          "oklch(0.720 0.150 60)",
-          "oklch(0.860 0.090 60)"
+          "#342827",
+          "#483222",
+          "#613f1b",
+          "#774b16",
+          "#895411",
+          "#a67f4c",
+          "#cab294",
+          "#e2d4c4"
+        ]
+      },
+      "sidebar": {
+        "role": "neutral",
+        "displayName": "Navegação",
+        "canonical": "#fcfbfd",
+        "tonalRamp": [
+          "#45414a",
+          "#706d74",
+          "#a6a3a9",
+          "#d5d4d7",
+          "#fcfbfd",
+          "#fdfcfe",
+          "#fefdfe",
+          "#fefefe"
+        ]
+      },
+      "metric": {
+        "role": "neutral",
+        "displayName": "Ameixa",
+        "canonical": "#241833",
+        "tonalRamp": [
+          "#251f2c",
+          "#251d2e",
+          "#241b30",
+          "#241932",
+          "#241833",
+          "#5b5266",
+          "#9c97a3",
+          "#c8c5cc"
+        ]
+      },
+      "metric-foreground": {
+        "role": "neutral",
+        "displayName": "Texto sobre ameixa",
+        "canonical": "#fbf8ff",
+        "tonalRamp": [
+          "#45404b",
+          "#706c75",
+          "#a5a2aa",
+          "#d4d1d9",
+          "#fbf8ff",
+          "#fcfaff",
+          "#fdfcff",
+          "#fefdff"
+        ]
+      },
+      "metric-muted": {
+        "role": "neutral",
+        "displayName": "Texto secundário sobre ameixa",
+        "canonical": "#d2c5e2",
+        "tonalRamp": [
+          "#3f3946",
+          "#625a6b",
+          "#8d8399",
+          "#b3a7c1",
+          "#d2c5e2",
+          "#ddd4e9",
+          "#ebe5f2",
+          "#f4f0f8"
         ]
       }
     },
@@ -294,108 +354,81 @@
       "name": "Primary Button",
       "kind": "button",
       "refersTo": "button-primary",
-      "description": "The singular primary action on any screen. Confident Indigo fill, white text.",
-      "html": "<div style=\"background: oklch(0.145 0 0); padding: 24px; display:flex; gap:8px; border-radius: 8px;\"><button class=\"ds-btn-primary\">Novo lançamento</button><button class=\"ds-btn-primary\" disabled>Desabilitado</button></div>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px; background: oklch(0.640 0.210 272); color: oklch(0.985 0 0); font-size: 0.875rem; font-weight: 500; font-family: Geist, system-ui, sans-serif; border-radius: 10px; border: 1px solid transparent; transition: background 150ms cubic-bezier(0.4,0,0.2,1); cursor: pointer; white-space: nowrap; text-decoration: none; } .ds-btn-primary:hover { background: oklch(0.640 0.210 272 / 80%); } .ds-btn-primary:focus-visible { outline: none; border-color: oklch(0.640 0.210 272); box-shadow: 0 0 0 3px oklch(0.640 0.210 272 / 50%); } .ds-btn-primary:active:not(:disabled) { transform: translateY(1px); } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }"
+      "description": "The singular primary action on any screen. Violet fill, white text.",
+      "html": "<div style=\"background: #f4f4f1; padding: 24px; display:flex; gap:8px; border-radius: 8px;\"><button class=\"ds-btn-primary\">Novo lançamento</button><button class=\"ds-btn-primary\" disabled>Desabilitado</button></div>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 10px; background: #5236b6; color: #ffffff; font-size: 0.875rem; font-weight: 500; font-family: Manrope, system-ui, sans-serif; border-radius: 10px; border: 1px solid transparent; transition: background 150ms cubic-bezier(0.4,0,0.2,1); cursor: pointer; white-space: nowrap; text-decoration: none; } .ds-btn-primary:hover { background: color-mix(in srgb, #5236b6 80%, transparent); } .ds-btn-primary:focus-visible { outline: none; border-color: #5236b6; box-shadow: 0 0 0 3px color-mix(in srgb, #5236b6 50%, transparent); } .ds-btn-primary:active:not(:disabled) { transform: translateY(1px); } .ds-btn-primary:disabled { opacity: 0.5; cursor: not-allowed; pointer-events: none; }"
     },
     {
       "name": "Ghost Button",
       "kind": "button",
       "refersTo": "button-ghost",
       "description": "Navigation-adjacent actions, icon buttons, cancel actions.",
-      "html": "<div style=\"background: oklch(0.145 0 0); padding: 24px; display:flex; gap:8px; border-radius: 8px;\"><button class=\"ds-btn-ghost\">Cancelar</button><button class=\"ds-btn-ghost ds-btn-icon\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"3\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"3\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"3\" y1=\"18\" x2=\"21\" y2=\"18\"/></svg></button></div>",
-      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; background: transparent; color: oklch(0.985 0 0); font-size: 0.875rem; font-weight: 500; font-family: Geist, system-ui, sans-serif; border-radius: 10px; border: 1px solid transparent; transition: background 150ms cubic-bezier(0.4,0,0.2,1); cursor: pointer; } .ds-btn-ghost:hover { background: oklch(0.269 0 0 / 50%); } .ds-btn-ghost:focus-visible { outline: none; border-color: oklch(0.640 0.210 272); box-shadow: 0 0 0 3px oklch(0.640 0.210 272 / 50%); } .ds-btn-icon { width: 32px; padding: 0; }"
+      "html": "<div style=\"background: #f4f4f1; padding: 24px; display:flex; gap:8px; border-radius: 8px;\"><button class=\"ds-btn-ghost\">Cancelar</button><button class=\"ds-btn-ghost ds-btn-icon\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><line x1=\"3\" y1=\"12\" x2=\"21\" y2=\"12\"/><line x1=\"3\" y1=\"6\" x2=\"21\" y2=\"6\"/><line x1=\"3\" y1=\"18\" x2=\"21\" y2=\"18\"/></svg></button></div>",
+      "css": ".ds-btn-ghost { display: inline-flex; align-items: center; justify-content: center; gap: 6px; height: 32px; padding: 0 10px; background: transparent; color: #25202b; font-size: 0.875rem; font-weight: 500; font-family: Manrope, system-ui, sans-serif; border-radius: 10px; border: 1px solid transparent; transition: background 150ms cubic-bezier(0.4,0,0.2,1); cursor: pointer; } .ds-btn-ghost:hover { background: color-mix(in srgb, #efedf0 50%, transparent); } .ds-btn-ghost:focus-visible { outline: none; border-color: #5236b6; box-shadow: 0 0 0 3px color-mix(in srgb, #5236b6 50%, transparent); } .ds-btn-icon { width: 32px; padding: 0; }"
     },
     {
       "name": "Card",
       "kind": "card",
       "refersTo": "card",
       "description": "Container for auth forms, invoice summaries, bank overview. Not for list items.",
-      "html": "<div style=\"background: oklch(0.145 0 0); padding: 24px; border-radius: 8px;\"><div class=\"ds-card\"><div class=\"ds-card-header\"><div class=\"ds-card-title\">Conta Nubank</div><div class=\"ds-card-desc\">Fechamento dia 15 · Vencimento dia 22</div></div><div class=\"ds-card-content\"><span style=\"font-size:1.5rem; font-weight:600; color: oklch(0.985 0 0);\">R$ 2.847,00</span><span style=\"display:block; font-size:0.75rem; color: oklch(0.708 0 0); margin-top: 2px;\">3 transações este mês</span></div></div></div>",
-      "css": ".ds-card { background: oklch(0.205 0 0); border-radius: 14px; outline: 1px solid oklch(1 0 0 / 10%); color: oklch(0.985 0 0); font-family: Geist, system-ui, sans-serif; font-size: 0.875rem; overflow: hidden; } .ds-card-header { padding: 16px 16px 0; } .ds-card-title { font-size: 1rem; font-weight: 500; line-height: 1.4; margin-bottom: 2px; } .ds-card-desc { font-size: 0.875rem; color: oklch(0.708 0 0); } .ds-card-content { padding: 12px 16px 16px; }"
+      "html": "<div style=\"background: #f4f4f1; padding: 24px; border-radius: 8px;\"><div class=\"ds-card\"><div class=\"ds-card-header\"><div class=\"ds-card-title\">Conta Nubank</div><div class=\"ds-card-desc\">Fechamento dia 15 · Vencimento dia 22</div></div><div class=\"ds-card-content\"><span style=\"font-size:1.5rem; font-weight:600; color: #25202b;\">R$ 2.847,00</span><span style=\"display:block; font-size:0.75rem; color: #625b69; margin-top: 2px;\">3 transações este mês</span></div></div></div>",
+      "css": ".ds-card { background: #ffffff; border-radius: 14px; outline: 1px solid oklch(0.9 0.04 272 / 16%); color: #25202b; font-family: Manrope, system-ui, sans-serif; font-size: 0.875rem; overflow: hidden; } .ds-card-header { padding: 16px 16px 0; } .ds-card-title { font-size: 1rem; font-weight: 500; line-height: 1.4; margin-bottom: 2px; } .ds-card-desc { font-size: 0.875rem; color: #625b69; } .ds-card-content { padding: 12px 16px 16px; }"
     },
     {
       "name": "Input Field",
       "kind": "input",
       "refersTo": "input",
       "description": "Text input for forms. Transparent bg, hairline border, indigo focus ring.",
-      "html": "<div style=\"background: oklch(0.145 0 0); padding: 24px; display:flex; flex-direction:column; gap:12px; border-radius: 8px; max-width:280px;\"><div class=\"ds-field\"><label class=\"ds-label\">Valor</label><input class=\"ds-input\" type=\"text\" placeholder=\"R$ 0,00\" /></div><div class=\"ds-field\"><label class=\"ds-label\">Descrição</label><input class=\"ds-input\" type=\"text\" placeholder=\"Ex: Supermercado\" aria-invalid=\"true\" /></div></div>",
-      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; } .ds-label { font-size: 0.75rem; font-weight: 500; font-family: Geist, system-ui, sans-serif; color: oklch(0.985 0 0); } .ds-input { height: 32px; width: 100%; border-radius: 10px; border: 1px solid oklch(0.260 0 0); background: oklch(1 0 0 / 5%); color: oklch(0.985 0 0); font-size: 0.875rem; font-family: Geist, system-ui, sans-serif; padding: 0 10px; outline: none; transition: border-color 150ms, box-shadow 150ms; box-sizing: border-box; } .ds-input::placeholder { color: oklch(0.708 0 0); } .ds-input:focus { border-color: oklch(0.640 0.210 272); box-shadow: 0 0 0 3px oklch(0.640 0.210 272 / 50%); } .ds-input[aria-invalid='true'] { border-color: oklch(0.704 0.191 22.216); box-shadow: 0 0 0 3px oklch(0.704 0.191 22.216 / 20%); } .ds-input:disabled { opacity: 0.5; cursor: not-allowed; background: oklch(0.220 0 0); }"
+      "html": "<div style=\"background: #f4f4f1; padding: 24px; display:flex; flex-direction:column; gap:12px; border-radius: 8px; max-width:280px;\"><div class=\"ds-field\"><label class=\"ds-label\">Valor</label><input class=\"ds-input\" type=\"text\" placeholder=\"R$ 0,00\" /></div><div class=\"ds-field\"><label class=\"ds-label\">Descrição</label><input class=\"ds-input\" type=\"text\" placeholder=\"Ex: Supermercado\" aria-invalid=\"true\" /></div></div>",
+      "css": ".ds-field { display: flex; flex-direction: column; gap: 6px; } .ds-label { font-size: 0.75rem; font-weight: 500; font-family: Manrope, system-ui, sans-serif; color: #25202b; } .ds-input { height: 32px; width: 100%; border-radius: 10px; border: 1px solid oklch(0.260 0 0); background: oklch(1 0 0 / 5%); color: #25202b; font-size: 0.875rem; font-family: Manrope, system-ui, sans-serif; padding: 0 10px; outline: none; transition: border-color 150ms, box-shadow 150ms; box-sizing: border-box; } .ds-input::placeholder { color: #625b69; } .ds-input:focus { border-color: #5236b6; box-shadow: 0 0 0 3px color-mix(in srgb, #5236b6 50%, transparent); } .ds-input[aria-invalid='true'] { border-color: #a7344c; box-shadow: 0 0 0 3px color-mix(in srgb, #a7344c 20%, transparent); } .ds-input:disabled { opacity: 0.5; cursor: not-allowed; background: oklch(0.220 0 0); }"
     },
     {
       "name": "Invoice Status Badges",
       "kind": "chip",
       "refersTo": "badge-status-open",
       "description": "Four invoice states. Each visually distinct. Tinted fill + matching text. Pill shape.",
-      "html": "<div style=\"background: oklch(0.145 0 0); padding: 24px; display:flex; gap:8px; flex-wrap:wrap; border-radius: 8px;\"><span class=\"ds-badge ds-badge-open\">OPEN</span><span class=\"ds-badge ds-badge-closed\">CLOSED</span><span class=\"ds-badge ds-badge-overdue\">OVERDUE</span><span class=\"ds-badge ds-badge-paid\">PAID</span></div>",
-      "css": ".ds-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; font-family: Geist, system-ui, sans-serif; white-space: nowrap; } .ds-badge-open { background: oklch(0.600 0.170 220 / 15%); color: oklch(0.600 0.170 220); } .ds-badge-closed { background: oklch(0.720 0.150 60 / 15%); color: oklch(0.720 0.150 60); } .ds-badge-overdue { background: oklch(0.704 0.191 22 / 15%); color: oklch(0.704 0.191 22.216); } .ds-badge-paid { background: oklch(0.600 0.150 145 / 15%); color: oklch(0.600 0.150 145); }"
+      "html": "<div style=\"background: #f4f4f1; padding: 24px; display:flex; gap:8px; flex-wrap:wrap; border-radius: 8px;\"><span class=\"ds-badge ds-badge-open\">OPEN</span><span class=\"ds-badge ds-badge-closed\">CLOSED</span><span class=\"ds-badge ds-badge-overdue\">OVERDUE</span><span class=\"ds-badge ds-badge-paid\">PAID</span></div>",
+      "css": ".ds-badge { display: inline-flex; align-items: center; height: 20px; padding: 0 8px; border-radius: 9999px; font-size: 0.75rem; font-weight: 500; font-family: Manrope, system-ui, sans-serif; white-space: nowrap; } .ds-badge-open { background: color-mix(in srgb, #5236b6 15%, transparent); color: #5236b6; } .ds-badge-closed { background: color-mix(in srgb, #895411 15%, transparent); color: #895411; } .ds-badge-overdue { background: oklch(0.704 0.191 22 / 15%); color: #a7344c; } .ds-badge-paid { background: color-mix(in srgb, #23654d 15%, transparent); color: #23654d; }"
     },
     {
       "name": "Sidebar Navigation",
       "kind": "nav",
       "refersTo": "button-ghost",
-      "description": "Collapsible sidebar with active state in Confident Indigo. Ghost for inactive, indigo tint for current route.",
-      "html": "<div style=\"background: oklch(0.205 0 0); width:220px; height:300px; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:2px;\"><a href=\"#\" class=\"ds-nav-item ds-nav-active\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3\"/></svg>Transações</a><a href=\"#\" class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 22V8l9-6 9 6v14\"/><path d=\"M9 22V12h6v10\"/></svg>Bancos</a><a href=\"#\" class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z\"/><line x1=\"7\" y1=\"7\" x2=\"7.01\" y2=\"7\"/></svg>Categorias</a><a href=\"#\" class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5\"/><path d=\"M8.5 8.5v.01\"/><path d=\"M16 15.5v.01\"/><path d=\"M12 12v.01\"/><path d=\"M11 17v.01\"/><path d=\"M7 14v.01\"/></svg>Dívidas</a></div>",
-      "css": ".ds-nav-item { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 10px; font-size: 0.875rem; font-family: Geist, system-ui, sans-serif; color: oklch(0.708 0 0); text-decoration: none; transition: background 150ms, color 150ms; } .ds-nav-item:hover { background: oklch(0.269 0 0); color: oklch(0.985 0 0); } .ds-nav-active { background: oklch(0.640 0.210 272 / 15%); color: oklch(0.640 0.210 272); }"
+      "description": "Collapsible sidebar with active state in lavender. Ghost for inactive, indigo tint for current route.",
+      "html": "<div style=\"background: #ffffff; width:220px; height:300px; border-radius:8px; padding:8px; display:flex; flex-direction:column; gap:2px;\"><a href=\"#\" class=\"ds-nav-item ds-nav-active\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3\"/></svg>Transações</a><a href=\"#\" class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 22V8l9-6 9 6v14\"/><path d=\"M9 22V12h6v10\"/></svg>Bancos</a><a href=\"#\" class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z\"/><line x1=\"7\" y1=\"7\" x2=\"7.01\" y2=\"7\"/></svg>Categorias</a><a href=\"#\" class=\"ds-nav-item\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2a10 10 0 1 0 10 10 4 4 0 0 1-5-5 4 4 0 0 1-5-5\"/><path d=\"M8.5 8.5v.01\"/><path d=\"M16 15.5v.01\"/><path d=\"M12 12v.01\"/><path d=\"M11 17v.01\"/><path d=\"M7 14v.01\"/></svg>Dívidas</a></div>",
+      "css": ".ds-nav-item { display: flex; align-items: center; gap: 8px; height: 32px; padding: 0 8px; border-radius: 10px; font-size: 0.875rem; font-family: Manrope, system-ui, sans-serif; color: #625b69; text-decoration: none; transition: background 150ms, color 150ms; } .ds-nav-item:hover { background: #efedf0; color: #25202b; } .ds-nav-active { background: color-mix(in srgb, #5236b6 15%, transparent); color: #5236b6; }"
     }
   ],
   "narrative": {
-    "northStar": "The Precision Ledger",
-    "overview": "Cartero is a personal financial workspace that disappears into the task. The surface is always dark, always spare. Confidence comes from correctness, not decoration: every amount is formatted, every state is labeled, every action is unambiguous.\n\nThis system rejects the entire visual language of consumer finance apps. No green money gradients. No warm cream backgrounds. No gamified pie charts. No purple neobank branding. Cartero is a private ledger — the kind you keep because you care about accuracy.\n\nWhat remains: Geist Sans in a tight, fixed scale; near-black surfaces separated by barely-there borders; and a single Confident Indigo accent that appears only where something needs to be done or is currently active.",
+    "northStar": "Finanças pessoais em leitura rápida",
+    "overview": "Fundo claro mineral, painéis brancos e cartões de métricas em ameixa. Use Manrope e numerais tabulares para dar destaque aos valores.",
     "keyCharacteristics": [
-      "Dark-native: every value calibrated for dark backgrounds, no light-mode adaptations",
-      "Signal over noise: the violet accent is rare enough that its presence means something",
-      "Numbers first: monetary amounts receive visual priority — larger, bolder, formatted",
-      "Row-level density: lists use border-b rows, not individual cards",
-      "Semantic color: income green, ledger red, confident indigo — each carries exactly one meaning"
+      "Violeta orienta ações, foco e seleção.",
+      "O Início abre com gastos próprios e permite explorar as categorias.",
+      "O Orçamento destaca o balanço registrado e mostra o resultado após pendências."
     ],
     "rules": [
       {
-        "name": "The One Voice Rule",
-        "body": "Confident Indigo appears on ≤10% of any given screen. Its rarity is the point — it marks the singular action or active state.",
+        "name": "Contraste",
+        "body": "Use tinta escura sobre superfícies claras e texto claro sobre ameixa.",
         "section": "colors"
       },
       {
-        "name": "The No-Warm-Background Rule",
-        "body": "Background is always pure neutral — oklch(0.145 0 0), no chroma. The indigo accent provides all identity; warming the background is the AI cream-and-beige trap.",
-        "section": "colors"
-      },
-      {
-        "name": "The Amount Rule",
-        "body": "Monetary amounts always render as R$ formatted. Positive in Income Green, negative in Ledger Red, neutral in Ledger White. Never raw decimal strings.",
+        "name": "Valores",
+        "body": "Formate moedas em BRL com localidade pt-BR. Use os totais existentes da API e da apresentação do mês.",
         "section": "typography"
       },
       {
-        "name": "The Fixed Scale Rule",
-        "body": "No clamp(), no fluid typography. Fixed rem values across breakpoints — this is a product UI at consistent viewport widths.",
-        "section": "typography"
-      },
-      {
-        "name": "The Flat-By-Design Rule",
-        "body": "No box-shadow anywhere. Depth is tonal, not shadow-based. If a surface needs to feel on top, lighten it by one tonal step.",
-        "section": "elevation"
+        "name": "Movimento",
+        "body": "Use transições breves para comunicar mudanças de estado e respeite a preferência por movimento reduzido.",
+        "section": "motion"
       }
     ],
     "dos": [
-      "Do use Confident Indigo exclusively for primary buttons, active navigation, and focus rings. Keep coverage below 10% per screen.",
-      "Do format all monetary amounts as R$ 1.234,56 via Intl.NumberFormat('pt-BR').",
-      "Do use row + border-b patterns for transaction lists, debt lists, and receivables.",
-      "Do use Sheets or Dialogs for create/edit flows — never navigate to a new page for a form.",
-      "Do render skeletons during loading on the exact shape of the incoming content.",
-      "Do write empty states that teach the interface, not 'Nothing here.'",
-      "Do show action buttons only on row hover — hidden by default."
+      "Use bordas finas e espaço para separar informações.",
+      "Combine rótulos e cores nos estados financeiros.",
+      "Mantenha o foco visível em controles, datas e categorias."
     ],
-    "donts": [
-      "Don't use a warm-tinted background. background is oklch(0.145 0 0) — pure neutral, zero chroma.",
-      "Don't add a light mode. The dark class is hardcoded; no toggle exists or should.",
-      "Don't use generic SaaS cream/beige aesthetics — warm neutral backgrounds, rounded-everything, soft pastels.",
-      "Don't adopt fintech green as the primary accent. Green is reserved for income/positive semantic meaning only.",
-      "Don't use banking blue (navy + gold) — no corporate trust-signal palette.",
-      "Don't gamify the interface — no bright category-color splashes, no playful illustrations, no animated celebration states.",
-      "Don't use box-shadow or drop-shadow. Depth is tonal.",
-      "Don't apply Confident Indigo to more than one distinct element per screen.",
-      "Don't use gradient text (background-clip: text). Never.",
-      "Don't add border-left colored stripes as card accents."
-    ]
+    "donts": []
   }
 }

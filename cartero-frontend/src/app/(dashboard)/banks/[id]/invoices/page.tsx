@@ -402,7 +402,6 @@ export default function BankInvoicesPage() {
         bankId,
         affectsPerson: transactionAffectsPerson(null, variables.personId),
       })
-      setCreateOpen(false)
       toast.success('Transação criada')
     },
     onError: (error) =>

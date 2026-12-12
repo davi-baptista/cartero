@@ -127,13 +127,13 @@ describe('calendar day surfaces', () => {
     })).toBe('bg-destructive/8 hover:bg-destructive/12')
   })
 
-  it('keeps normal selection and empty days unchanged', () => {
+  it('gives the selected day an accent and keeps unselected empty days quiet', () => {
     expect(calendarDaySurface({
       hasUnresolvedOverdue: false,
       isSelected: true,
       isPast: false,
       hasEvents: true,
-    })).toBe('bg-muted/80')
+    })).toBe('bg-primary/12')
     expect(calendarDaySurface({
       hasUnresolvedOverdue: false,
       isSelected: false,

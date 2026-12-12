@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo, useRef } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useRequestedCreation } from '@/lib/use-requested-creation'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Plus, Users, Loader2, TriangleAlert, RotateCcw } from 'lucide-react'
@@ -99,6 +100,8 @@ export default function PersonsPage() {
   const periodParam = searchParams.get('period')
 
   const [formOpen, setFormOpen] = useState(false)
+  const openNewPerson = () => setFormOpen(true)
+  useRequestedCreation(openNewPerson)
 
   /*
     ══════════════════════════════════════════════════════════════════════
@@ -384,9 +387,7 @@ export default function PersonsPage() {
         />
         <Button
           className="shrink-0"
-          onClick={() => {
-            setFormOpen(true)
-          }}
+          onClick={openNewPerson}
         >
           <Plus className="size-4" />
           Nova pessoa

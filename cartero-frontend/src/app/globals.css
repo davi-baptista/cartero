@@ -10,9 +10,9 @@
   --color-paid: var(--color-income);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-manrope);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-inter);
+  --font-heading: var(--font-manrope);
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -52,106 +52,53 @@
 }
 
 :root {
-  --background: oklch(1 0 0);
-  --foreground: oklch(0.145 0 0);
-  --card: oklch(1 0 0);
-  --card-foreground: oklch(0.145 0 0);
-  --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.145 0 0);
-  --primary: oklch(0.205 0 0);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.97 0 0);
-  --secondary-foreground: oklch(0.205 0 0);
-  --muted: oklch(0.97 0 0);
-  --muted-foreground: oklch(0.556 0 0);
-  --accent: oklch(0.97 0 0);
-  --accent-foreground: oklch(0.205 0 0);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.922 0 0);
-  --input: oklch(0.922 0 0);
-  --ring: oklch(0.708 0 0);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
+  color-scheme: light;
+  --background: #f4f4f1;
+  --foreground: #25202b;
+  --card: #ffffff;
+  --card-foreground: var(--foreground);
+  --popover: var(--card);
+  --popover-foreground: var(--foreground);
+  --primary: #5236b6;
+  --primary-foreground: #ffffff;
+  --secondary: #eeebf5;
+  --secondary-foreground: #352651;
+  --muted: #efedf0;
+  --muted-foreground: #625b69;
+  --accent: #efeafd;
+  --accent-foreground: #3d258b;
+  --destructive: #a7344c;
+  --border: #e1dce5;
+  --input: #c5bdcd;
+  --ring: #6748cf;
+  --chart-1: #c1a9ff;
+  --chart-2: #9bdcc4;
+  --chart-3: #f1ba91;
+  --chart-4: #e9a7cb;
+  --chart-5: #9cbbf5;
   --radius: 0.625rem;
-  --receivable: oklch(0.600 0.150 145);
-  --pending: oklch(0.720 0.150 60);
-  --color-income: oklch(0.700 0.170 145);
-  --color-income-bg: oklch(0.700 0.170 145 / 15%);
-  --color-income-icon: oklch(0.700 0.170 145);
-  --color-expense-bg: oklch(0 0 0 / 5%);
-  /*
-   * Profundidade interna do circulo de acao (Dividas e A Receber).
-   *
-   * Duas camadas `inset`: escurecimento no TOPO, de onde a luz nao vem, e
-   * um realce quase imperceptivel na borda de baixo. E o par que da a
-   * sensacao de rebaixado sem borda chamativa nem glow.
-   *
-   * Token porque a intensidade tem de mudar com o tema: no claro a sombra
-   * e preta e o realce branco; no escuro o preto precisa ser mais forte e
-   * o realce mais sutil, senao vira contorno.
-   *
-   * O nome NAO comeca com `--shadow-`: no Tailwind v4 esse prefixo e um
-   * namespace de tema, e a custom property era removida da saida — a
-   * classe `shadow-[var(...)]` resolvia para vazio e o box-shadow ficava
-   * `none`, sem erro nenhum de build.
-   */
-  --action-circle-depth:
-    inset 0 1px 2px oklch(0 0 0 / 8%), inset 0 -1px 0 oklch(1 0 0 / 50%);
-  --color-expense-icon: oklch(0.400 0 0);
-  --sidebar: oklch(0.985 0 0);
-  --sidebar-foreground: oklch(0.145 0 0);
-  --sidebar-primary: oklch(0.205 0 0);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.97 0 0);
-  --sidebar-accent-foreground: oklch(0.205 0 0);
-  --sidebar-border: oklch(0.922 0 0);
-  --sidebar-ring: oklch(0.708 0 0);
-}
-
-.dark {
-  --background: oklch(0.145 0 0);
-  --foreground: oklch(0.985 0 0);
-  --card: oklch(0.205 0 0);
-  --card-foreground: oklch(0.985 0 0);
-  --popover: oklch(0.205 0 0);
-  --popover-foreground: oklch(0.985 0 0);
-  --primary: oklch(0.640 0.210 272);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.269 0 0);
-  --secondary-foreground: oklch(0.985 0 0);
-  --muted: oklch(0.269 0 0);
-  --muted-foreground: oklch(0.708 0 0);
-  --accent: oklch(0.269 0 0);
-  --accent-foreground: oklch(0.985 0 0);
-  --destructive: oklch(0.704 0.191 22.216);
-  --border: oklch(1 0 0 / 10%);
-  --input: oklch(1 0 0 / 15%);
-  --ring: oklch(0.640 0.210 272);
-  --chart-1: oklch(0.87 0 0);
-  --chart-2: oklch(0.556 0 0);
-  --chart-3: oklch(0.439 0 0);
-  --chart-4: oklch(0.371 0 0);
-  --chart-5: oklch(0.269 0 0);
-  --receivable: oklch(0.600 0.150 145);
-  --pending: oklch(0.720 0.150 60);
-  --color-income: oklch(0.700 0.170 145);
-  --color-income-bg: oklch(0.700 0.170 145 / 15%);
-  --color-income-icon: oklch(0.700 0.170 145);
-  --color-expense-bg: oklch(1 0 0 / 5%);
-  --action-circle-depth:
-    inset 0 1px 3px oklch(0 0 0 / 35%), inset 0 -1px 0 oklch(1 0 0 / 4%);
-  --color-expense-icon: oklch(0.600 0 0);
-  --sidebar: oklch(0.198 0.008 272);
-  --sidebar-foreground: oklch(0.985 0 0);
-  --sidebar-primary: oklch(0.640 0.210 272);
-  --sidebar-primary-foreground: oklch(0.985 0 0);
-  --sidebar-accent: oklch(0.640 0.210 272 / 13%);
-  --sidebar-accent-foreground: oklch(0.930 0.030 272);
-  --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.640 0.210 272);
+  --receivable: #23654d;
+  --pending: #895411;
+  --color-income: var(--receivable);
+  --color-income-bg: #e4f4ea;
+  --color-income-icon: var(--receivable);
+  --color-expense-bg: #f0edf4;
+  --color-expense-icon: #635477;
+  --action-circle-depth: inset 0 1px 2px oklch(0 0 0 / 8%);
+  --sidebar: #fcfbfd;
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--accent);
+  --sidebar-accent-foreground: var(--accent-foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --metric: #241833;
+  --metric-foreground: #fbf8ff;
+  --metric-muted: #d2c5e2;
+  --metric-bar-muted: #776e83;
+  --metric-positive: #a5e1c7;
+  --metric-negative: #ffc3cd;
 }
 
 @layer base {
@@ -164,6 +111,24 @@
   html {
     @apply font-sans;
   }
+  ::selection {
+    @apply bg-primary text-primary-foreground;
+  }
+}
+
+.metric-surface {
+  background: var(--metric);
+  color: var(--metric-foreground);
+}
+
+@keyframes transaction-save-particle {
+  from { opacity: 0; transform: translate(0, 0) scale(0.4); }
+  18% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--particle-x), var(--particle-y)) scale(0.65); }
+}
+
+.transaction-save-particle {
+  animation: transaction-save-particle 540ms cubic-bezier(0.2, 0.7, 0.3, 1) both;
 }
 
 /* Keep document scrolling out of the authenticated dashboard shell only. */
@@ -176,7 +141,7 @@ body:has([data-slot="dashboard-root"]) {
 /* Shared compact scrollbar for dense drawer/list surfaces. */
 .subtle-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: oklch(1 0 0 / 18%) transparent;
+  scrollbar-color: oklch(0.34 0.04 303 / 22%) transparent;
 }
 
 .subtle-scrollbar::-webkit-scrollbar {
@@ -191,15 +156,15 @@ body:has([data-slot="dashboard-root"]) {
   border: 1px solid transparent;
   border-radius: 9999px;
   background-clip: padding-box;
-  background-color: oklch(1 0 0 / 18%);
+  background-color: oklch(0.34 0.04 303 / 22%);
 }
 
 .subtle-scrollbar:hover {
-  scrollbar-color: oklch(1 0 0 / 30%) transparent;
+  scrollbar-color: oklch(0.34 0.04 303 / 37%) transparent;
 }
 
 .subtle-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: oklch(1 0 0 / 30%);
+  background-color: oklch(0.34 0.04 303 / 37%);
 }
 
 @keyframes shimmer {
@@ -210,9 +175,9 @@ body:has([data-slot="dashboard-root"]) {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    oklch(1 0 0 / 4%) 0%,
-    oklch(1 0 0 / 9%) 40%,
-    oklch(1 0 0 / 4%) 100%
+    oklch(0.48 0.03 300 / 6%) 0%,
+    oklch(0.48 0.03 300 / 12%) 40%,
+    oklch(0.48 0.03 300 / 6%) 100%
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;

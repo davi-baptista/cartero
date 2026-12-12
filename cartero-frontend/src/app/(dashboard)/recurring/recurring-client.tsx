@@ -11,6 +11,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 import { DRAWER_SCROLL_REGION_CLASS } from '@/components/ui/drawer-layout'
 import { PROGRESSIVE_REVEAL_CLASS } from '@/components/ui/progressive-reveal'
 import { DETAIL_PARAMS } from '@/lib/detail-navigation'
+import { useRequestedCreation } from '@/lib/use-requested-creation'
 import { movementViewLinkClass } from '@/lib/movement-view-switch'
 import { EMPTY_RECURRING_CREATE_CHOICE, recurringCreateTarget, selectRecurringExpenseMode, selectRecurringKind, type RecurringCreateTarget } from '@/lib/recurring-create-choice'
 import { cn } from '@/lib/utils'
@@ -56,6 +57,8 @@ export function RecurringClient() {
     }
     setOpen(nextOpen)
   }
+
+  useRequestedCreation(() => handleOpenChange(true))
 
   function handleOpenChangeComplete(nextOpen: boolean) {
     if (nextOpen) return

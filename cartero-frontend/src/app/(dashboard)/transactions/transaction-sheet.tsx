@@ -1,7 +1,7 @@
 'use client'
 
 /* eslint-disable react-hooks/refs */
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type MouseEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useForm, useWatch, Controller, type Resolver } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
@@ -18,6 +18,7 @@ import {
   SheetFooter,
 } from '@/components/ui/sheet'
 import { Button } from '@/components/ui/button'
+import { ParticleButton } from '@/components/ui/particle-button'
 import { Input } from '@/components/ui/input'
 import { CurrencyInput } from '@/components/ui/currency-input'
 import { Label } from '@/components/ui/label'
@@ -118,6 +119,7 @@ interface TransactionSheetProps {
    * alterações.
    */
   onSubmit: (data: TransactionFormData) => Promise<void>
+  onCreateComplete?: () => void
   /**
    * Valores iniciais ao criar. Usado quando o contexto já determina parte do
    * lançamento — dentro de uma fatura, o banco e o tipo são conhecidos.
@@ -150,6 +152,7 @@ export function TransactionSheet({
   onOpenChange,
   editTarget,
   onSubmit,
+  onCreateComplete,
   createDefaults,
   contextualTitle,
   hideContextualQuestions = false,
@@ -166,6 +169,9 @@ export function TransactionSheet({
   /** Gerado por assinatura: a categoria é da regra, não deste lançamento. */
   const isFromSubscription = Boolean(editTarget?.subscriptionId)
   const submittingRef = useRef(false)
+  const submissionCycle = useRef(0)
+  const creationFeedbackTimer = useRef<number | undefined>(undefined)
+  const [creationFeedback, setCreationFeedback] = useState<'idle' | 'success' | 'error'>('idle')
   const [entryIntent, setEntryIntent] = useState<TransactionKind | null>(null)
   const qc = useQueryClient()
 
@@ -458,6 +464,7 @@ export function TransactionSheet({
     if (open) {
       submittingRef.current = false
       // eslint-disable-next-line react-hooks/set-state-in-effect
+      setCreationFeedback('idle')
       setShowOptionalBank(Boolean(editTarget?.bankId && !editTarget.bank?.isSystem) || Boolean(createDefaults?.bankId))
       setShowPersonCreate(false)
       setNewPersonName('')
@@ -514,10 +521,17 @@ export function TransactionSheet({
     timeZone,
   ])
 
+  useEffect(() => () => {
+    submissionCycle.current += 1
+    window.clearTimeout(creationFeedbackTimer.current)
+  }, [open])
+
   async function handleFormSubmit(data: TransactionFormData) {
     if (!data.type) return
     if (submittingRef.current) return
     submittingRef.current = true
+    const cycle = submissionCycle.current
+    if (!isEditing) setCreationFeedback('idle')
     try {
       // Rede de segurança: mesmo que algum campo incompatível tenha escapado
       // dos handlers, o payload sai coerente com o tipo escolhido.
@@ -535,11 +549,22 @@ export function TransactionSheet({
         ...clearIncompatibleFields(normalized, normalized.type),
         bankId: normalized.bankId || undefined,
       })
-      // On success: keep ref=true — sheet will close, ref resets on next open
     } catch (err) {
+      if (cycle !== submissionCycle.current) return
       submittingRef.current = false // On error: allow retry
-      throw err
+      if (isEditing) throw err
+      setCreationFeedback('error')
+      return
     }
+
+    if (isEditing || cycle !== submissionCycle.current) return
+
+    setCreationFeedback('success')
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    creationFeedbackTimer.current = window.setTimeout(() => {
+      if (onCreateComplete) onCreateComplete()
+      else onOpenChange(false)
+    }, reduceMotion ? 180 : 600)
   }
 
   /**
@@ -617,20 +642,28 @@ export function TransactionSheet({
     </>
   )
 
+  const submitButtonProps = {
+    type: 'submit' as const,
+    form: 'transaction-form',
+    disabled: isSubmitting || (!isEditing && !selectedType),
+    onClick: (event: MouseEvent<HTMLButtonElement>) => { if (submittingRef.current) event.preventDefault() },
+  }
+
   const footer = (
     <SheetFooter className="px-6 pb-6 pt-0">
-      <Button variant="outline" onClick={() => onOpenChange(false)}>
+      <Button variant="outline" onClick={() => onOpenChange(false)} disabled={!isEditing && (isSubmitting || creationFeedback === 'success')}>
         Cancelar
       </Button>
-      <Button
-        type="submit"
-        form="transaction-form"
-        disabled={isSubmitting || (!isEditing && !selectedType)}
-        onClick={(e) => { if (submittingRef.current) e.preventDefault() }}
-      >
-        {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-        {isEditing ? 'Salvar alterações' : 'Criar transação'}
-      </Button>
+      {isEditing ? (
+        <Button {...submitButtonProps}>
+          {isSubmitting && <Loader2 className="size-4 animate-spin" />}
+          Salvar alterações
+        </Button>
+      ) : (
+        <ParticleButton {...submitButtonProps} status={isSubmitting ? 'pending' : creationFeedback}>
+          Criar transação
+        </ParticleButton>
+      )}
     </SheetFooter>
   )
 

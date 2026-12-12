@@ -1,13 +1,13 @@
 import type { Metadata } from 'next'
-import { Inter, Geist_Mono } from 'next/font/google'
+import { Manrope, Geist_Mono } from 'next/font/google'
 import { Toaster } from '@/components/ui/sonner'
 import { QueryProvider } from '@/providers/query-provider'
 import { AuthProvider } from '@/providers/auth-provider'
 import { PwaRegister } from '@/components/pwa-register'
 import './globals.css'
 
-const inter = Inter({
-  variable: '--font-inter',
+const manrope = Manrope({
+  variable: '--font-manrope',
   subsets: ['latin'],
 })
 
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
   manifest: '/manifest.webmanifest',
   appleWebApp: {
     capable: true,
-    statusBarStyle: 'black-translucent',
+    statusBarStyle: 'default',
     title: 'Cartero',
   },
   description: 'Gestão financeira pessoal',
@@ -42,7 +42,7 @@ export default function RootLayout({
   return (
     <html
       lang="pt-BR"
-      className={`${inter.variable} ${geistMono.variable} dark`}
+      className={`${manrope.variable} ${geistMono.variable}`}
     >
       <head>
         <link rel="icon" href="/logo-vertical-sem-nome.png" type="image/png" />
@@ -55,7 +55,7 @@ export default function RootLayout({
           </AuthProvider>
         </QueryProvider>
         <PwaRegister />
-        <Toaster richColors position="top-right" />
+        <Toaster theme="light" richColors position="top-right" />
       </body>
     </html>
   )

@@ -12,6 +12,7 @@ import {
 } from '@/components/ui/dialog'
 import { DIALOG_ROOMY_CLASS } from '@/components/ui/confirm-dialog'
 import { Button } from '@/components/ui/button'
+import { HoldButton } from '@/components/ui/hold-button'
 import {
   previewDeleteTransaction,
   type TransactionDeletePreview,
@@ -215,16 +216,14 @@ export function InstallmentDeleteDialog({
             oferecer uma requisição que o servidor já recusaria.
           */}
           {!nadaAExcluir && (
-            <Button
-              variant="destructive"
+            <HoldButton
+              key={`${transactionId}:${open && podeConfirmar}:${JSON.stringify(preview)}`}
               disabled={!podeConfirmar}
-              onClick={() => {
+              pending={isPending}
+              onConfirm={() => {
                 onConfirm(preview!.deletable.map((item) => item.id))
               }}
-            >
-              {isPending && <Loader2 className="size-3.5 animate-spin" />}
-              Excluir parcelas em aberto
-            </Button>
+            />
           )}
         </DialogFooter>
       </DialogContent>

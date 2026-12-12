@@ -16,7 +16,7 @@ const pages: Array<{
   {
     route: 'budget',
     title: 'Orçamento',
-    subtitle: 'Uma visão do que entrou, saiu e ainda está pendente no Cartero.',
+    subtitle: 'Veja o que entrou, o que saiu e o que ainda está em aberto.',
     explanation: 'Veja entradas e saídas registradas, valores pendentes e o resultado após essas pendências.',
   },
   {

@@ -10,13 +10,13 @@ const agenda = readFileSync(resolve(__dirname, './overview-agenda.ts'), 'utf8')
 
 describe('overview desktop composition', () => {
   it('keeps calendar, attention, and category surfaces in one responsive layout', () => {
-    expect(overview).toContain('lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]')
+    expect(overview).toContain('lg:grid-cols-[minmax(0,1.45fr)_minmax(19rem,1fr)]')
+    expect(overview).toContain('<SpendingMetric')
     expect(overview).toContain('<CalendarSection')
     expect(overview).toContain('<AgendaSection')
     expect(overview).toContain('Pendências')
     expect(overview).not.toContain('Atenção agora')
     expect(overview).not.toContain('Vencimentos e movimentações com data neste mês')
-    expect(overview).toContain('O que pesa no mês, pela fatura em que cada gasto caiu')
     expect(overview).not.toContain('<Tabs')
     expect(overview).not.toContain('<AttentionNowSection')
     expect(overview).toContain('<CategoryBreakdown')
@@ -33,13 +33,11 @@ describe('overview desktop composition', () => {
     expect(overview).toContain("queryKey: ['receivables']")
   })
 
-  it('keeps the calendar grid structured without an outer nested card', () => {
-    expect(overview).toContain('w-full min-w-0 rounded-xl border border-border/50 bg-card/20 p-3 sm:p-3.5 lg:mt-0')
-    expect(overview).toContain('grid w-full min-w-0 items-start gap-10 lg:gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]')
-    expect(overview).toContain('rounded-t-lg border-b border-border px-1 py-1.5')
-    expect(overview).not.toContain('rounded-t-lg border-b border-border/70 bg-muted/20')
-    expect(overview).toContain('gap-px overflow-hidden rounded-b-lg bg-border/30')
+  it('keeps a seven-column calendar with a distinct date selection', () => {
+    expect(overview).toContain('grid grid-cols-7 gap-1')
     expect(overview).toContain('calendarDaySurface({')
+    expect(overview).toContain("aria-current={isToday ? 'date' : undefined}")
+    expect(overview).toContain('aria-pressed={isSelected || undefined}')
     expect(overview).toContain('focus-visible:ring-2 focus-visible:ring-ring')
   })
 
@@ -47,8 +45,6 @@ describe('overview desktop composition', () => {
     expect(overview).toContain('selectedGroups.visible.map')
     expect(overview).toContain('attentionGroups.visible')
     expect(overview).toContain('Nenhuma pendência agora.')
-    expect(overview).toContain('gap-10 lg:gap-8')
-    expect(overview).toContain('mt-2 border-t border-border pt-6 sm:mt-0')
     expect(overview).toContain('gap-2.5 py-2.5 sm:gap-3 sm:py-3')
     expect(overview).toContain('text-sm font-semibold tabular-nums tracking-[-0.02em]')
     expect(overview).toContain('isHistoricalResolved')

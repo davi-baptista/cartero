@@ -40,7 +40,8 @@ describe('transaction bank selector — optional bank UX', () => {
     expect(SHEET).toContain('<PaymentMethodChoice')
     expect(SHEET).toContain('{selectedType && (')
     expect(SHEET).toContain('scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS')
-    expect(SHEET).toContain("disabled={isSubmitting || (!isEditing && !selectedType)}")
+    expect(SHEET).toMatch(/const submitButtonProps = \{[^}]*disabled: isSubmitting \|\| \(!isEditing && !selectedType\)/)
+    expect(SHEET).toContain('<ParticleButton {...submitButtonProps}')
   })
 
   it('allows the incomplete expense state without validating a fake domain type', () => {

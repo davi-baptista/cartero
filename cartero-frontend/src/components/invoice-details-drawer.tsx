@@ -706,7 +706,6 @@ export function InvoiceDetailsDrawer({
   async function handleTxSubmit(data: TransactionFormData) {
     if (!editTx) {
       await createTxMut.mutateAsync(data)
-      setTxSheetOpen(false)
       return
     }
 

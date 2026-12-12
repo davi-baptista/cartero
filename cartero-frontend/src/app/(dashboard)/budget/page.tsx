@@ -2,7 +2,7 @@
 
 import { useState } from 'react'
 import { keepPreviousData, useQuery } from '@tanstack/react-query'
-import { ChevronRight, CircleAlert } from 'lucide-react'
+import { ArrowDownLeft, ArrowUpRight, ChevronRight, CircleAlert, Wallet, type LucideIcon } from 'lucide-react'
 import { BudgetDrilldownDrawer } from '@/components/budget-drilldown-drawer'
 import { useMonthPeriod } from '@/components/month-nav'
 import { Button } from '@/components/ui/button'
@@ -47,32 +47,27 @@ function isZero(value: string) {
   return Number(value) === 0
 }
 
-function SummaryCard({
+function CashFlowLine({
+  icon: Icon,
   label,
   value,
-  secondary,
-  tone = 'neutral',
-  className,
+  pending,
+  iconClassName,
 }: {
+  icon: LucideIcon
   label: string
   value: string
-  secondary: string
-  tone?: 'neutral' | 'positive' | 'negative'
-  className?: string
+  pending: string
+  iconClassName: string
 }) {
   return (
-    <div className={cn('flex min-w-0 flex-col items-center pb-3', className)}>
-        <p className="text-center text-xs font-medium text-muted-foreground">{label}</p>
-         <p
-           className={cn(
-             'mt-1.5 truncate text-center text-[22px] font-semibold tabular-nums tracking-[-0.02em]',
-            tone === 'positive' && 'text-receivable',
-            tone === 'negative' && 'text-destructive',
-          )}
-        >
-          {formatBudgetMoney(value)}
-        </p>
-         <p className="mt-1 text-center text-xs text-muted-foreground">{secondary}</p>
+    <div className="flex items-center gap-3 py-4 sm:gap-4">
+      <Icon className={cn('size-10 shrink-0 rounded-xl p-2.5', iconClassName)} aria-hidden="true" />
+      <div className="min-w-0 flex-1">
+        <p className="text-sm font-bold">{label}</p>
+        <p className="mt-0.5 text-xs text-muted-foreground">{formatBudgetMoney(pending)} em aberto</p>
+      </div>
+      <p className="max-w-[48%] wrap-anywhere text-right text-lg font-extrabold tracking-tight tabular-nums sm:text-xl">{formatBudgetMoney(value)}</p>
     </div>
   )
 }
@@ -87,10 +82,10 @@ function DetailRows({
   onRowClick: (bucket: BudgetV2DrilldownBucket) => void
 }) {
   return rows.length > 0 ? (
-    <div className="divide-y divide-border/60 rounded-lg border border-border/70">
+    <div className="divide-y divide-border/70 border-y border-border/70">
       {rows.map(([value, label, bucket]) => (
         <button
-          className="group flex w-full cursor-pointer items-center justify-between gap-4 px-3 py-2.5 text-left outline-none transition-colors hover:bg-muted/30 focus-visible:ring-3 focus-visible:ring-ring/50"
+          className="group flex w-full cursor-pointer items-center justify-between gap-4 rounded-md px-2 py-2.5 text-left outline-none transition-colors hover:bg-muted/55 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring"
           key={label}
           onClick={() => onRowClick(bucket)}
           type="button"
@@ -123,7 +118,7 @@ function CompositionGroup({
 }) {
   return (
     <div className="space-y-2">
-      <h3 className="text-xs font-medium uppercase tracking-[0.01em] text-muted-foreground">{label}</h3>
+      <h4 className="text-xs font-medium text-muted-foreground">{label}</h4>
       <DetailRows rows={rows} empty={empty} onRowClick={onRowClick} />
     </div>
   )
@@ -143,15 +138,15 @@ function CompositionColumn({
   onRowClick: (bucket: BudgetV2DrilldownBucket) => void
 }) {
   return (
-    <div className="space-y-4">
-      <h3 className="text-sm font-semibold">{title}</h3>
+    <div className="space-y-4 rounded-2xl border bg-card p-4 sm:p-5">
+      <h3 className="text-base font-semibold">{title}</h3>
       <CompositionGroup
-        label="REGISTRADO NO PERÍODO"
+        label="Registrado no período"
         rows={registeredRows}
         empty={registeredEmpty}
         onRowClick={onRowClick}
       />
-      <CompositionGroup label="A VENCER NO PERÍODO" rows={openRows} empty="Nenhum valor a vencer." onRowClick={onRowClick} />
+      <CompositionGroup label="A vencer no período" rows={openRows} empty="Nenhum valor a vencer." onRowClick={onRowClick} />
     </div>
   )
 }
@@ -173,7 +168,7 @@ function Composition({
   return (
     <section aria-labelledby="composition-title" className="space-y-3">
       <div>
-        <h2 className="text-base font-semibold" id="composition-title">Composição</h2>
+        <h2 className="text-xl font-extrabold tracking-tight" id="composition-title">De onde vêm os valores</h2>
       </div>
       <div className="grid gap-x-4 gap-y-7 sm:grid-cols-2 sm:gap-4">
         <CompositionColumn
@@ -211,12 +206,10 @@ function LoadingState() {
         <Skeleton className="h-7 w-36" />
         <Skeleton className="h-4 w-80 max-w-full" />
       </div>
-      <section className="space-y-3">
-        <Skeleton className="h-5 w-32" />
-        <div className="grid gap-3 sm:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, index) => <Skeleton className="h-24 rounded-xl" key={index} />)}
-        </div>
-      </section>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <Skeleton className="h-52 rounded-2xl" />
+        <Skeleton className="h-52 rounded-2xl" />
+      </div>
       <Skeleton className="h-80 rounded-xl" />
       <Skeleton className="h-32 rounded-xl" />
     </div>
@@ -237,7 +230,7 @@ function Overdue({
   ] as const
 
   return (
-    <section aria-labelledby="overdue-title" className={cn('space-y-3 sm:w-1/2', hasOverdue && 'border-l-2 border-destructive/40 pl-3')}>
+    <section aria-labelledby="overdue-title" className={cn('space-y-3 sm:w-1/2', hasOverdue && 'rounded-2xl border border-destructive/15 bg-destructive/5 p-4 sm:p-5')}>
       <div>
         <h2 className="flex items-center gap-2 text-base font-semibold" id="overdue-title">
           Vencidos
@@ -281,63 +274,55 @@ function BudgetContent({
           className="min-w-min flex-1"
           level={1}
           title="Orçamento"
-          description="Uma visão do que entrou, saiu e ainda está pendente no Cartero."
+          description="Veja o que entrou, o que saiu e o que ainda está em aberto."
           infoLabel="Sobre Orçamento"
           infoContent="Veja entradas e saídas registradas, valores pendentes e o resultado após essas pendências. Alterne entre o mês selecionado e o período completo para mudar o recorte."
           descriptionClassName="mt-2 max-w-2xl"
         />
-        <Button type="button" variant="default" className="shrink-0" onClick={onAllTimeChange}>
+        <Button type="button" variant="default" size="lg" className="shrink-0" onClick={onAllTimeChange}>
           {allTime ? 'Ver visão mensal' : 'Ver período completo'}
         </Button>
       </header>
 
-      <section className="space-y-3">
-        <div className="relative grid grid-cols-1 gap-x-3 gap-y-4 pt-2 min-[375px]:grid-cols-2 sm:grid-cols-3 sm:gap-3 sm:pt-3">
-          <SummaryCard
-            label="Entradas registradas"
-            value={budget.realized.inflow}
-            secondary={`+ ${formatBudgetMoney(budget.pending.inflow)} pendentes`}
-            tone="positive"
-          />
-          <SummaryCard
-            label="Saídas registradas"
-            value={budget.realized.outflow}
-            secondary={`+ ${formatBudgetMoney(budget.pending.outflow)} pendentes`}
-            tone="negative"
-          />
-          <SummaryCard
-            label="Balanço registrado"
-            value={budget.realized.balance}
-            secondary={`Resultado após pendências: ${formatBudgetMoney(budget.resultAfterPending)}`}
-            tone={balanceTone}
-            className="min-[375px]:col-span-2 sm:col-span-1"
-          />
-          <span
-            className="pointer-events-none absolute left-1/2 top-8 hidden -translate-x-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground min-[375px]:block sm:hidden"
-            aria-hidden="true"
-          >
-            −
-          </span>
-          <span
-            className="pointer-events-none absolute left-1/2 top-[calc(50%-0.5rem)] hidden -translate-x-1/2 -translate-y-1/2 text-base font-medium text-muted-foreground min-[375px]:block sm:hidden mt-1"
-            aria-hidden="true"
-          >
-            =
-          </span>
-          <span
-            className="pointer-events-none absolute left-1/3 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground sm:block sm:text-base"
-            aria-hidden="true"
-          >
-            −
-          </span>
-          <span
-            className="pointer-events-none absolute left-2/3 top-1/2 hidden -translate-x-1/2 -translate-y-1/2 text-sm font-medium text-muted-foreground sm:block sm:text-base"
-            aria-hidden="true"
-          >
-            =
-          </span>
-        </div>
-      </section>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
+        <section aria-labelledby="budget-balance-title" className="metric-surface min-w-0 rounded-2xl p-5 sm:p-7">
+          <div className="flex items-center justify-between gap-3">
+            <h2 id="budget-balance-title" className="text-base font-bold sm:text-lg">Balanço registrado</h2>
+            <Wallet className="size-9 shrink-0 rounded-lg bg-white/10 p-2 text-[var(--chart-1)]" aria-hidden="true" />
+          </div>
+          <p className={cn(
+            'mt-5 wrap-anywhere text-4xl leading-none font-extrabold tracking-[-0.04em] tabular-nums sm:text-5xl',
+            balanceTone === 'positive' && 'text-[var(--metric-positive)]',
+            balanceTone === 'negative' && 'text-[var(--metric-negative)]',
+          )}>
+            {formatBudgetMoney(budget.realized.balance)}
+          </p>
+          <div className="mt-6 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-white/18 pt-4">
+            <p className="text-sm text-[var(--metric-muted)]">Resultado após pendências</p>
+            <p className="text-lg font-extrabold tabular-nums">{formatBudgetMoney(budget.resultAfterPending)}</p>
+          </div>
+        </section>
+
+        <section aria-labelledby="budget-movement-title" className="min-w-0 rounded-2xl border bg-card px-4 py-4 sm:px-6 sm:py-5">
+          <h2 id="budget-movement-title" className="text-lg font-extrabold tracking-tight">Entradas e saídas</h2>
+          <div className="mt-1 divide-y divide-border">
+            <CashFlowLine
+              icon={ArrowDownLeft}
+              label="Entradas registradas"
+              value={budget.realized.inflow}
+              pending={budget.pending.inflow}
+              iconClassName="bg-paid/12 text-paid"
+            />
+            <CashFlowLine
+              icon={ArrowUpRight}
+              label="Saídas registradas"
+              value={budget.realized.outflow}
+              pending={budget.pending.outflow}
+              iconClassName="bg-primary/10 text-primary"
+            />
+          </div>
+        </section>
+      </div>
 
       <div className="space-y-8 sm:space-y-7">
         <Composition budget={budget} onRowClick={onRowClick} />

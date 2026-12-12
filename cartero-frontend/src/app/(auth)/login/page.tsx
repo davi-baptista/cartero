@@ -13,7 +13,7 @@ import { PasswordInput } from '@/components/ui/password-input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/providers/auth-provider'
 import { login as loginService } from '@/services/auth.service'
-import Image from 'next/image'
+import { CarteroBrand } from '@/components/cartero-brand'
 
 const schema = z.object({
   email: z.string().email('Email inválido'),
@@ -45,10 +45,8 @@ export default function LoginPage() {
   return (
     <div className="rounded-xl border border-border bg-card px-8 py-8">
       <div className="mb-7">
-        <div className="mb-3 flex items-center">
-          <Image src="/logo-horizontal.png" alt="Cartero" width={128} height={32} className="h-8 w-auto object-contain" unoptimized />
-        </div>
-        <h1 className="text-xl font-semibold tracking-tight">Entrar</h1>
+        <CarteroBrand className="mb-6" />
+        <h1 className="text-3xl font-extrabold tracking-[-0.035em]">Entrar</h1>
         <p className="mt-1 text-sm text-muted-foreground">Acesse com seu email e senha</p>
       </div>
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">

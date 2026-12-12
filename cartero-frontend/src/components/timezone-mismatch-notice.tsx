@@ -13,6 +13,8 @@ type Mismatch = { account: string; device: string }
 export function TimezoneMismatchNotice() {
   const { user, updateUser } = useAuth()
   const queryClient = useQueryClient()
+  const userId = user?.id
+  const accountTimeZone = user?.timeZone
   const [mismatch, setMismatch] = useState<Mismatch | null>(null)
   /*
     Par account->device já decidido nesta montagem lógica — ver
@@ -21,14 +23,13 @@ export function TimezoneMismatchNotice() {
   const shownForRef = useRef<string | null>(null)
 
   useEffect(() => {
-    if (!user?.timeZone) {
-      setMismatch(null)
-      return
-    }
-
     const check = () => {
+      if (!userId || !accountTimeZone) {
+        setMismatch(null)
+        return
+      }
       const device = resolveDeviceTimeZone()
-      const decision = resolveMismatchDecision(user.id, user.timeZone, device, shownForRef.current)
+      const decision = resolveMismatchDecision(userId, accountTimeZone, device, shownForRef.current)
 
       if (!decision.show) {
         setMismatch(null)
@@ -39,13 +40,16 @@ export function TimezoneMismatchNotice() {
       setMismatch(decision.mismatch)
     }
 
-    check()
+    const initialCheck = window.requestAnimationFrame(check)
     const onVisibility = () => {
       if (document.visibilityState === 'visible') check()
     }
     document.addEventListener('visibilitychange', onVisibility)
-    return () => document.removeEventListener('visibilitychange', onVisibility)
-  }, [user?.id, user?.timeZone])
+    return () => {
+      window.cancelAnimationFrame(initialCheck)
+      document.removeEventListener('visibilitychange', onVisibility)
+    }
+  }, [userId, accountTimeZone])
 
   if (!mismatch) return null
 

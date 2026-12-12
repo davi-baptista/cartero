@@ -92,7 +92,7 @@ describe('overview contextual detail URL contract', () => {
   })
 
   it('uses explicit visual spacing and independent expandable agenda sections', () => {
-    expect(overview).toContain('inline-flex shrink-0 items-center gap-1 whitespace-nowrap')
+    expect(overview).toContain('flex min-w-0 flex-wrap items-baseline')
     expect(overview).toContain('aria-hidden="true">·</span>')
     expect(overview).toContain('const [selectedDayExpanded, setSelectedDayExpanded]')
     expect(overview).toContain('const [attentionExpanded, setAttentionExpanded]')
@@ -113,7 +113,7 @@ describe('overview contextual detail URL contract', () => {
   })
 
   it('keeps the Today empty state compact and intentionally quiet', () => {
-    expect(overview).toContain("isTodaySelected ? 'nenhum evento' : 'Nenhum evento neste dia.'")
+    expect(overview).toContain("isTodaySelected ? 'Nenhum evento para hoje.' : 'Nenhum evento neste dia.'")
     expect(overview).toContain('py-1 text-xs text-muted-foreground')
     expect(overview).not.toContain('Nenhum evento hoje.')
   })

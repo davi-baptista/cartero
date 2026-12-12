@@ -107,6 +107,8 @@ describe('Movements unified add flow', () => {
     expect(createObligations).toContain("queryKey: ['debts']")
     expect(createObligations).toContain("queryKey: ['receivables']")
     expect(createObligations).toContain("queryKey: ['budget']")
+    expect(createObligations).toContain("queryKey: ['budget-v2']")
+    expect(createObligations).toContain("queryKey: ['budget-v2-drilldown']")
     expect(createTransactions).toContain("void queryClient.invalidateQueries({ queryKey: ['obligations'] })")
   })
 
@@ -160,7 +162,7 @@ describe('Movements unified add flow', () => {
     expect(dialogPrimitive).toContain('DialogPrimitive.Root')
     expect(sheetPrimitive).toContain('fixed inset-0 z-50 bg-black/10')
     expect(sheetPrimitive).not.toContain('fixed inset-y-0 left-0 z-50 w-screen')
-    expect(dashboardLayout).toContain('<main className="min-w-0 p-6">{children}</main>')
+    expect(dashboardLayout).toMatch(/<main className="[^"]*min-w-0[^"]*">\{children\}<\/main>/)
     expect(dashboardLayout).toContain('data-slot="dashboard-scroll-viewport"')
     expect(flow).not.toMatch(/(?:right|margin-right|padding-right):\s*-?\d/)
     expect(flow).not.toContain('calc(100%')
@@ -168,7 +170,7 @@ describe('Movements unified add flow', () => {
 
   it('removes the decision surface while retaining the old form rhythm and progressive body', () => {
     expect(flow).not.toContain('DrawerOutlineCard')
-    expect(flow).toContain('{decisionQuestions}')
+    expect(flow).toContain(': decisionQuestions}')
     expect(flow).toContain('scrollManagedByParent')
     expect(flow).toContain('embeddedFooterHost={footerHost}')
     expect(transactionSheet).toContain('const progressiveChoices = hideContextualQuestions ? null : leadingContent ? (')
@@ -185,7 +187,7 @@ describe('Movements unified add flow', () => {
   })
 
   it('keeps progressive questions and their scroll container mounted while later sections reveal', () => {
-    const stableQuestions = flow.indexOf('{decisionQuestions}')
+    const stableQuestions = flow.indexOf(': decisionQuestions}')
     const conditionalForms = flow.indexOf('{activeTarget && footerHost && (')
     expect(stableQuestions).toBeGreaterThan(-1)
     expect(conditionalForms).toBeGreaterThan(stableQuestions)
@@ -198,7 +200,7 @@ describe('Movements unified add flow', () => {
 
   it('uses one parent scroll viewport for decisions and embedded form fields, with fixed header/footer', () => {
     const viewportStart = flow.indexOf('<div className={cn(DRAWER_SCROLL_REGION_CLASS')
-    const decisionQuestions = flow.indexOf('{decisionQuestions}', viewportStart)
+    const decisionQuestions = flow.indexOf(': decisionQuestions}', viewportStart)
     const embeddedForm = flow.indexOf('<TransactionSheet', decisionQuestions)
     const viewportEnd = flow.indexOf('</div>\n\n        {activeTarget ? (', embeddedForm)
     const header = flow.indexOf('<SheetHeader')
@@ -229,7 +231,8 @@ describe('Movements unified add flow', () => {
   })
 
   it('keeps one internal scroller with fixed header and footer at mobile and desktop widths', () => {
-    expect(flow).toContain('flex w-full flex-col gap-0 p-0 sm:max-w-md')
+    expect(flow).toContain('flex w-full flex-col gap-0 p-0')
+    expect(flow).toContain('sm:max-w-md')
     expect(flow).toContain('shrink-0 gap-1 border-b')
     expect(flow).toContain('shrink-0 border-t border-border')
     expect(flow.match(/DRAWER_SCROLL_REGION_CLASS/g)).toHaveLength(2)

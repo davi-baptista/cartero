@@ -41,7 +41,7 @@ describe('Movimentações M3 routes and navigation', () => {
   })
 
   it('inherits dashboard page gutters without adding a local width or side margin', () => {
-    expect(dashboardLayout).toContain('<main className="min-w-0 p-6">{children}</main>')
+    expect(dashboardLayout).toMatch(/<main className="[^"]*px-4[^"]*sm:px-7[^"]*">\{children\}<\/main>/)
     expect(dashboardLayout).toContain('data-slot="dashboard-scroll-viewport"')
     expect(movementsShell).toContain('<section className="space-y-4">')
   })

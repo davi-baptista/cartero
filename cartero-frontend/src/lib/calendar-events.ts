@@ -350,7 +350,7 @@ export function calendarDaySurface({
   hasEvents,
 }: CalendarDaySurfaceInput): string {
   if (hasUnresolvedOverdue) return 'bg-destructive/8 hover:bg-destructive/12'
-  if (isSelected) return 'bg-muted/80'
+  if (isSelected) return 'bg-primary/12'
   if (isPast && hasEvents) return 'bg-muted/35 hover:bg-muted/45'
   return 'hover:bg-muted/50'
 }

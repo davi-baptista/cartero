@@ -2,7 +2,7 @@ import {
   ArrowDownUp,
   CalendarClock,
   Landmark,
-  LayoutDashboard,
+  House,
   PiggyBank,
   Repeat,
   Tags,
@@ -13,7 +13,7 @@ import { isNavItemActive } from '@/lib/nav-active-route'
 export const navSections = [
   {
     label: undefined,
-    items: [{ href: '/overview', label: 'Visão Geral', icon: LayoutDashboard }],
+    items: [{ href: '/overview', label: 'Início', icon: House }],
   },
   {
     label: 'Operações',

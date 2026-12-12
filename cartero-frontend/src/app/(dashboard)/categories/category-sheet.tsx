@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useForm, Controller } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
@@ -28,9 +28,10 @@ function IconPicker({
   onChange,
 }: {
   value: string | undefined
-  onChange: (v: string | undefined) => void
+  onChange: (v: string) => void
 }) {
   const [open, setOpen] = useState(false)
+  const triggerRef = useRef<HTMLButtonElement>(null)
 
   const allIcons = CATEGORY_ICON_GROUPS.flatMap((g) => g.icons)
   const selectedDef = value ? allIcons.find((i) => i.name === value) : undefined
@@ -38,43 +39,40 @@ function IconPicker({
 
   return (
     <Popover open={open} onOpenChange={setOpen}>
-      <PopoverTrigger
-        className={cn(
-          buttonVariants({ variant: 'outline' }),
-          'w-full justify-start gap-2 font-normal',
-          !value && 'text-muted-foreground',
-        )}
-      >
-        {SelectedIcon ? (
-          <SelectedIcon className="size-4 shrink-0" />
-        ) : (
-          <Tag className="size-4 shrink-0" />
-        )}
-        <span className="flex-1 text-left">
-          {selectedDef?.label ?? 'Selecionar ícone'}
-        </span>
+      <div className="flex items-center gap-2">
+        <PopoverTrigger
+          ref={triggerRef}
+          className={cn(
+            buttonVariants({ variant: 'outline' }),
+            'min-w-0 flex-1 justify-start gap-2 font-normal',
+            !value && 'text-muted-foreground',
+          )}
+        >
+          {SelectedIcon ? (
+            <SelectedIcon className="size-4 shrink-0" aria-hidden="true" />
+          ) : (
+            <Tag className="size-4 shrink-0" aria-hidden="true" />
+          )}
+          <span className="flex-1 text-left">
+            {selectedDef?.label ?? 'Selecionar ícone'}
+          </span>
+          <ChevronDown className="size-3.5 opacity-50" aria-hidden="true" />
+        </PopoverTrigger>
         {value && (
-          <span
-            role="button"
-            tabIndex={0}
-            onClick={(e) => {
-              e.stopPropagation()
-              onChange(undefined)
+          <Button
+            type="button"
+            size="icon"
+            variant="outline"
+            onClick={() => {
+              onChange('')
+              triggerRef.current?.focus()
             }}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter' || e.key === ' ') {
-                e.stopPropagation()
-                onChange(undefined)
-              }
-            }}
-            className="flex size-4 items-center justify-center rounded-sm text-muted-foreground hover:text-foreground"
             aria-label="Remover ícone"
           >
-            <X className="size-3" />
-          </span>
+            <X aria-hidden="true" />
+          </Button>
         )}
-        {!value && <ChevronDown className="size-3.5 opacity-50" />}
-      </PopoverTrigger>
+      </div>
 
       <PopoverContent align="start" side="bottom" sideOffset={4} className="w-64 p-2.5">
         <div className="flex max-h-64 flex-col gap-2.5 overflow-y-auto pr-0.5">
@@ -150,7 +148,7 @@ export function CategorySheet({ open, onOpenChange, editTarget, onSubmit }: Cate
         reset({
           name: editTarget.name,
           color: editTarget.color ?? '',
-          icon: editTarget.icon ?? DEFAULT_CATEGORY_ICON,
+          icon: editTarget.icon ?? '',
         })
       } else {
         reset({ name: '', color: '', icon: DEFAULT_CATEGORY_ICON })
@@ -201,7 +199,7 @@ export function CategorySheet({ open, onOpenChange, editTarget, onSubmit }: Cate
 
           {/* Color */}
           <div className="space-y-1.5">
-            <Label>Cor (opcional)</Label>
+            <Label htmlFor="category-color">Cor (opcional)</Label>
             <Controller
               control={control}
               name="color"
@@ -214,12 +212,14 @@ export function CategorySheet({ open, onOpenChange, editTarget, onSubmit }: Cate
                     {!field.value && <Palette className="size-4 text-muted-foreground" />}
                     <input
                       type="color"
+                      aria-label="Seletor de cor"
                       value={field.value || '#818cf8'}
                       onChange={(e) => field.onChange(e.target.value)}
                       className="absolute inset-0 h-full w-full cursor-pointer opacity-0"
                     />
                   </label>
                   <Input
+                    id="category-color"
                     value={field.value ?? ''}
                     onChange={(e) => field.onChange(e.target.value || '')}
                     placeholder="#818cf8"
@@ -228,6 +228,9 @@ export function CategorySheet({ open, onOpenChange, editTarget, onSubmit }: Cate
                 </div>
               )}
             />
+            {!isEditing && (
+              <p className="text-xs text-muted-foreground">Se ficar em branco, a cor é sorteada ao criar.</p>
+            )}
           </div>
         </form>
 

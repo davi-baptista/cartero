@@ -1,12 +1,12 @@
 'use client'
 
-import { useState, useMemo, memo } from 'react'
+import { useState, useEffect, useMemo, memo } from 'react'
 import Link from 'next/link'
+import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 'motion/react'
 import { useOverviewDetailNavigation, type OverviewDetailParam } from '@/lib/overview-detail-navigation'
 import { useQuery } from '@tanstack/react-query'
-import { motion } from 'motion/react'
 import type { LucideIcon } from 'lucide-react'
-import { ShoppingBag, CreditCard, HandCoins, Wallet, User, ExternalLink, TriangleAlert, RotateCcw, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
+import { ChartNoAxesColumnIncreasing, ShoppingBag, CreditCard, HandCoins, Wallet, User, TriangleAlert, RotateCcw, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
 import { useMonthPeriod } from '@/components/month-nav'
 import { getTransactions } from '@/services/transactions.service'
@@ -55,8 +55,6 @@ import { Button } from '@/components/ui/button'
 import type { Invoice, Debt, Receivable, Bank, Transaction } from '@/types'
 
 // ─── Constants ────────────────────────────────────────────────────────────────
-
-const EASE_OUT_EXPO = [0.16, 1, 0.3, 1] as const
 
 // Rótulo e cor de status vêm de `@/lib/invoice-status` — este mapa era uma
 // cópia byte a byte do que existia em `budget` e em `banks/[id]/invoices`.
@@ -144,11 +142,10 @@ const CategoryBar = memo(function CategoryBar({
   icon,
   amount,
   pct,
-  index,
   href,
-}: CategoryRowData & { index: number; href: string }) {
+}: CategoryRowData & { href: string }) {
   const { Icon } = resolveCategoryIcon(icon)
-  const barColor = color ?? 'oklch(0.640 0.210 272)'
+  const barColor = color ?? 'var(--primary)'
 
   /*
     Categoria líquida negativa: os estornos do período passaram do gasto.
@@ -162,54 +159,67 @@ const CategoryBar = memo(function CategoryBar({
   return (
     <Link
       href={href}
-      className="group flex items-center gap-3 rounded-lg py-2.5 transition-colors hover:bg-muted/30 -mx-2 px-2"
+      className="grid grid-cols-[auto_minmax(0,1fr)_auto_auto] items-center gap-x-2.5 gap-y-1.5 rounded-lg px-1 py-3 transition-colors hover:bg-muted/45 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:gap-x-3 sm:px-2"
     >
       <div
-        className="flex size-7 shrink-0 items-center justify-center rounded-lg"
+        className="row-span-2 flex size-9 items-center justify-center rounded-lg"
         style={{ backgroundColor: `color-mix(in oklch, ${barColor} 15%, transparent)` }}
       >
         <Icon
           aria-hidden="true"
           className="size-3.5"
-          style={{ color: barColor }}
+          style={{ color: `color-mix(in oklch, ${barColor} 45%, var(--foreground))` }}
         />
       </div>
 
-      <span className="w-28 shrink-0 truncate text-sm font-medium">{name}</span>
+      <span className="min-w-0 wrap-anywhere text-sm font-bold">{name}</span>
 
-      <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-muted/50">
-        <motion.div
-          className="absolute inset-y-0 left-0 rounded-full"
-          style={{ backgroundColor: barColor }}
-          initial={{ width: '0%' }}
-          animate={{ width: `${pct}%` }}
-          transition={{
-            duration: 0.55,
-            ease: EASE_OUT_EXPO,
-            delay: index * 0.04,
-          }}
-        />
+      <div aria-hidden="true" className="col-span-3 col-start-2 row-start-2 h-1 overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full" style={{ width: `${pct}%`, backgroundColor: barColor }} />
       </div>
 
       <span
         className={cn(
-          'w-[6.5rem] shrink-0 text-right text-sm tabular-nums tracking-[-0.01em]',
+          'col-start-3 row-start-1 text-right text-sm font-bold tabular-nums',
           isNetRefund && 'text-receivable',
         )}
       >
         {formatCurrency(amount)}
       </span>
 
-      <span className="w-9 shrink-0 text-right text-xs text-muted-foreground tabular-nums">
+      <span className="col-start-4 row-start-1 min-w-8 text-right text-xs tabular-nums text-muted-foreground">
         {isNetRefund ? '—' : `${pct.toFixed(0)}%`}
       </span>
 
-      <ExternalLink className="size-3 shrink-0 text-muted-foreground/0 transition-colors group-hover:text-muted-foreground/50" aria-hidden />
     </Link>
   )
 })
 
-function CategoryBreakdown({
+function AnimatedSpendingAmount({ amount }: { amount: number }) {
+  const reducedMotion = useReducedMotion()
+  const displayedAmount = useMotionValue(amount)
+  const formattedAmount = useTransform(displayedAmount, formatCurrency)
+
+  useEffect(() => {
+    if (reducedMotion) {
+      displayedAmount.jump(amount)
+      return
+    }
+    if (displayedAmount.get() === amount) return
+
+    const animation = animate(displayedAmount, amount, { duration: 0.52, ease: [0.18, 0.76, 0.25, 1] })
+    return () => animation.stop()
+  }, [amount, displayedAmount, reducedMotion])
+
+  return (
+    <p className="wrap-anywhere text-[2.25rem] leading-none font-extrabold tracking-[-0.04em] tabular-nums sm:text-5xl">
+      <span className="sr-only">{formatCurrency(amount)}</span>
+      <motion.span aria-hidden="true">{formattedAmount}</motion.span>
+    </p>
+  )
+}
+
+function SpendingMetric({
   rows,
   total,
   isLoading,
@@ -225,65 +235,93 @@ function CategoryBreakdown({
   isFetching: boolean
   onRetry: () => void
 }) {
+  const [selectedId, setSelectedId] = useState<string | null>(null)
+  const spending = rows.filter((row) => row.amount > 0)
+  const chartRows = spending.slice(0, 5)
+  const selected = chartRows.find((row) => row.categoryId === selectedId)
+  const peak = chartRows[0]?.amount ?? 1
+
   return (
-    <section aria-label="Seus gastos por categoria">
-      {/* "Seus" porque o total exclui compras feitas para outras pessoas. */}
-      <h2 className="text-[15px] font-semibold tracking-tight">
-        Seus gastos por categoria
-        {/*
-          O total fica no cabeçalho para a reconciliação ser visível: a soma
-          das linhas é exatamente este número.
-        */}
-        {!isLoading && !isError && rows.length > 0 && (
-          <span className="ml-1.5 font-normal text-muted-foreground">
-            · {formatCurrency(total)}
-          </span>
-        )}
-      </h2>
-      <p className="mb-4 mt-0.5 text-[11px] text-muted-foreground">
-        Sem as compras de outras pessoas
-      </p>
+    <section aria-labelledby="spending-title" className="metric-surface min-w-0 rounded-2xl p-5 sm:p-7 lg:col-start-1 lg:row-start-1 lg:self-stretch">
+      <div className="mb-5 flex items-center justify-between gap-3">
+        <h2 id="spending-title" className="text-base font-bold sm:text-lg">Seus gastos no mês</h2>
+        <ChartNoAxesColumnIncreasing className="size-9 shrink-0 rounded-lg bg-white/10 p-2 text-[var(--chart-1)]" aria-hidden="true" />
+      </div>
 
       {isLoading ? (
-        <div>
-          {Array.from({ length: 5 }).map((_, i) => (
-            <div key={i} className="flex items-center gap-3 py-2.5">
-              <Skeleton className="size-7 rounded-lg" />
-              <Skeleton className="h-4 w-24" />
-              <Skeleton className="h-1.5 flex-1 rounded-full" />
-              <Skeleton className="h-4 w-20" />
-              <Skeleton className="h-3 w-8" />
-            </div>
-          ))}
+        <div className="space-y-5" role="status" aria-label="Carregando seus gastos">
+          <Skeleton className="h-11 w-48 bg-white/10" />
+          <Skeleton className="h-28 w-full bg-white/10" />
         </div>
       ) : isError ? (
-        <WidgetError
-          message="Não foi possível carregar seus gastos"
-          isFetching={isFetching}
-          onRetry={onRetry}
-        />
-      ) : rows.length === 0 ? (
-        <div className="flex flex-col items-center justify-center py-12 text-center">
-          <div className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-muted/40">
-            <ShoppingBag className="size-5 text-muted-foreground/60" />
-          </div>
-          <p className="text-sm font-medium">Sem gastos no período</p>
-          <p className="mt-1 max-w-[24ch] text-xs text-muted-foreground">
-            Nenhuma despesa registrada neste mês.
-          </p>
+        <div className="rounded-xl bg-card text-foreground">
+          <WidgetError message="Não foi possível carregar seus gastos" isFetching={isFetching} onRetry={onRetry} />
         </div>
       ) : (
-        <div className="divide-y divide-border/50">
-          {rows.map((row, i) => (
-            <CategoryBar
-              key={row.categoryId}
-              {...row}
-              index={i}
-              href={`/movements/statement?categoryId=${row.categoryId}`}
-            />
-          ))}
-        </div>
+        <>
+          <div aria-live="polite" aria-atomic="true">
+            <AnimatedSpendingAmount amount={selected?.amount ?? total} />
+            <p className="mt-2 line-clamp-2 h-10 text-sm leading-5 text-[var(--metric-muted)]">
+              {selected ? `${selected.name} · ${selected.pct.toFixed(0)}% dos gastos por categoria` : 'Sua parte nas faturas e nos demais gastos.'}
+            </p>
+          </div>
+
+          {chartRows.length > 0 ? (
+            <div className="mt-2">
+              <p id="spending-chart-instructions" className="sr-only">Ative uma barra para ver os gastos da categoria. Ative a mesma barra novamente para voltar ao total.</p>
+              <div role="group" aria-label="Gastos por categoria no gráfico" aria-describedby="spending-chart-instructions" className="grid auto-cols-fr grid-flow-col gap-1.5 sm:gap-3">
+                {chartRows.map((row, index) => {
+                  const isSelected = selected?.categoryId === row.categoryId
+                  const color = row.color
+                    ? `color-mix(in oklch, ${row.color} 57%, var(--metric-foreground))`
+                    : `var(--chart-${index + 1})`
+
+                  return (
+                    <button
+                      key={row.categoryId}
+                      type="button"
+                      aria-pressed={isSelected}
+                      aria-label={`${row.name}, ${formatCurrency(row.amount)}, ${row.pct.toFixed(0)}%`}
+                      onClick={() => setSelectedId((current) => current === row.categoryId ? null : row.categoryId)}
+                      className="group min-w-0 cursor-pointer rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    >
+                      <span aria-hidden="true" className="flex h-24 items-end justify-center border-b border-white/15 px-1.5 pt-2 sm:h-28 sm:px-4">
+                        <span
+                          className="min-h-0.5 w-full max-w-20 rounded-t-lg transition-[background-color,filter] duration-500 ease-out group-hover:brightness-110 group-aria-pressed:saturate-150"
+                          style={{
+                            backgroundColor: selected && !isSelected ? 'var(--metric-bar-muted)' : color,
+                            height: `${(row.amount / peak) * 100}%`,
+                          }}
+                        />
+                      </span>
+                      <span aria-hidden="true" className="block h-9 overflow-hidden px-0.5 pt-1.5 text-[11px] leading-3.5 font-semibold text-[var(--metric-muted)] group-aria-pressed:text-white sm:truncate sm:px-1 sm:pt-2 sm:text-xs">{row.name}</span>
+                    </button>
+                  )
+                })}
+              </div>
+              {spending.length > chartRows.length && <p className="mt-2 text-xs text-[var(--metric-muted)]">As cinco categorias com maior gasto</p>}
+            </div>
+          ) : rows.length === 0 ? (
+            <div className="mt-6 flex items-center gap-3 border-t border-white/15 pt-4 text-sm text-[var(--metric-muted)]">
+              <ShoppingBag className="size-5 shrink-0" aria-hidden="true" />
+              <p>Nenhum gasto registrado neste mês.</p>
+            </div>
+          ) : null}
+        </>
       )}
+    </section>
+  )
+}
+
+function CategoryBreakdown({ rows }: { rows: CategoryRowData[] }) {
+  return (
+    <section aria-labelledby="category-spending-title" className="min-w-0 rounded-2xl border bg-card px-4 pt-5 pb-2 sm:px-6 lg:col-start-1 lg:row-start-2">
+      <h2 id="category-spending-title" className="mb-2 text-lg font-extrabold tracking-tight">Por categoria</h2>
+      <div className="divide-y divide-border/70">
+        {rows.map((row) => (
+          <CategoryBar key={row.categoryId} {...row} href={`/movements/statement?categoryId=${row.categoryId}`} />
+        ))}
+      </div>
     </section>
   )
 }
@@ -326,13 +364,13 @@ function AgendaMeta({
   statusClass: string
 }) {
   return (
-    <span className="flex min-w-0 truncate text-xs">
-      <span className="truncate text-muted-foreground">{description}</span>
-      <span className="ml-1 inline-flex shrink-0 items-center gap-1 whitespace-nowrap text-muted-foreground">
+    <div className="flex min-w-0 flex-wrap items-baseline gap-x-1 gap-y-0.5 text-xs">
+      <span className="min-w-0 wrap-anywhere text-muted-foreground">{description}</span>
+      <span className="inline-flex min-w-0 items-baseline gap-1 text-muted-foreground">
         <span aria-hidden="true">·</span>
         <span className={statusClass}>{status}</span>
       </span>
-    </span>
+    </div>
   )
 }
 
@@ -612,10 +650,10 @@ function CalendarSection({
   const attentionAllEmpty = attentionGroups.visible.length === 0
 
   return (
-    <section aria-label="Calendário e itens que requerem atenção">
-      <div className="grid w-full min-w-0 items-start gap-10 lg:gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(18rem,1fr)]">
-      <div className="min-w-0">
-      <h2 className="text-[15px] font-semibold tracking-tight">Calendário</h2>
+    <section aria-label="Calendário e itens que requerem atenção" className="min-w-0 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+      <div className="grid w-full min-w-0 gap-4">
+      <div className="min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
+      <h2 className="mb-3 text-lg font-extrabold tracking-tight">Calendário</h2>
       {/*
         Enquanto qualquer fonte carrega, o grid fica em skeleton.
 
@@ -663,16 +701,16 @@ function CalendarSection({
           )}
 
           {/* Weekday headers */}
-          <div className="grid grid-cols-7 rounded-t-lg border-b border-border px-1 py-1.5">
+          <div className="mb-1 grid grid-cols-7 gap-1 border-b border-border/70 pb-2">
             {WEEKDAYS.map((d) => (
-              <div key={d} className="py-0.5 text-center text-[11px] font-medium text-muted-foreground">
+              <div key={d} className="text-center text-xs font-medium text-muted-foreground">
                 {d}
               </div>
             ))}
           </div>
 
           {/* Day grid */}
-          <div className="grid grid-cols-7 gap-px overflow-hidden rounded-b-lg bg-border/30 p-px">
+          <div className="grid grid-cols-7 gap-1">
             {cells.map((day, idx) => {
               if (day === null) return <div key={`e-${idx}`} />
 
@@ -694,25 +732,26 @@ function CalendarSection({
                     setSelectedDayExpanded(false)
                   }}
                   aria-pressed={isSelected || undefined}
+                  aria-current={isToday ? 'date' : undefined}
                   aria-label={`Dia ${day}${hasEvents ? `, ${events.length} item${events.length > 1 ? 's' : ''}: ${dayState.allKinds.map((kind) => CAL_KIND_LABEL[kind]).join(', ')}` : ''}${isSelected ? ', selecionado' : ''}${dayState.hasUnresolvedOverdue ? ', possui item vencido' : ''}`}
                   className={cn(
-                    'flex min-w-0 flex-col items-center gap-1 rounded-md bg-card/80 py-1.5 transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-ring sm:py-2',
+                    'flex min-h-11 min-w-0 cursor-pointer flex-col items-center gap-0.5 rounded-lg py-1 transition-colors focus-visible:z-10 focus-visible:ring-2 focus-visible:ring-ring',
                     calendarDaySurface({
                       hasUnresolvedOverdue: dayState.hasUnresolvedOverdue,
                       isSelected,
                       isPast,
                       hasEvents,
                     }),
-                    isHistoricalResolved && !isSelected && 'opacity-40',
+                    isSelected && 'ring-1 ring-inset ring-primary/60',
                   )}
                 >
                   <span
                     className={cn(
-                      'flex size-7 items-center justify-center rounded-full text-[13px] font-medium leading-none',
+                      'flex size-7 items-center justify-center rounded-full text-sm font-medium leading-none tabular-nums',
                       isToday
                         ? 'bg-primary text-primary-foreground'
                         : isSelected
-                          ? 'bg-foreground text-background'
+                          ? 'text-primary'
                           : isHistoricalResolved
                             ? 'text-muted-foreground'
                             : 'text-foreground',
@@ -724,7 +763,7 @@ function CalendarSection({
                     {dayState.visibleKinds.slice(0, 3).map((kind) => (
                       <span
                         key={kind}
-                        className={cn('size-1.5 rounded-full', CAL_KIND_DOT_CLASS[kind], isHistoricalResolved && !isSelected && 'opacity-60')}
+                        className={cn('size-1.5 rounded-full', CAL_KIND_DOT_CLASS[kind])}
                         aria-hidden
                       />
                     ))}
@@ -735,7 +774,7 @@ function CalendarSection({
           </div>
 
           {/* Legenda: tipo de entidade; status continua semântico na agenda. */}
-          <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 sm:mt-4">
+          <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 border-t border-border/70 pt-3">
             {(
               [
                 ['invoice-due', 'Fatura'],
@@ -745,7 +784,7 @@ function CalendarSection({
             ).map(([kind, label]) => (
               <div key={kind} className="flex items-center gap-1.5">
                 <span className={cn('size-2 shrink-0 rounded-full', CAL_KIND_DOT_CLASS[kind])} aria-hidden />
-                <span className="text-[11px] text-muted-foreground">{label}</span>
+                <span className="text-xs text-muted-foreground">{label}</span>
               </div>
             ))}
           </div>
@@ -754,17 +793,17 @@ function CalendarSection({
           </>
         )}
         </div>
-        <div className="w-full min-w-0 rounded-xl border border-border/50 bg-card/20 p-3 sm:p-3.5 lg:mt-0">
+        <div className="w-full min-w-0 rounded-2xl border bg-card p-4 sm:p-5">
           <div className="space-y-5">
             <section aria-label={dayLabel}>
-              <h3 className="mb-1.5 text-sm font-semibold tracking-tight">{dayLabel}</h3>
+              <h3 className="mb-1.5 text-base font-extrabold tracking-tight">{dayLabel}</h3>
               {selectedDay === null ? (
                 <p className="py-4 text-center text-xs text-muted-foreground">
                   Selecione um dia no calendário.
                 </p>
               ) : selectedEvents.length === 0 ? (
                 <p className="py-1 text-xs text-muted-foreground">
-                  {isTodaySelected ? 'nenhum evento' : 'Nenhum evento neste dia.'}
+                  {isTodaySelected ? 'Nenhum evento para hoje.' : 'Nenhum evento neste dia.'}
                 </p>
               ) : (
                 <div className="divide-y divide-border/50">
@@ -1026,51 +1065,48 @@ export default function OverviewPage() {
   // ─── Render ────────────────────────────────────────────────────────────────
 
   return (
-    <div className="flex flex-col gap-6">
-      {/* Header */}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Visão Geral</h1>
-        {/* O recorte é a competência da fatura, não a data da compra: uma
-            compra depois do fechamento pesa no mês da fatura que a recebeu.
-            Por isso este mês pode divergir do mesmo mês no Extrato. */}
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          O que pesa no mês, pela fatura em que cada gasto caiu
-        </p>
-      </div>
+    <div className="space-y-6 sm:space-y-8">
+      <header>
+        <h1 className="text-4xl leading-tight font-extrabold tracking-[-0.04em] text-primary sm:text-5xl">Início</h1>
+        <p className="mt-2 text-sm text-muted-foreground sm:text-base">Acompanhe seus gastos, vencimentos e valores a receber.</p>
+      </header>
 
-      {/*
-        Calendário + pendências (Overview Agenda V1) — primeira e
-        principal superfície. `key` por competência: trocar de mês remonta a
-        seção, reavaliando o estado inicial de `selectedDay` (hoje no mês
-        atual, neutro em outro mês) sem um efeito chamando `setState`.
-      */}
-      <CalendarSection
-        key={`${year}-${month}`}
-        year={year}
-        month={month}
-        debts={debts}
-        receivables={receivables}
-        invoices={invoices}
-        /*
-          Reusa a MESMA resposta que alimenta as categorias — nenhuma request
-          nova. A query já traz crédito pela competência da fatura e os
-          diretos pela data, que é exatamente o que o calendário precisa.
-        */
-        transactions={transactions ?? []}
-        banks={banks}
-        isLoading={calendarLoading}
-        isError={calendarError}
-        isFetching={calendarFetching}
-        onRetry={retryCalendar}
-        attentionInvoices={attention.invoices}
-        attentionDebts={attention.debtsAll}
-        attentionReceivables={attention.receivablesAll}
-        attentionLoading={attentionLoading}
-        attentionError={attentionError}
-        attentionFetching={attentionFetching}
-        onRetryAttention={retryAttention}
-        onOpenDetail={detail.open}
-      />
+      <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(19rem,1fr)]">
+        <SpendingMetric
+          key={`spending-${year}-${month}`}
+          rows={categoryRows}
+          total={ownExpenseTotal}
+          isLoading={txLoading}
+          isError={txError}
+          isFetching={txFetching}
+          onRetry={() => void refetchTx()}
+        />
+
+        <CalendarSection
+          key={`${year}-${month}`}
+          year={year}
+          month={month}
+          debts={debts}
+          receivables={receivables}
+          invoices={invoices}
+          transactions={transactions ?? []}
+          banks={banks}
+          isLoading={calendarLoading}
+          isError={calendarError}
+          isFetching={calendarFetching}
+          onRetry={retryCalendar}
+          attentionInvoices={attention.invoices}
+          attentionDebts={attention.debtsAll}
+          attentionReceivables={attention.receivablesAll}
+          attentionLoading={attentionLoading}
+          attentionError={attentionError}
+          attentionFetching={attentionFetching}
+          onRetryAttention={retryAttention}
+          onOpenDetail={detail.open}
+        />
+
+        {!txLoading && !txError && categoryRows.length > 0 && <CategoryBreakdown rows={categoryRows} />}
+      </div>
 
       <OverviewContextualDetails
         activeParam={detail.activeParam}
@@ -1081,18 +1117,6 @@ export default function OverviewPage() {
         onClose={detail.close}
         period={{ month, year }}
       />
-
-      {/* Gastos por categoria — segunda superfície nesta rodada (§0/§23/§24). */}
-      <div className="mt-2 border-t border-border pt-6 sm:mt-0">
-        <CategoryBreakdown
-          rows={categoryRows}
-          total={ownExpenseTotal}
-          isLoading={txLoading}
-          isError={txError}
-          isFetching={txFetching}
-          onRetry={() => void refetchTx()}
-        />
-      </div>
     </div>
   )
 }
