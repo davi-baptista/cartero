@@ -18,7 +18,7 @@ export function MovementsShell({ children }: { children: ReactNode }) {
     <section className="space-y-4">
         <div className="flex min-w-0 items-start justify-between gap-1.5">
           <div className="min-w-0 flex-1 space-y-1">
-            <h1 className="break-words text-2xl font-semibold tracking-tight">Movimentações</h1>
+            <h1 className="break-words text-2xl font-extrabold tracking-tight">Movimentações</h1>
             <p className="text-sm text-muted-foreground">
               Acompanhe o que aconteceu e o que ainda está por vir
             </p>

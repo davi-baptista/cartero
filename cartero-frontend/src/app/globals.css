@@ -38,6 +38,7 @@
   --color-secondary: var(--secondary);
   --color-primary-foreground: var(--primary-foreground);
   --color-primary: var(--primary);
+  --color-brand-primary: var(--brand-primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
@@ -59,12 +60,13 @@
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: #5236b6;
+  --brand-primary: #5236b6;
+  --primary: var(--brand-primary);
   --primary-foreground: #ffffff;
   --secondary: #eeebf5;
   --secondary-foreground: #352651;
   --muted: #efedf0;
-  --muted-foreground: #625b69;
+  --muted-foreground: #534b5b;
   --accent: #efeafd;
   --accent-foreground: #3d258b;
   --destructive: #a7344c;
@@ -101,6 +103,36 @@
   --metric-negative: #ffc3cd;
 }
 
+:root.dark {
+  color-scheme: dark;
+  --background: #101010;
+  --foreground: #f2f2f2;
+  --card: #1b1b1b;
+  --popover: #232323;
+  --primary: color-mix(in oklab, var(--brand-primary) 62%, white);
+  --secondary: #252525;
+  --secondary-foreground: var(--foreground);
+  --muted: #242424;
+  --muted-foreground: #bcbcbc;
+  --accent: color-mix(in oklab, var(--brand-primary) 25%, var(--card));
+  --accent-foreground: var(--primary);
+  --destructive: #ee8da0;
+  --border: #393939;
+  --input: #656565;
+  --ring: var(--primary);
+  --receivable: #83c9aa;
+  --pending: #e0ad69;
+  --color-income-bg: color-mix(in oklab, var(--receivable) 15%, var(--card));
+  --color-expense-bg: var(--muted);
+  --color-expense-icon: var(--muted-foreground);
+  --action-circle-depth: inset 0 1px 2px oklch(0 0 0 / 24%);
+  --sidebar: #171717;
+  --metric: #202020;
+  --metric-foreground: var(--foreground);
+  --metric-muted: var(--muted-foreground);
+  --metric-bar-muted: #737373;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -112,7 +144,7 @@
     @apply font-sans;
   }
   ::selection {
-    @apply bg-primary text-primary-foreground;
+    @apply bg-brand-primary text-primary-foreground;
   }
 }
 
@@ -141,7 +173,7 @@ body:has([data-slot="dashboard-root"]) {
 /* Shared compact scrollbar for dense drawer/list surfaces. */
 .subtle-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: oklch(0.34 0.04 303 / 22%) transparent;
+  scrollbar-color: color-mix(in oklch, var(--muted-foreground) 32%, transparent) transparent;
 }
 
 .subtle-scrollbar::-webkit-scrollbar {
@@ -156,15 +188,15 @@ body:has([data-slot="dashboard-root"]) {
   border: 1px solid transparent;
   border-radius: 9999px;
   background-clip: padding-box;
-  background-color: oklch(0.34 0.04 303 / 22%);
+  background-color: color-mix(in oklch, var(--muted-foreground) 32%, transparent);
 }
 
 .subtle-scrollbar:hover {
-  scrollbar-color: oklch(0.34 0.04 303 / 37%) transparent;
+  scrollbar-color: color-mix(in oklch, var(--muted-foreground) 52%, transparent) transparent;
 }
 
 .subtle-scrollbar:hover::-webkit-scrollbar-thumb {
-  background-color: oklch(0.34 0.04 303 / 37%);
+  background-color: color-mix(in oklch, var(--muted-foreground) 52%, transparent);
 }
 
 @keyframes shimmer {
@@ -175,9 +207,9 @@ body:has([data-slot="dashboard-root"]) {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    oklch(0.48 0.03 300 / 6%) 0%,
-    oklch(0.48 0.03 300 / 12%) 40%,
-    oklch(0.48 0.03 300 / 6%) 100%
+    color-mix(in oklch, var(--foreground) 6%, transparent) 0%,
+    color-mix(in oklch, var(--foreground) 12%, transparent) 40%,
+    color-mix(in oklch, var(--foreground) 6%, transparent) 100%
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s ease-in-out infinite;

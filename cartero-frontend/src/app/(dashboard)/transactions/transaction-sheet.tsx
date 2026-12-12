@@ -931,7 +931,7 @@ export function TransactionSheet({
                     onClick={() => handleRefundToggle(!field.value)}
                     className="flex w-fit items-center gap-2 rounded-md py-0.5 text-left text-muted-foreground transition-colors hover:text-foreground"
                   >
-                    <span className={cn('flex size-4 items-center justify-center rounded border transition-colors', field.value ? 'border-primary bg-primary text-primary-foreground' : 'border-muted-foreground/50 bg-transparent')}>
+                    <span className={cn('flex size-4 items-center justify-center rounded border transition-colors', field.value ? 'border-primary bg-brand-primary text-primary-foreground' : 'border-muted-foreground/50 bg-transparent')}>
                       {field.value && <Check className="size-3" />}
                     </span>
                     <span className="text-xs font-medium">Registrar como estorno</span>
@@ -962,7 +962,7 @@ export function TransactionSheet({
                   className={cn(
                     'flex size-4 items-center justify-center rounded border transition-colors',
                     forOtherPerson
-                      ? 'border-primary bg-primary text-primary-foreground'
+                      ? 'border-primary bg-brand-primary text-primary-foreground'
                       : 'border-muted-foreground/50 bg-transparent',
                   )}
                 >

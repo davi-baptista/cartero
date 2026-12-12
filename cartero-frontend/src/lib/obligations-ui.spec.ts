@@ -59,7 +59,8 @@ describe('Movimentações obligations UI contract', () => {
     expect(amountSpan).toContain('R$ 100,00')
     expect(amountSpan).not.toContain('text-destructive')
     expect(statusSpan).toContain(label)
-    expect(statusSpan).toContain(overdue ? 'text-destructive' : 'text-muted-foreground/70')
+    expect(statusSpan).toContain(overdue ? 'text-destructive' : 'text-muted-foreground')
+    expect(statusSpan).toContain('font-semibold')
   })
 
   it('maps open row domains and overdue sections without changing history or actions', () => {

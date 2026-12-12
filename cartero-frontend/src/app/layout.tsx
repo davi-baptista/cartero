@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { Manrope, Geist_Mono } from 'next/font/google'
+import { ThemeProvider } from 'next-themes'
 import { Toaster } from '@/components/ui/sonner'
 import { QueryProvider } from '@/providers/query-provider'
 import { AuthProvider } from '@/providers/auth-provider'
@@ -43,19 +44,22 @@ export default function RootLayout({
     <html
       lang="pt-BR"
       className={`${manrope.variable} ${geistMono.variable}`}
+      suppressHydrationWarning
     >
       <head>
         <link rel="icon" href="/logo-vertical-sem-nome.png" type="image/png" />
         <link rel="apple-touch-icon" href="/logo-vertical-sem-nome.png" />
       </head>
-      <body className="min-h-screen bg-background text-foreground antialiased">
-        <QueryProvider>
-          <AuthProvider>
-            {children}
-          </AuthProvider>
-        </QueryProvider>
-        <PwaRegister />
-        <Toaster theme="light" richColors position="top-right" />
+      <body className="min-h-screen bg-background font-medium text-foreground antialiased">
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false} storageKey="cartero-theme" disableTransitionOnChange>
+          <QueryProvider>
+            <AuthProvider>
+              {children}
+            </AuthProvider>
+          </QueryProvider>
+          <PwaRegister />
+          <Toaster richColors position="top-right" />
+        </ThemeProvider>
       </body>
     </html>
   )

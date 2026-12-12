@@ -749,7 +749,7 @@ function CalendarSection({
                     className={cn(
                       'flex size-7 items-center justify-center rounded-full text-sm font-medium leading-none tabular-nums',
                       isToday
-                        ? 'bg-primary text-primary-foreground'
+                        ? 'bg-brand-primary text-primary-foreground'
                         : isSelected
                           ? 'text-primary'
                           : isHistoricalResolved

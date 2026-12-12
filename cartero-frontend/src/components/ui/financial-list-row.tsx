@@ -40,7 +40,7 @@ import { cn } from '@/lib/utils'
 
 /** Título da row. */
 export const ROW_TITLE_CLASS =
-  'truncate text-sm font-medium leading-tight sm:text-[15px]'
+  'truncate text-sm font-semibold leading-tight sm:text-[15px]'
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -74,17 +74,17 @@ export const ROW_HISTORY_TITLE_TONE = 'text-muted-foreground'
 
 /** Metadata compacta abaixo do título. */
 export const ROW_META_CLASS =
-  'flex min-w-0 items-center gap-1.5 overflow-hidden text-[11px] text-muted-foreground [&>span:last-child]:min-w-0 [&>span:last-child]:truncate'
+  'flex min-w-0 items-center gap-1.5 overflow-hidden text-xs font-medium text-muted-foreground [&>span:last-child]:min-w-0 [&>span:last-child]:truncate'
 
 /** Valor principal, à direita. A COR fica por conta do domínio. */
 export const ROW_AMOUNT_CLASS =
-  'text-[17px] font-semibold tabular-nums tracking-[-0.02em]'
+  'text-[17px] font-bold tabular-nums tracking-[-0.02em]'
 
 /** Temporary deep-link highlight shared by list rows that consume `?highlight=`. */
 export const ROW_HIGHLIGHT_CLASS = 'bg-primary/10 ring-2 ring-primary/40'
 
 /** Informação secundária sob o valor — data, período. */
-export const ROW_TRAILING_META_CLASS = 'text-xs text-muted-foreground'
+export const ROW_TRAILING_META_CLASS = 'text-xs font-medium text-muted-foreground'
 
 /**
  * Rótulo em versalete sob o valor: "A RECEBER", "FATURA ATUAL", "SEM SALDO".
@@ -94,7 +94,7 @@ export const ROW_TRAILING_META_CLASS = 'text-xs text-muted-foreground'
  * de sete classes cada uma por sua conta.
  */
 export const ROW_TRAILING_LABEL_CLASS =
-  'whitespace-nowrap text-[10px] uppercase tracking-[0.06em] text-muted-foreground/70'
+  'whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-muted-foreground'
 
 /** Bloco direito canônico para valor + rótulo de estado de uma row. */
 export function FinancialRowTrailing({

@@ -240,7 +240,7 @@ function InstallmentGroup({
         }
         title={baseTitle}
         titleAdornment={
-          <span className="shrink-0 text-[11px] font-medium text-primary/70">{count}x</span>
+          <span className="shrink-0 text-[11px] font-medium text-primary/70 dark:text-primary">{count}x</span>
         }
         meta={<StatementTransactionMeta tx={root} />}
         trailing={
@@ -295,9 +295,9 @@ function InstallmentRow({
       className="flex w-full min-w-0 items-center gap-3 rounded-md px-2 py-1.5 text-left outline-none transition-colors hover:bg-muted/30 focus-visible:ring-2 focus-visible:ring-ring/50"
       aria-label={`Ver detalhes da parcela ${label}`}
     >
-      <span className="shrink-0 text-[11px] tabular-nums text-muted-foreground/70">{label}</span>
+      <span className="shrink-0 text-xs font-semibold tabular-nums text-muted-foreground">{label}</span>
       {tx.invoice && (
-        <span className="truncate text-[11px] text-muted-foreground/60">
+        <span className="truncate text-xs text-muted-foreground">
           fatura {formatInvoicePeriod(tx.invoice)}
         </span>
       )}
@@ -1054,7 +1054,7 @@ export default function TransactionsPage() {
               <section key={section.key} aria-labelledby={`statement-month-${section.key}`}>
                 <h2
                   id={`statement-month-${section.key}`}
-                  className="px-0 pb-2 pt-1 text-xs font-medium capitalize text-muted-foreground"
+                  className="px-0 pb-2 pt-1 text-xs font-semibold capitalize text-muted-foreground"
                 >
                   {section.label}
                 </h2>

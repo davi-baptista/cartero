@@ -23,7 +23,8 @@ const moreDestinations = [
   { href: '/profile', label: 'Meu perfil', icon: CircleUserRound },
 ]
 
-const navItemClass = 'flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 text-[10px] leading-none font-bold text-muted-foreground transition-colors hover:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring aria-[current=page]:text-primary sm:text-xs'
+const navItemClass = 'relative flex min-h-14 min-w-0 flex-col items-center justify-center gap-1 rounded-xl px-0.5 pb-1 text-[10px] leading-none font-bold text-muted-foreground transition-colors hover:bg-muted hover:text-foreground active:bg-muted focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring sm:text-xs'
+const currentNavItemClass = 'text-primary hover:text-primary after:pointer-events-none after:absolute after:inset-x-0 after:bottom-1 after:mx-auto after:h-0.5 after:w-4 after:rounded-full after:bg-current after:content-[\'\']'
 
 function MobileDestination({ item, pathname }: { item: DashboardDestination; pathname: string }) {
   const { href, label, icon: Icon } = item
@@ -31,15 +32,13 @@ function MobileDestination({ item, pathname }: { item: DashboardDestination; pat
   const text = href === '/movements' ? 'Movimentos' : label
   const content = (
     <>
-      <span className={cn('grid h-7 w-10 place-items-center rounded-lg', active && 'bg-accent')}>
-        <Icon className="size-4.5" aria-hidden="true" />
-      </span>
+      <Icon className="size-5" aria-hidden="true" />
       <span>{text}</span>
     </>
   )
 
   return active ? (
-    <button type="button" aria-current="page" className={navItemClass}>{content}</button>
+    <button type="button" aria-current="page" className={cn(navItemClass, currentNavItemClass)}>{content}</button>
   ) : (
     <Link href={href} className={navItemClass}>{content}</Link>
   )
@@ -64,7 +63,7 @@ function MobileNavContent({ pathname, onLogout }: { pathname: string; onLogout: 
         <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
           <SheetTrigger
             render={
-              <button type="button" aria-label="Mais opções" className={cn(navItemClass, menuActive && 'bg-accent text-primary')}>
+              <button type="button" aria-label="Mais opções" className={cn(navItemClass, 'aria-expanded:bg-muted', menuActive && currentNavItemClass)}>
                 <Menu className="size-5" aria-hidden="true" />
               </button>
             }

@@ -51,7 +51,7 @@ export function DatePicker({ value, onChange, placeholder = 'Selecionar data', c
         disabled={disabled}
         className={cn(
           buttonVariants({ variant: 'outline' }),
-          'w-full justify-start gap-2 font-normal',
+          'w-full justify-start gap-2 font-medium',
           !value && 'text-muted-foreground',
           disabled && 'cursor-not-allowed opacity-50',
           className,
@@ -104,7 +104,7 @@ export function DatePicker({ value, onChange, placeholder = 'Selecionar data', c
                 onClick={() => handleSelect(day)}
                 className={cn(
                   'flex h-7 w-full items-center justify-center rounded-md text-sm transition-colors',
-                  isSelected && 'bg-primary text-primary-foreground',
+                  isSelected && 'bg-brand-primary text-primary-foreground',
                   !isSelected && inMonth && 'hover:bg-muted',
                   !isSelected && isToday && inMonth && 'font-semibold text-foreground',
                   !inMonth && 'pointer-events-none opacity-25',

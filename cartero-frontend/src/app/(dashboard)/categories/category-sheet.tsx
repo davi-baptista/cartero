@@ -44,7 +44,7 @@ function IconPicker({
           ref={triggerRef}
           className={cn(
             buttonVariants({ variant: 'outline' }),
-            'min-w-0 flex-1 justify-start gap-2 font-normal',
+            'min-w-0 flex-1 justify-start gap-2 font-medium',
             !value && 'text-muted-foreground',
           )}
         >

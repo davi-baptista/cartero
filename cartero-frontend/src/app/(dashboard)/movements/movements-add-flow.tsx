@@ -321,7 +321,7 @@ export function MovementsAddFlow({ mobileDock = false }: { mobileDock?: boolean 
       onOpenChangeComplete={handleOpenChangeComplete}
     >
       <SheetTrigger render={mobileDock ? (
-        <Button aria-label="Adicionar" className="mx-1 size-12 rounded-xl p-0"><Plus className="size-6" aria-hidden="true" /></Button>
+        <Button aria-label="Adicionar" className="mx-1 size-12 rounded-xl p-0 active:bg-brand-primary/80 aria-expanded:bg-brand-primary/80 motion-safe:active:scale-95"><Plus className="size-6" aria-hidden="true" /></Button>
       ) : (
         <Button className="hidden md:inline-flex"><Plus aria-hidden="true" />Adicionar</Button>
       )} />

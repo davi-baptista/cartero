@@ -379,11 +379,11 @@ describe('financial rows compartilham a autoridade de secondary text', () => {
   it('Invoice define meta, gaps e trailing secondary', () => {
     expect(FINANCIAL_LIST_ROW).toContain('flex min-w-0 flex-1 flex-col gap-1.5')
     expect(FINANCIAL_LIST_ROW).toContain(
-      "'flex min-w-0 items-center gap-1.5 overflow-hidden text-[11px] text-muted-foreground",
+      "'flex min-w-0 items-center gap-1.5 overflow-hidden text-xs font-medium text-muted-foreground",
     )
     expect(FINANCIAL_LIST_ROW).toContain('shrink-0 flex-col items-end gap-1')
     expect(FINANCIAL_LIST_ROW).toContain(
-      'whitespace-nowrap text-[10px] uppercase tracking-[0.06em] text-muted-foreground/70',
+      'whitespace-nowrap text-[10px] font-semibold uppercase tracking-wider text-muted-foreground',
     )
     expect(FATURA).toContain('<FinancialListRow')
     expect(FATURA).toContain('<FinancialRowTrailing')

@@ -21,7 +21,7 @@ export function ContextHeading({ title, description, infoContent, infoLabel, lev
   return (
     <div className={cn('min-w-0', className)}>
       <div className="inline-flex max-w-full items-center gap-0.5">
-        <Heading className={cn('min-w-0 break-words', level === 1 ? 'text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl' : 'text-sm font-semibold')}>{title}</Heading>
+        <Heading className={cn('min-w-0 break-words', level === 1 ? 'text-3xl font-extrabold tracking-[-0.035em] sm:text-4xl' : 'text-sm font-bold')}>{title}</Heading>
         <Popover>
           <PopoverTrigger render={<Button type="button" variant="ghost" size="icon-sm" className="shrink-0" aria-label={infoLabel} />}>
             <Info className="size-4" aria-hidden="true" />
@@ -29,7 +29,7 @@ export function ContextHeading({ title, description, infoContent, infoLabel, lev
           <PopoverContent side="bottom" align="start" className="max-w-xs text-sm">{infoContent}</PopoverContent>
         </Popover>
       </div>
-      <p className={cn('mt-0.5 text-sm text-muted-foreground', descriptionClassName)}>{description}</p>
+      <p className={cn('mt-0.5 text-sm font-medium text-muted-foreground', descriptionClassName)}>{description}</p>
     </div>
   )
 }

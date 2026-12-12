@@ -628,7 +628,7 @@ export default function BankInvoicesPage() {
             <Skeleton className="mt-1.5 h-4 w-40" />
           )}
           {bank?.isArchived && (
-            <p className="mt-1 text-xs text-muted-foreground/70">
+            <p className="mt-1 text-xs text-muted-foreground">
               Não aparece em novos lançamentos. As faturas continuam
               acompanhando os prazos normalmente.
             </p>
@@ -727,7 +727,7 @@ export default function BankInvoicesPage() {
           {/* ── Em aberto (fechadas e abertas; vencidas têm seção própria) ── */}
           {activeInvoices.length > 0 && (
             <div>
-              <p className="mb-2 text-[11px] font-medium text-muted-foreground/70">Faturas em aberto</p>
+              <p className="mb-2 text-xs font-semibold text-muted-foreground">Faturas em aberto</p>
               <div className="border-t border-border">
                 {activeInvoices.slice(0, ACTIVE_VISIBLE).map((invoice, i) => (
                   <MotionRow key={invoice.id} index={i}>

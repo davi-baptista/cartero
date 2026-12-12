@@ -1,13 +1,13 @@
 ---
 name: Cartero
-description: Controle financeiro pessoal com tema claro e painéis de métricas em ameixa
+description: Controle financeiro pessoal com temas claro e escuro e painéis de métricas
 colors:
   background: "#f4f4f1"
   sidebar: "#fcfbfd"
   surface: "#ffffff"
   surface-muted: "#efedf0"
   foreground: "#25202b"
-  foreground-muted: "#625b69"
+  foreground-muted: "#534b5b"
   primary: "#5236b6"
   primary-foreground: "#ffffff"
   destructive: "#a7344c"
@@ -91,11 +91,11 @@ components:
 
 ## Leitura e cor
 
-A prévia web tem fundo claro mineral, painéis brancos e texto em tinta escura. O violeta orienta ações, seleção e foco. A cor ameixa é reservada aos painéis de gastos e de balanço. A borda fina e o espaçamento mostram onde termina cada grupo de informação.
+O tema claro usa fundo mineral, painéis brancos e texto em tinta escura. O tema escuro usa grafite neutro no fundo, na navegação, nos formulários e nos painéis de métricas. Os botões preenchidos usam a mesma cor de ação nos dois temas. Texto, foco e seleção usam uma variação da mesma cor com contraste no fundo escuro. Os gráficos preservam a paleta de categorias.
 
 Use verde para receitas, valores recebidos ou balanço positivo. Use âmbar para prazos próximos e vermelho para atrasos, erros ou saldo negativo. Combine cores de estado com texto. Categorias personalizadas mantêm os próprios ícones e cores nas listas.
 
-Manrope é a família principal. Os títulos usam peso alto e os valores importantes ganham corpo e numerais tabulares. Use BRL formatado em pt-BR. Empregue Geist Mono quando a apresentação de uma referência ou código justificar uma fonte monoespaçada.
+Manrope é a família principal. Use peso 500 para texto corrido e metadados, 600 para títulos de linhas e rótulos de controles e 700 para os valores das listas. Os valores usam numerais tabulares. Use BRL formatado em pt-BR. Empregue Geist Mono quando a apresentação de uma referência ou código justificar uma fonte monoespaçada.
 
 ## Início
 
@@ -109,8 +109,9 @@ O balanço registrado é o destaque. O resultado após pendências aparece dentr
 
 ## Componentes compartilhados
 
-- A navegação mostra a rota atual com fundo violeta claro, ícone e rótulo. A barra superior mantém o seletor de competência nas páginas que o usam.
-- A barra inferior mobile mantém Início, Movimentos, Bancos e Pessoas visíveis. O botão violeta com sinal de adição abre o painel de criação, e o ícone de menu abre as outras áreas. Reserve espaço para a área segura inferior do dispositivo.
+- A navegação lateral destaca a rota atual com fundo, ícone e rótulo. A barra superior mantém o seletor de competência nas páginas que o usam.
+- A barra superior oferece um botão de tema no celular e no desktop. A interface começa no modo claro e guarda a escolha por navegador.
+- A barra inferior mobile mantém Início, Movimentos, Bancos e Pessoas visíveis. A aba atual usa ícone e rótulo coloridos com um traço embaixo. Passar o mouse ou pressionar um item dá retorno em toda a área do atalho. O botão com sinal de adição abre o painel de criação, e o ícone de menu abre as outras áreas. Reserve espaço para a área segura inferior do dispositivo.
 - Use linhas e divisórias para listas longas. Use cartões para grupos que se beneficiam de uma superfície separada.
 - Formulários contextuais usam os painéis ou diálogos existentes. Estados de carregamento e erro têm tratamento dentro da superfície afetada.
 - A criação de um lançamento mostra o progresso do salvamento e confirma o sucesso com um pulso de partículas. A exclusão de parcelas em aberto usa um botão que preenche enquanto pressionado. Pelo teclado, duas ativações distintas confirmam a ação. O diálogo continua mostrando quais parcelas serão afetadas.

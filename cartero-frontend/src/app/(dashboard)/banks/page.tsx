@@ -303,7 +303,7 @@ function ArchivedBankRow({
             Arquivado
           </span>
         </div>
-        <p className="mt-0.5 text-[11px] text-muted-foreground/70">
+        <p className="mt-0.5 text-xs text-muted-foreground">
           {history.length > 0
             ? `${history.join(' · ')} preservadas`
             : 'Não aparece em novos lançamentos'}

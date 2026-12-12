@@ -14,11 +14,15 @@ Os padrões Particle e Hold do Kokonut UI passaram para a prévia. O botão de c
 
 O usuário aprovou a direção de fundo claro e a tipografia Manrope. A prévia web mobile ganhou uma barra inferior com Início, Movimentos, Adicionar, Bancos, Pessoas e um botão de menu. O painel do menu lista Orçamento, Recorrentes, Parcelas, Categorias, Meu perfil e Sair. Bancos e Pessoas têm acesso direto e Movimentos reúne Extrato e A pagar e receber.
 
+A aba atual da barra inferior usa um traço sob o ícone e o rótulo. Os seis atalhos respondem ao passar o mouse, focar ou pressionar. O ícone de menu recebe o traço quando a página atual pertence a uma das áreas dentro dele.
+
 O botão Adicionar abre um painel com Despesa, Receita, Conta a pagar e Valor a receber. Esses fluxos reutilizam o formulário e o serviço existentes e mantêm a tela e o mês ao salvar. Outros cadastros abre o formulário de recorrência, banco, pessoa ou categoria na página correspondente. O atalho de URL é consumido ao abrir para que o botão Voltar preserve a navegação. As ações com ícone têm nomes acessíveis.
 
 Ao criar uma dívida ou um recebível pelo atalho, o frontend atualiza `budget-v2` e seu detalhamento, além das consultas de obrigações e das consultas da pessoa vinculada quando existe. A barra fica fora do contêiner de rolagem do conteúdo. No desktop, a navegação segue pela barra lateral.
 
 Em Categorias, o botão de remoção do ícone tem foco próprio e devolve o foco ao seletor. A edição salva a remoção como `null`. A criação sorteia uma cor de uma paleta quando o campo fica vazio, inclusive no cadastro rápido dentro de um lançamento.
+
+A revisão de legibilidade reforça os pesos dos textos, rótulos, títulos e valores nas primitivas compartilhadas e aumenta o contraste da cor secundária. O botão no topo alterna o tema da web. O `ThemeProvider` compartilha a escolha com todas as rotas e mantém a preferência local em `cartero-theme`. O tema escuro usa superfícies neutras e compartilha a cor dos botões preenchidos e a paleta dos gráficos com o tema claro.
 
 ## Mapa das telas
 

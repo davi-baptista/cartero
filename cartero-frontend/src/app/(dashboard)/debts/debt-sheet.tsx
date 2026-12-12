@@ -476,7 +476,7 @@ export function DebtSheet({ open, onOpenChange, editTarget, editScope, initialPe
                   onClick={() => field.onChange(!field.value)}
                   className={[
                     'relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors',
-                    field.value ? 'bg-primary' : 'bg-muted',
+                    field.value ? 'bg-brand-primary' : 'bg-muted',
                   ].join(' ')}
                 >
                   <span

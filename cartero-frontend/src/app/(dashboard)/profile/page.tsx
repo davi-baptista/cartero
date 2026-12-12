@@ -504,7 +504,7 @@ export default function ProfilePage() {
               className="h-8 text-sm"
               aria-label="Email — somente leitura"
             />
-            <p className="text-[11px] text-muted-foreground/60">
+            <p className="text-xs text-muted-foreground">
               O email não pode ser alterado
             </p>
           </Field>
@@ -586,15 +586,15 @@ export default function ProfilePage() {
               digitou, sobrescrevendo a renda real.
             */}
             {salaryLoading ? (
-              <p className="text-[11px] text-muted-foreground/60">
+              <p className="text-xs text-muted-foreground">
                 Carregando…
               </p>
             ) : currentSalary != null ? (
-              <p className="text-[11px] text-muted-foreground/60">
+              <p className="text-xs text-muted-foreground">
                 Atual: {formatCurrency(currentSalary)}
               </p>
             ) : (
-              <p className="text-[11px] text-muted-foreground/60">
+              <p className="text-xs text-muted-foreground">
                 Nenhuma renda registrada ainda.
               </p>
             )}

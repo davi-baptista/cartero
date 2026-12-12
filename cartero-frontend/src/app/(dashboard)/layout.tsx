@@ -31,6 +31,7 @@ import { SubscriptionRunner } from '@/components/subscription-runner'
 import { getNavigationGroup, navSections } from '@/lib/dashboard-navigation'
 import { CarteroBrand } from '@/components/cartero-brand'
 import { DashboardMobileNav } from '@/components/dashboard-mobile-nav'
+import { ThemeToggle } from '@/components/theme-toggle'
 import Image from 'next/image'
 
 function SidebarNav({ pathname }: { pathname: string }) {
@@ -186,7 +187,7 @@ function HeaderMonthNav({ pathname }: { pathname: string }) {
       period={period}
       onChange={handlePeriodChange}
       compact
-      className="ml-auto rounded-lg border bg-card p-0.5"
+      className="rounded-lg border bg-card p-0.5"
     />
   )
 }
@@ -328,7 +329,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   </span>
                 </>
               )}
-              <HeaderMonthNav pathname={pathname} />
+              <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+                <HeaderMonthNav pathname={pathname} />
+                <ThemeToggle />
+              </div>
             </header>
             <main className="mx-auto w-full min-w-0 max-w-7xl px-4 py-6 sm:px-7 sm:py-8 lg:px-9">{children}</main>
           </div>
