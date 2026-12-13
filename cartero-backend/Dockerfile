@@ -17,4 +17,5 @@ EXPOSE 3000
 # O build emite dist/src/main.js, e não dist/main.js: o tsconfig inclui arquivos
 # fora de src/ (vitest.config.ts, scripts/), então o rootDir comum passa a ser a
 # raiz do projeto e o dist espelha essa estrutura.
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/src/main"]
+# O bloqueio de sessão do Prisma Migrate precisa de uma conexão direta.
+CMD ["sh", "-c", "DATABASE_URL=\"${DIRECT_URL:-${RECURRING_INCOME_LOCK_DATABASE_URL:-$DATABASE_URL}}\" npx prisma migrate deploy && node dist/src/main"]
