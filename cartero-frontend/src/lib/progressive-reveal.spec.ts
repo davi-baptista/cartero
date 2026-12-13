@@ -39,7 +39,7 @@ describe('Movements progressive reveal motion', () => {
   it('keeps earlier questions and the shared scroll viewport stable during reveals', () => {
     const viewport = flow.indexOf('<div className={cn(DRAWER_SCROLL_REGION_CLASS')
     const quickChoices = flow.indexOf('<QuickCreateChoices onSelect={selectQuickTarget}')
-    const desktopQuestions = flow.indexOf(': decisionQuestions}', quickChoices)
+    const desktopQuestions = flow.indexOf(': decisionQuestions)}', quickChoices)
     const nextForm = flow.indexOf('{activeTarget && footerHost && (')
     expect(viewport).toBeGreaterThan(-1)
     expect(quickChoices).toBeGreaterThan(viewport)

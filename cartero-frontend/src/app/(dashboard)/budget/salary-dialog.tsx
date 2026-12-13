@@ -85,6 +85,7 @@ function SalaryDialogForm({
           <Label htmlFor="salary-amount">Renda mensal</Label>
           <CurrencyInput
             id="salary-amount"
+            emphasized
             value={amount}
             onChange={setAmount}
           />
@@ -94,8 +95,8 @@ function SalaryDialogForm({
           </p>
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onCancel} disabled={isPending}>
+        <DialogFooter formActions>
+          <Button variant="ghost" onClick={onCancel} disabled={isPending}>
             Cancelar
           </Button>
           <Button onClick={() => onConfirm(amount)} disabled={isPending}>

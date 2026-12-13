@@ -297,7 +297,9 @@ export function MovementsAddFlow({ mobileDock = false }: { mobileDock?: boolean 
     : intent === 'upcoming'
       ? selectedTarget
       : null
+  const showingForm = activeTarget !== null
   const quickLabel = QUICK_TARGETS.find(({ target }) => target === activeTarget)?.label
+  const formTitle = activeTarget === 'expense' ? 'Nova despesa' : activeTarget === 'income' ? 'Nova receita' : quickLabel
 
   const handleTransactionSubmit = async (data: Parameters<typeof transactionMutation.mutateAsync>[0]) => {
     pendingCreateTarget.current = transactionKind
@@ -332,19 +334,20 @@ export function MovementsAddFlow({ mobileDock = false }: { mobileDock?: boolean 
           : 'sm:max-w-md', mobileDock && activeTarget && 'data-[side=bottom]:h-[92dvh]')}
         showCloseButton
       >
-        <SheetHeader className="shrink-0 gap-1 border-b border-border px-5 py-5 pr-14 sm:px-6">
-          <SheetTitle className="text-lg leading-snug font-extrabold">{mobileDock ? quickLabel ?? 'Adicionar' : 'Adicionar movimentação'}</SheetTitle>
-          <SheetDescription>
+        <SheetHeader className={cn('shrink-0 gap-1 border-b border-border px-5 py-5 pr-14 sm:px-6', showingForm && 'flex-row items-center gap-2 py-2.5 pl-2 sm:pl-4')}>
+          {showingForm && (
+            <Button variant="ghost" type="button" className="size-11" aria-label="Tipos de registro" onClick={resetDecisions} disabled={isSaving}>
+              <ArrowLeft aria-hidden="true" />
+            </Button>
+          )}
+          <SheetTitle className="text-lg leading-snug font-extrabold">{formTitle ?? (mobileDock ? 'Adicionar' : 'Adicionar movimentação')}</SheetTitle>
+          <SheetDescription className={showingForm ? 'sr-only' : undefined}>
             {activeTarget ? TARGET_DESCRIPTIONS[activeTarget] : intent ? INTENT_DESCRIPTIONS[intent] : 'Escolha uma opção para continuar.'}
           </SheetDescription>
         </SheetHeader>
 
         <div className={cn(DRAWER_SCROLL_REGION_CLASS, 'flex flex-col gap-4 py-5', mobileDock ? 'px-4' : 'px-6')}>
-          {mobileDock ? activeTarget ? (
-            <Button variant="ghost" type="button" className="h-11 self-start px-2" onClick={resetDecisions} disabled={isSaving}>
-              <ArrowLeft aria-hidden="true" /> Tipos de registro
-            </Button>
-          ) : <QuickCreateChoices onSelect={selectQuickTarget} onOpenRegistration={openRegistration} /> : decisionQuestions}
+          {!showingForm && (mobileDock ? <QuickCreateChoices onSelect={selectQuickTarget} onOpenRegistration={openRegistration} /> : decisionQuestions)}
 
         {activeTarget && footerHost && (activeTarget === 'expense' || activeTarget === 'income' ? (
           <TransactionSheet

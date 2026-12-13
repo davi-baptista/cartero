@@ -27,7 +27,8 @@ describe('Recurring create drawer', () => {
     expect(flow).toContain('onClick={() => handleOpenChange(true)}')
     expect(flow).toContain('<Sheet open={open} onOpenChange={handleOpenChange} onOpenChangeComplete={handleOpenChangeComplete}>')
     expect(flow).not.toContain('<Dialog')
-    expect(flow).toContain('<SheetTitle className="text-lg leading-snug">Adicionar recorrência</SheetTitle>')
+    expect(flow).toContain("activeTarget ? CREATE_TITLES[activeTarget] : 'Adicionar recorrência'")
+    expect(flow).toContain('aria-label="Voltar à escolha da recorrência"')
     expect(flow).toContain('Escolha uma opção para continuar.')
   })
 
@@ -61,9 +62,9 @@ describe('Recurring create drawer', () => {
       expect(form).toContain('if (embedded) return')
       expect(form).toContain('createPortal(footer, embeddedFooterHost)')
     }
-    expect(incomeForm).toContain('Criar renda')
-    expect(automaticForm).toContain('Criar despesa')
-    expect(manualForm).toContain('Criar despesa')
+    expect(incomeForm).toContain('Salvar renda')
+    expect(automaticForm).toContain('Salvar despesa')
+    expect(manualForm).toContain('Salvar despesa')
   })
 
   it('resets an abandoned modality and never selects a target before the final choice', () => {
@@ -77,7 +78,7 @@ describe('Recurring create drawer', () => {
     const backToIncome = selectRecurringKind(selectRecurringExpenseMode(expenseChoice, 'manual'), 'income')
     expect(backToIncome.expenseMode).toBeNull()
     expect(recurringCreateTarget(selectRecurringKind(backToIncome, 'expense'))).toBeNull()
-    expect(flow).toContain("kind === 'expense' ? <section")
+    expect(flow).toContain("!activeTarget && kind === 'expense' ? <section")
     expect(flow).toContain('activeTarget ? <div')
   })
 
@@ -120,7 +121,8 @@ describe('Recurring create drawer', () => {
   })
 
   it('shows only the selected drawer explanations', () => {
-    expect(flow.match(/<SheetDescription>/g)).toHaveLength(1)
+    expect(flow.match(/<SheetDescription\b/g)).toHaveLength(1)
+    expect(flow).toContain("<SheetDescription className={activeTarget ? 'sr-only' : undefined}>")
     expect(flow).not.toContain('{kind ? <p')
     expect(flow).not.toContain('{expenseMode ? <p')
     expect(flow).toContain("kind === 'expense' ? <section")
@@ -155,7 +157,7 @@ describe('Recurring create drawer', () => {
     expect(categoryCreate).toContain("setQueryData<Category[]>(['categories']")
     expect(paymentMethods).toContain('PAYMENT_METHODS.map')
     expect(automaticForm).toContain('Primeira competência')
-    expect(automaticForm).toContain('Criar despesa')
+    expect(automaticForm).toContain('Salvar despesa')
   })
 
   it('reveals automatic fields after a payment method and shares the competence control', () => {

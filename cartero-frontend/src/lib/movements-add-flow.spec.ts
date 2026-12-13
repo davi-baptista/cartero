@@ -24,7 +24,8 @@ const detailDrawer = readFileSync(new URL('../components/ui/detail-drawer.tsx', 
 describe('Movements unified add flow', () => {
   it('reveals only the selected decision descriptions within the existing drawer', () => {
     expect(flow).toContain("activeTarget ? TARGET_DESCRIPTIONS[activeTarget] : intent ? INTENT_DESCRIPTIONS[intent] : 'Escolha uma opção para continuar.'")
-    expect(flow.match(/<SheetDescription>/g)).toHaveLength(1)
+    expect(flow.match(/<SheetDescription\b/g)).toHaveLength(1)
+    expect(flow).toContain("<SheetDescription className={showingForm ? 'sr-only' : undefined}>")
     expect(flow).toContain("happened: 'Registre algo que já entrou ou saiu.'")
     expect(flow).toContain("upcoming: 'Deixe salvo o que ainda precisa ser pago ou recebido.'")
     expect(flow).toContain("expense: 'Registre uma saída que já aconteceu.'")
@@ -170,7 +171,8 @@ describe('Movements unified add flow', () => {
 
   it('removes the decision surface while retaining the old form rhythm and progressive body', () => {
     expect(flow).not.toContain('DrawerOutlineCard')
-    expect(flow).toContain(': decisionQuestions}')
+    expect(flow).toContain(': decisionQuestions)}')
+    expect(flow).toContain('{!showingForm && (mobileDock ?')
     expect(flow).toContain('scrollManagedByParent')
     expect(flow).toContain('embeddedFooterHost={footerHost}')
     expect(transactionSheet).toContain('const progressiveChoices = hideContextualQuestions ? null : leadingContent ? (')
@@ -187,7 +189,7 @@ describe('Movements unified add flow', () => {
   })
 
   it('keeps progressive questions and their scroll container mounted while later sections reveal', () => {
-    const stableQuestions = flow.indexOf(': decisionQuestions}')
+    const stableQuestions = flow.indexOf(': decisionQuestions)}')
     const conditionalForms = flow.indexOf('{activeTarget && footerHost && (')
     expect(stableQuestions).toBeGreaterThan(-1)
     expect(conditionalForms).toBeGreaterThan(stableQuestions)
@@ -200,7 +202,7 @@ describe('Movements unified add flow', () => {
 
   it('uses one parent scroll viewport for decisions and embedded form fields, with fixed header/footer', () => {
     const viewportStart = flow.indexOf('<div className={cn(DRAWER_SCROLL_REGION_CLASS')
-    const decisionQuestions = flow.indexOf(': decisionQuestions}', viewportStart)
+    const decisionQuestions = flow.indexOf(': decisionQuestions)}', viewportStart)
     const embeddedForm = flow.indexOf('<TransactionSheet', decisionQuestions)
     const viewportEnd = flow.indexOf('</div>\n\n        {activeTarget ? (', embeddedForm)
     const header = flow.indexOf('<SheetHeader')

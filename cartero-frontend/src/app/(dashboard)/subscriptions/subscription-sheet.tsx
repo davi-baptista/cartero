@@ -18,6 +18,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { CurrencyInput } from '@/components/ui/currency-input'
+import { FormDetails } from '@/components/ui/form-details'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -211,7 +212,7 @@ export function SubscriptionSheet({
   const bankField = <div className="flex flex-col gap-1.5">
     {showBankSelector ? <Label htmlFor="bankId">Banco</Label> : null}
     {!showBankSelector ? (
-      <button type="button" onClick={() => setShowOptionalBank(true)} className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground">
+      <button type="button" onClick={() => setShowOptionalBank(true)} className="flex min-h-11 items-center gap-1 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground">
         <Plus className="size-3" /> Adicionar banco (opcional)
       </button>
     ) : (
@@ -226,7 +227,7 @@ export function SubscriptionSheet({
             </SelectContent>
           </Select>
         )} />
-        {!bankIsRequired ? <button type="button" onClick={() => { setValue('bankId', undefined, { shouldDirty: true, shouldValidate: true }); setShowOptionalBank(false) }} className="self-start text-xs text-muted-foreground transition-colors hover:text-foreground">Remover banco</button> : null}
+        {!bankIsRequired ? <button type="button" onClick={() => { setValue('bankId', undefined, { shouldDirty: true, shouldValidate: true }); setShowOptionalBank(false) }} className="min-h-11 self-start text-sm text-muted-foreground transition-colors hover:text-foreground">Remover banco</button> : null}
         <InlineBankCreate onCreated={(bank) => { setValue('bankId', bank.id, { shouldDirty: true, shouldValidate: true }); setShowOptionalBank(true) }} />
       </>
     )}
@@ -236,11 +237,33 @@ export function SubscriptionSheet({
   const fields = (
         <form
           id="subscription-form"
+          data-entry-form=""
           onSubmit={handleSubmit(submit)}
           className={embedded ? `flex flex-col gap-4 ${PROGRESSIVE_REVEAL_CLASS}` : 'flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5'}
         >
-          <Controller control={control} name="type" render={({ field }) => <PaymentMethodChoice value={hasPaymentMethod ? field.value as PaymentMethod : null} onChange={field.onChange} error={errors.type?.message} />} />
-          {(isEdit || hasPaymentMethod) && <div className={isEdit ? 'flex flex-col gap-4' : `flex flex-col gap-4 ${PROGRESSIVE_REVEAL_CLASS}`}>
+          <div className="flex flex-col gap-1.5">
+            <Label htmlFor="amount">Valor</Label>
+            <Controller
+              control={control}
+              name="amount"
+              render={({ field }) => (
+                <CurrencyInput
+                  id="amount"
+                  emphasized
+                  value={field.value}
+                  onChange={field.onChange}
+                  aria-invalid={Boolean(errors.amount)}
+                  aria-describedby={errors.amount ? 'subscription-amount-error' : undefined}
+                />
+              )}
+            />
+            {errors.amount && (
+              <p id="subscription-amount-error" className="text-xs text-destructive">
+                {errors.amount.message}
+              </p>
+            )}
+          </div>
+
           {/* `aria-invalid` + `aria-describedby` ligam o campo à sua mensagem
               de erro, como nos demais formulários. */}
           <div className="flex flex-col gap-1.5">
@@ -259,30 +282,11 @@ export function SubscriptionSheet({
             )}
           </div>
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="amount">Valor</Label>
-            <Controller
-              control={control}
-              name="amount"
-              render={({ field }) => (
-                <CurrencyInput
-                  id="amount"
-                  value={field.value}
-                  onChange={field.onChange}
-                  aria-invalid={Boolean(errors.amount)}
-                  aria-describedby={errors.amount ? 'subscription-amount-error' : undefined}
-                />
-              )}
-            />
-            {errors.amount && (
-              <p id="subscription-amount-error" className="text-xs text-destructive">
-                {errors.amount.message}
-              </p>
-            )}
+          <div className="grid gap-3 rounded-xl border border-border bg-muted/25 p-3">
+            <Controller control={control} name="type" render={({ field }) => <PaymentMethodChoice value={hasPaymentMethod ? field.value as PaymentMethod : null} onChange={field.onChange} error={errors.type?.message} />} />
+            {bankIsRequired ? bankField : null}
           </div>
-
-          {bankIsRequired ? bankField : null}
-
+          {(isEdit || hasPaymentMethod) && <div className={isEdit ? 'flex flex-col gap-4' : `flex flex-col gap-4 ${PROGRESSIVE_REVEAL_CLASS}`}>
           <div className="flex flex-col gap-1.5">
             <Label>Categoria</Label>
             <Controller
@@ -388,18 +392,20 @@ export function SubscriptionSheet({
             </div>
           )}
 
-          <div className="flex flex-col gap-1.5">
-            <Label htmlFor="description">Descrição (opcional)</Label>
-            <Input id="description" placeholder="Anotação livre..." {...register('description')} />
-          </div>
-          {!bankIsRequired ? bankField : null}
+          <FormDetails summary={!bankIsRequired && selectedBank ? bankDisplayName(selectedBank) : undefined}>
+            {!bankIsRequired ? bankField : null}
+            <div className="flex flex-col gap-1.5">
+              <Label htmlFor="description">Descrição (opcional)</Label>
+              <Input id="description" placeholder="Anotação livre..." {...register('description')} />
+            </div>
+          </FormDetails>
           </div>}
         </form>
   )
   const footer = (
-        <SheetFooter className={embedded ? 'px-6 py-4' : 'px-6 pb-6 pt-0'}>
+        <SheetFooter formActions className={embedded ? 'border-t-0' : undefined}>
           <Button
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={isSubmitting}
           >
@@ -407,7 +413,7 @@ export function SubscriptionSheet({
           </Button>
           <Button type="submit" form="subscription-form" disabled={isSubmitting || !hasPaymentMethod || !categoryId || !isValid}>
             {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-            {isEdit ? 'Salvar alterações' : 'Criar despesa'}
+            {isEdit ? 'Salvar alterações' : 'Salvar despesa'}
           </Button>
         </SheetFooter>
   )

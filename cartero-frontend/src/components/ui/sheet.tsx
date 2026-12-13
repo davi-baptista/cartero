@@ -90,11 +90,15 @@ function SheetHeader({ className, ...props }: React.ComponentProps<"div">) {
   )
 }
 
-function SheetFooter({ className, ...props }: React.ComponentProps<"div">) {
+function SheetFooter({ className, formActions = false, ...props }: React.ComponentProps<"div"> & { formActions?: boolean }) {
   return (
     <div
       data-slot="sheet-footer"
-      className={cn("mt-auto flex flex-col gap-2 p-4", className)}
+      className={cn(
+        "mt-auto flex flex-col gap-2 p-4",
+        formActions && "shrink-0 flex-row items-center gap-3 border-t border-border px-4 py-3 sm:px-6 [&>button]:min-h-11 [&>button:last-child]:flex-1",
+        className,
+      )}
       {...props}
     />
   )

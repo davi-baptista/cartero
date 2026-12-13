@@ -2,6 +2,7 @@
 
 import { forwardRef } from 'react'
 import { Input } from '@/components/ui/input'
+import { cn } from '@/lib/utils'
 
 interface CurrencyInputProps {
   value: number
@@ -9,6 +10,7 @@ interface CurrencyInputProps {
   id?: string
   placeholder?: string
   className?: string
+  emphasized?: boolean
   disabled?: boolean
   'aria-invalid'?: boolean
 }
@@ -26,7 +28,7 @@ export function currencyBackspaceValue(cents: number, hasSelection: boolean): nu
 }
 
 export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
-  function CurrencyInput({ value, onChange, ...props }, ref) {
+  function CurrencyInput({ value, onChange, emphasized = false, className, ...props }, ref) {
     const cents = Math.round(value * 100)
 
     function handleChange(e: React.ChangeEvent<HTMLInputElement>) {
@@ -50,7 +52,7 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
       e.currentTarget.select()
     }
 
-    return (
+    const input = (
       <Input
         ref={ref}
         inputMode="numeric"
@@ -60,7 +62,17 @@ export const CurrencyInput = forwardRef<HTMLInputElement, CurrencyInputProps>(
         onFocus={selectAll}
         onClick={selectAll}
         {...props}
+        className={cn(emphasized && 'h-16 bg-card pl-12 text-3xl font-extrabold tracking-tight tabular-nums md:text-3xl dark:bg-card', className)}
       />
+    )
+
+    if (!emphasized) return input
+
+    return (
+      <div className="relative">
+        <span className="pointer-events-none absolute inset-y-0 left-4 flex items-center text-base font-bold text-muted-foreground" aria-hidden="true">R$</span>
+        {input}
+      </div>
     )
   },
 )

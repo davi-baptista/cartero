@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button'
 import { ParticleButton } from '@/components/ui/particle-button'
 import { Input } from '@/components/ui/input'
 import { CurrencyInput } from '@/components/ui/currency-input'
+import { FormDetails } from '@/components/ui/form-details'
 import { Label } from '@/components/ui/label'
 import {
   Select,
@@ -165,6 +166,8 @@ export function TransactionSheet({
   timeZone,
 }: TransactionSheetProps) {
   const isEditing = editTarget !== null
+  const movementComposer = embedded && Boolean(initialKind) && !isEditing
+  const expenseComposer = movementComposer && initialKind === 'expense'
   const isInstallment = editTarget ? belongsToSeries(editTarget) : false
   /** Gerado por assinatura: a categoria é da regra, não deste lançamento. */
   const isFromSubscription = Boolean(editTarget?.subscriptionId)
@@ -245,8 +248,11 @@ export function TransactionSheet({
         zodResolver(schema) as unknown as Resolver<TransactionFormData>
       )(values, context, options)
 
-      const v = values as { installments?: unknown; parcelado?: boolean }
-      const issue = installmentsIssue(v.installments, v.parcelado === true)
+      const { type, isRefund, installments, parcelado } = values
+      const issue = installmentsIssue(
+        installments,
+        type === TransactionType.CREDIT_CARD && parcelado === true && !isRefund,
+      )
       if (!issue) return base
 
       return {
@@ -339,6 +345,8 @@ export function TransactionSheet({
   const previewEnabled =
     open &&
     !isEditing &&
+    selectedType === TransactionType.CREDIT_CARD &&
+    (!isParcelado || installmentCount > 1) &&
     previewInput.type === TransactionType.CREDIT_CARD &&
     Boolean(previewInput.bankId) &&
     Boolean(previewInput.date) &&
@@ -374,7 +382,10 @@ export function TransactionSheet({
       },
       type,
     )
-    setValue('installments', cleaned.installments)
+    if (type !== TransactionType.CREDIT_CARD) {
+      handlePaymentModeChange(false)
+      setForOtherPerson(false)
+    }
     setValue('personId', cleaned.personId)
     setValue('isRefund', cleaned.isRefund ?? false)
     if (cleaned.personId === undefined) setShowPersonCreate(false)
@@ -389,7 +400,7 @@ export function TransactionSheet({
     }
 
     setValue('type', undefined as unknown as TransactionType, { shouldValidate: true })
-    setValue('installments', undefined)
+    handlePaymentModeChange(false)
     setValue('personId', undefined)
     setValue('isRefund', false)
     setForOtherPerson(false)
@@ -405,7 +416,7 @@ export function TransactionSheet({
   function handleRefundToggle(next: boolean) {
     setValue('isRefund', next)
     if (next) {
-      setValue('installments', undefined)
+      handlePaymentModeChange(false)
       setValue('personId', undefined)
       setForOtherPerson(false)
       setShowPersonCreate(false)
@@ -600,6 +611,9 @@ export function TransactionSheet({
   const selectedCategory = categories.find((c) => c.id === selectedCategoryId)
   const selectedPerson = persons.find((p) => p.id === selectedPersonId)
   const selectableCategories = categories.filter((c) => !c.isSystem)
+  const detailStatus = selectedIsRefund
+    ? 'Estorno'
+    : selectedPerson?.name ?? (!bankIsRequired && selectedBank ? bankDisplayName(selectedBank) : undefined)
 
   const natureChoice = !initialKind ? (
     <div className="space-y-1.5">
@@ -627,7 +641,13 @@ export function TransactionSheet({
   ) : null
 
   const paymentMethodChoice = selectedKind === 'expense' ? (
-    <PaymentMethodChoice value={selectedType === TransactionType.INCOME || selectedType === TransactionType.INVOICE_PAYMENT ? null : selectedType as PaymentMethod} onChange={handleMethodChange} error={errors.type?.message} className={scrollManagedByParent ? PROGRESSIVE_REVEAL_CLASS : undefined} />
+    <PaymentMethodChoice
+      value={selectedType === TransactionType.INCOME || selectedType === TransactionType.INVOICE_PAYMENT ? null : selectedType as PaymentMethod}
+      onChange={handleMethodChange}
+      error={errors.type?.message}
+      className={scrollManagedByParent && !expenseComposer ? PROGRESSIVE_REVEAL_CLASS : undefined}
+      oneRow={expenseComposer}
+    />
   ) : null
 
   const progressiveChoices = hideContextualQuestions ? null : leadingContent ? (
@@ -642,6 +662,310 @@ export function TransactionSheet({
     </>
   )
 
+  const amountField = (
+    <div className="space-y-1.5">
+      {/* Em compras parceladas, o valor informado é o TOTAL — o backend
+          divide entre as parcelas. O rótulo diz isso para não deixar
+          dúvida entre total e valor da parcela. */}
+      <Label htmlFor="amount">
+        {isParcelado ? 'Valor total' : 'Valor'}
+      </Label>
+      <Controller
+        control={control}
+        name="amount"
+        render={({ field }) => (
+          <CurrencyInput
+            id="amount"
+            ref={field.ref}
+            value={field.value}
+            onChange={field.onChange}
+            aria-invalid={!!errors.amount}
+            emphasized
+          />
+        )}
+      />
+      {errors.amount && <p className="text-xs text-destructive">{errors.amount.message}</p>}
+    </div>
+  )
+
+  const bankField = (
+    !hideBankField && <div className={cn('space-y-1.5', !movementComposer && !bankIsRequired && 'order-last')}>
+      {showBankSelector && <Label>{expenseComposer && bankIsRequired ? 'Banco do cartão' : 'Banco'}</Label>}
+      <div className="space-y-2">
+        {!showBankSelector && (
+          <button
+            type="button"
+            onClick={() => setShowOptionalBank(true)}
+            className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <Plus className="size-3" />
+            Adicionar banco (opcional)
+          </button>
+        )}
+        {showBankSelector && <Controller
+          control={control}
+          name="bankId"
+          render={({ field }) => (
+            <Select
+              value={field.value || ''}
+              onValueChange={(value) => field.onChange(value)}
+            >
+              <SelectTrigger
+                className="w-full"
+                aria-label={expenseComposer && bankIsRequired ? 'Banco do cartão' : 'Banco'}
+                aria-invalid={!!errors.bankId}
+              >
+                <span data-slot="select-value" className="flex flex-1 items-center gap-1.5 text-left text-sm">
+                  {selectedBank ? (
+                    <>
+                      {bankDisplayName(selectedBank)}
+                      {selectedBank.isArchived && (
+                        <span className="text-xs text-muted-foreground">
+                          — Arquivado
+                        </span>
+                      )}
+                    </>
+                  ) : <span className="text-muted-foreground">{selectedType === TransactionType.CREDIT_CARD ? 'Selecione o banco' : 'Selecione um banco'}</span>}
+                </span>
+              </SelectTrigger>
+              <SelectContent side="bottom" alignItemWithTrigger={false}>
+                {bankOptions.map((b) => (
+                  <SelectItem key={b.id} value={b.id}>
+                    {bankDisplayName(b)}
+                    {b.isArchived && (
+                      <span className="text-xs text-muted-foreground">
+                        — Arquivado
+                      </span>
+                    )}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+        />}
+
+        {showBankSelector && !bankIsRequired && (
+          <button
+            type="button"
+            onClick={() => { setValue('bankId', undefined, { shouldDirty: true }); setShowOptionalBank(false); }}
+            className="self-start text-xs text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Remover banco
+          </button>
+        )}
+
+        {showBankSelector && <InlineBankCreate onCreated={(bank) => { setValue('bankId', bank.id, { shouldDirty: true }); setShowOptionalBank(true) }} />}
+      </div>
+      {errors.bankId && <p className="text-xs text-destructive">{errors.bankId.message}</p>}
+    </div>
+  )
+
+  const installmentFields = (
+    selectedType === TransactionType.CREDIT_CARD && !isEditing && !selectedIsRefund && (
+      <div className="space-y-1.5">
+        <Label>{expenseComposer ? 'Parcelamento' : 'Pagamento'}</Label>
+        <div className="grid grid-cols-2 gap-2">
+          {([false, true] as const).map((parcelado) => (
+            <button
+              key={String(parcelado)}
+              type="button"
+              aria-pressed={isParcelado === parcelado}
+              onClick={() => handlePaymentModeChange(parcelado)}
+              className={cn(
+                'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
+                'min-h-11',
+                isParcelado === parcelado
+                  ? 'border-primary bg-primary/10 text-foreground'
+                  : 'border-border text-muted-foreground hover:bg-muted/50',
+              )}
+            >
+              {parcelado ? 'Parcelado' : 'À vista'}
+            </button>
+          ))}
+        </div>
+
+        {isParcelado && (
+          <div className={cn('space-y-1.5 pt-1', scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS)}>
+            <Label htmlFor="installments">Número de parcelas</Label>
+            <Input
+              id="installments"
+              type="number"
+              min={2}
+              max={64}
+              aria-invalid={!!errors.installments}
+              {...register('installments')}
+            />
+            {errors.installments && (
+              <p className="text-xs text-destructive">{errors.installments.message}</p>
+            )}
+          </div>
+        )}
+      </div>
+    )
+  )
+
+  const previewPanel = (
+    <TransactionPreviewPanel
+      preview={previewEnabled ? preview : undefined}
+      isLoading={previewEnabled && previewLoading}
+      isError={previewEnabled && previewFailed}
+    />
+  )
+
+  const detailFields = (
+    <>
+      {/* Estorno — só no crédito. Reduz a fatura em vez de somar. */}
+      {selectedType === TransactionType.CREDIT_CARD && (
+        <div className={cn('space-y-1.5', scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS)}>
+          <Controller
+            control={control}
+            name="isRefund"
+            render={({ field }) => (
+              <button
+                type="button"
+                role="switch"
+                aria-checked={Boolean(field.value)}
+                onClick={() => handleRefundToggle(!field.value)}
+                className="flex w-fit items-center gap-2 rounded-md py-0.5 text-left text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <span className={cn('flex size-4 items-center justify-center rounded border transition-colors', field.value ? 'border-primary bg-brand-primary text-primary-foreground' : 'border-muted-foreground/50 bg-transparent')}>
+                  {field.value && <Check className="size-3" />}
+                </span>
+                <span className="text-xs font-medium">Registrar como estorno</span>
+              </button>
+            )}
+          />
+          {selectedIsRefund && (
+            <p className={cn('text-xs text-muted-foreground', scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS)}>
+              Reduz o total da fatura. Não é receita e não gera cobrança.
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* Compra para outra pessoa — só no crédito, e nunca em estorno.
+          O toggle nomeia a função antes de mostrar uma lista de nomes:
+          "Pessoa (opcional)" exigia deduzir para que servia. */}
+      {selectedType === TransactionType.CREDIT_CARD && !selectedIsRefund && (
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            role="switch"
+            aria-checked={forOtherPerson}
+            onClick={() => handleForOtherPersonToggle(!forOtherPerson)}
+            className="flex w-fit items-center gap-2 rounded-md py-0.5 text-left text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <span
+              className={cn(
+                'flex size-4 items-center justify-center rounded border transition-colors',
+                forOtherPerson
+                  ? 'border-primary bg-brand-primary text-primary-foreground'
+                  : 'border-muted-foreground/50 bg-transparent',
+              )}
+            >
+              {forOtherPerson && <Check className="size-3" />}
+            </span>
+            <span className="text-xs font-medium">Compra para outra pessoa</span>
+          </button>
+          {forOtherPerson && (
+          <div className={cn('space-y-2', scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS)}>
+            <Controller
+              control={control}
+              name="personId"
+              render={({ field }) => (
+                <Select
+                  value={field.value ?? ''}
+                  onValueChange={(v) => field.onChange(v || undefined)}
+                >
+                  <SelectTrigger className="w-full" aria-label="Selecionar pessoa">
+                    <span data-slot="select-value" className="flex flex-1 items-center text-left text-sm">
+                      {selectedPerson
+                        ? selectedPerson.name
+                        : <span className="text-muted-foreground">Nenhuma pessoa vinculada</span>}
+                    </span>
+                  </SelectTrigger>
+                  <SelectContent side="bottom" alignItemWithTrigger={false}>
+                    {persons.map((p) => (
+                      <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              )}
+            />
+
+            {showPersonCreate ? (
+              <div className="flex gap-1.5">
+                <Input
+                  ref={personNameRef}
+                  value={newPersonName}
+                  onChange={(e) => setNewPersonName(e.target.value)}
+                  placeholder="Nome da pessoa"
+                  className="h-8 text-sm"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') { e.preventDefault(); handleConfirmPersonCreate() }
+                    if (e.key === 'Escape') { setShowPersonCreate(false); setNewPersonName('') }
+                  }}
+                />
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8 shrink-0"
+                  disabled={!newPersonName.trim() || createPersonMut.isPending}
+                  onClick={handleConfirmPersonCreate}
+                  aria-label="Confirmar"
+                >
+                  {createPersonMut.isPending
+                    ? <Loader2 className="size-3.5 animate-spin" />
+                    : <Check className="size-3.5" />}
+                </Button>
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="ghost"
+                  className="h-8 w-8 shrink-0"
+                  onClick={() => { setShowPersonCreate(false); setNewPersonName('') }}
+                  aria-label="Cancelar"
+                >
+                  <X className="size-3.5" />
+                </Button>
+              </div>
+            ) : (
+              <button
+                type="button"
+                onClick={handleOpenPersonCreate}
+                className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+              >
+                <Plus className="size-3" />
+                Nova pessoa
+              </button>
+            )}
+            {/* A microcopy genérica ("gera automaticamente uma cobrança")
+                dá lugar ao valor e vencimento reais no painel de prévia,
+                assim que a pessoa é escolhida. */}
+            {!selectedPersonId && (
+              <p className="text-xs text-muted-foreground">
+                A pessoa fica responsável pelo valor, e uma cobrança é
+                criada em A Receber.
+              </p>
+            )}
+          </div>
+          )}
+        </div>
+      )}
+
+      {/* Description */}
+      <div className="space-y-1.5">
+        <Label htmlFor="description">Descrição (opcional)</Label>
+        <Input
+          id="description"
+          placeholder="Anotação livre..."
+          {...register('description')}
+        />
+      </div>
+    </>
+  )
+
   const submitButtonProps = {
     type: 'submit' as const,
     form: 'transaction-form',
@@ -650,8 +974,8 @@ export function TransactionSheet({
   }
 
   const footer = (
-    <SheetFooter className="px-6 pb-6 pt-0">
-      <Button variant="outline" onClick={() => onOpenChange(false)} disabled={!isEditing && (isSubmitting || creationFeedback === 'success')}>
+    <SheetFooter formActions className={scrollManagedByParent ? 'border-t-0' : undefined}>
+      <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={!isEditing && (isSubmitting || creationFeedback === 'success')}>
         Cancelar
       </Button>
       {isEditing ? (
@@ -661,7 +985,7 @@ export function TransactionSheet({
         </Button>
       ) : (
         <ParticleButton {...submitButtonProps} status={isSubmitting ? 'pending' : creationFeedback}>
-          Criar transação
+          {expenseComposer ? 'Salvar despesa' : movementComposer ? 'Salvar receita' : 'Salvar transação'}
         </ParticleButton>
       )}
     </SheetFooter>
@@ -678,6 +1002,7 @@ export function TransactionSheet({
 
       <form
           id="transaction-form"
+          data-entry-form=""
           onSubmit={handleSubmit(handleFormSubmit)}
           className={cn(
             scrollManagedByParent ? 'flex flex-col gap-4' : DRAWER_SCROLL_REGION_CLASS,
@@ -685,16 +1010,18 @@ export function TransactionSheet({
             scrollManagedByParent && 'px-0 py-0',
           )}
         >
-          {progressiveChoices}
+          {!movementComposer && progressiveChoices}
 
           {/* Title */}
-          {selectedType && (
+          {(movementComposer || selectedType) && (
           <div className={cn('flex flex-col gap-4', scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS)}>
+          {amountField}
+
           <div className="space-y-1.5">
             <Label htmlFor="title">Título</Label>
             <Input
               id="title"
-              placeholder="Ex: Mercado, Netflix..."
+              placeholder={selectedKind === 'income' ? 'Ex.: Venda, comissão...' : 'Ex.: Mercado, Netflix...'}
               aria-invalid={!!errors.title}
               disabled={isInstallment}
               {...register('title')}
@@ -702,29 +1029,6 @@ export function TransactionSheet({
             {isInstallment
               ? <p className="text-xs text-muted-foreground">Título não pode ser alterado em compras parceladas.</p>
               : errors.title && <p className="text-xs text-destructive">{errors.title.message}</p>}
-          </div>
-
-          {/* Amount */}
-          <div className="space-y-1.5">
-            {/* Em compras parceladas, o valor informado é o TOTAL — o backend
-                divide entre as parcelas. O rótulo diz isso para não deixar
-                dúvida entre total e valor da parcela. */}
-            <Label htmlFor="amount">
-              {installmentCount > 1 ? 'Valor total (R$)' : 'Valor (R$)'}
-            </Label>
-            <Controller
-              control={control}
-              name="amount"
-              render={({ field }) => (
-                <CurrencyInput
-                  id="amount"
-                  value={field.value}
-                  onChange={field.onChange}
-                  aria-invalid={!!errors.amount}
-                />
-              )}
-            />
-            {errors.amount && <p className="text-xs text-destructive">{errors.amount.message}</p>}
           </div>
 
           {/* Date */}
@@ -748,72 +1052,7 @@ export function TransactionSheet({
             ) : null}
           </div>
 
-          {/* Bank */}
-          {!hideBankField && <div className={cn('space-y-1.5', !bankIsRequired && 'order-last')}>
-            {showBankSelector && <Label>Banco</Label>}
-            <div className="space-y-2">
-              {!showBankSelector && (
-                <button
-                  type="button"
-                  onClick={() => setShowOptionalBank(true)}
-                  className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  <Plus className="size-3" />
-                  Adicionar banco (opcional)
-                </button>
-              )}
-              {showBankSelector && <Controller
-                control={control}
-                name="bankId"
-                render={({ field }) => (
-                  <Select
-                    value={field.value || ''}
-                    onValueChange={(value) => field.onChange(value)}
-                  >
-                    <SelectTrigger className="w-full" aria-invalid={!!errors.bankId}>
-                      <span data-slot="select-value" className="flex flex-1 items-center gap-1.5 text-left text-sm">
-                        {selectedBank ? (
-                          <>
-                            {bankDisplayName(selectedBank)}
-                            {selectedBank.isArchived && (
-                              <span className="text-xs text-muted-foreground">
-                                — Arquivado
-                              </span>
-                            )}
-                          </>
-                        ) : <span className="text-muted-foreground">{selectedType === TransactionType.CREDIT_CARD ? 'Selecione o banco' : 'Selecione um banco'}</span>}
-                      </span>
-                    </SelectTrigger>
-                    <SelectContent side="bottom" alignItemWithTrigger={false}>
-                      {bankOptions.map((b) => (
-                        <SelectItem key={b.id} value={b.id}>
-                          {bankDisplayName(b)}
-                          {b.isArchived && (
-                            <span className="text-xs text-muted-foreground">
-                              — Arquivado
-                            </span>
-                          )}
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                )}
-              />}
-
-              {showBankSelector && !bankIsRequired && (
-                <button
-                  type="button"
-                  onClick={() => { setValue('bankId', undefined, { shouldDirty: true }); setShowOptionalBank(false); }}
-                  className="self-start text-xs text-muted-foreground transition-colors hover:text-foreground"
-                >
-                  Remover banco
-                </button>
-              )}
-
-              {showBankSelector && <InlineBankCreate onCreated={(bank) => { setValue('bankId', bank.id, { shouldDirty: true }); setShowOptionalBank(true) }} />}
-            </div>
-            {errors.bankId && <p className="text-xs text-destructive">{errors.bankId.message}</p>}
-          </div>}
+          {!movementComposer && bankField}
 
           {/* Category */}
           <div className="space-y-1.5">
@@ -828,7 +1067,7 @@ export function TransactionSheet({
                     onValueChange={field.onChange}
                     disabled={isFromSubscription}
                   >
-                    <SelectTrigger className="w-full" aria-invalid={!!errors.categoryId}>
+                    <SelectTrigger className="w-full" aria-label="Categoria" aria-invalid={!!errors.categoryId}>
                       <span data-slot="select-value" className="flex flex-1 items-center gap-1.5 text-left text-sm">
                         {selectedCategory ? (() => {
                           const { Icon: CatIcon } = resolveCategoryIcon(selectedCategory.icon)
@@ -873,206 +1112,24 @@ export function TransactionSheet({
             {errors.categoryId && <p className="text-xs text-destructive">{errors.categoryId.message}</p>}
           </div>
 
-          {/* Pagamento — só no crédito, e nunca em estorno (que é sempre um
-              único lançamento). A escolha explícita substitui a convenção
-              implícita do campo vazio significando "à vista". */}
-          {selectedType === TransactionType.CREDIT_CARD && !isEditing && !selectedIsRefund && (
-            <div className="space-y-1.5">
-              <Label>Pagamento</Label>
-              <div className="grid grid-cols-2 gap-2">
-                {([false, true] as const).map((parcelado) => (
-                  <button
-                    key={String(parcelado)}
-                    type="button"
-                    aria-pressed={isParcelado === parcelado}
-                    onClick={() => handlePaymentModeChange(parcelado)}
-                    className={cn(
-                      'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
-                      isParcelado === parcelado
-                        ? 'border-primary bg-primary/10 text-foreground'
-                        : 'border-border text-muted-foreground hover:bg-muted/50',
-                    )}
-                  >
-                    {parcelado ? 'Parcelado' : 'À vista'}
-                  </button>
-                ))}
-              </div>
+          {expenseComposer ? (
+            <section aria-label="Pagamento" className="space-y-3 border-t border-border pt-3">
+              {paymentMethodChoice}
+              {bankIsRequired && bankField}
+              {installmentFields}
+              {previewPanel}
+            </section>
+          ) : installmentFields}
 
-              {isParcelado && (
-                <div className={cn('space-y-1.5 pt-1', scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS)}>
-                  <Label htmlFor="installments">Número de parcelas</Label>
-                  <Input
-                    id="installments"
-                    type="number"
-                    min={2}
-                    max={64}
-                    aria-invalid={!!errors.installments}
-                    {...register('installments')}
-                  />
-                  {errors.installments && (
-                    <p className="text-xs text-destructive">{errors.installments.message}</p>
-                  )}
-                </div>
-              )}
-            </div>
-          )}
+          {movementComposer ? (
+            <FormDetails summary={detailStatus}>
+              {selectedType && !bankIsRequired && bankField}
+              {detailFields}
+            </FormDetails>
+          ) : detailFields}
 
-          {/* Estorno — só no crédito. Reduz a fatura em vez de somar. */}
-          {selectedType === TransactionType.CREDIT_CARD && (
-            <div className={cn('space-y-1.5', scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS)}>
-              <Controller
-                control={control}
-                name="isRefund"
-                render={({ field }) => (
-                  <button
-                    type="button"
-                    role="switch"
-                    aria-checked={Boolean(field.value)}
-                    onClick={() => handleRefundToggle(!field.value)}
-                    className="flex w-fit items-center gap-2 rounded-md py-0.5 text-left text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <span className={cn('flex size-4 items-center justify-center rounded border transition-colors', field.value ? 'border-primary bg-brand-primary text-primary-foreground' : 'border-muted-foreground/50 bg-transparent')}>
-                      {field.value && <Check className="size-3" />}
-                    </span>
-                    <span className="text-xs font-medium">Registrar como estorno</span>
-                  </button>
-                )}
-              />
-              {selectedIsRefund && (
-                <p className={cn('text-xs text-muted-foreground', scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS)}>
-                  Reduz o total da fatura. Não é receita e não gera cobrança.
-                </p>
-              )}
-            </div>
-          )}
+          {!expenseComposer && previewPanel}
 
-          {/* Compra para outra pessoa — só no crédito, e nunca em estorno.
-              O toggle nomeia a função antes de mostrar uma lista de nomes:
-              "Pessoa (opcional)" exigia deduzir para que servia. */}
-          {selectedType === TransactionType.CREDIT_CARD && !selectedIsRefund && (
-            <div className="space-y-1.5">
-              <button
-                type="button"
-                role="switch"
-                aria-checked={forOtherPerson}
-                onClick={() => handleForOtherPersonToggle(!forOtherPerson)}
-                className="flex w-fit items-center gap-2 rounded-md py-0.5 text-left text-muted-foreground transition-colors hover:text-foreground"
-              >
-                <span
-                  className={cn(
-                    'flex size-4 items-center justify-center rounded border transition-colors',
-                    forOtherPerson
-                      ? 'border-primary bg-brand-primary text-primary-foreground'
-                      : 'border-muted-foreground/50 bg-transparent',
-                  )}
-                >
-                  {forOtherPerson && <Check className="size-3" />}
-                </span>
-                <span className="text-xs font-medium">Compra para outra pessoa</span>
-              </button>
-              {forOtherPerson && (
-              <div className={cn('space-y-2', scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS)}>
-                <Controller
-                  control={control}
-                  name="personId"
-                  render={({ field }) => (
-                    <Select
-                      value={field.value ?? ''}
-                      onValueChange={(v) => field.onChange(v || undefined)}
-                    >
-                      <SelectTrigger className="w-full" aria-label="Selecionar pessoa">
-                        <span data-slot="select-value" className="flex flex-1 items-center text-left text-sm">
-                          {selectedPerson
-                            ? selectedPerson.name
-                            : <span className="text-muted-foreground">Nenhuma pessoa vinculada</span>}
-                        </span>
-                      </SelectTrigger>
-                      <SelectContent side="bottom" alignItemWithTrigger={false}>
-                        {persons.map((p) => (
-                          <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                  )}
-                />
-
-                {showPersonCreate ? (
-                  <div className="flex gap-1.5">
-                    <Input
-                      ref={personNameRef}
-                      value={newPersonName}
-                      onChange={(e) => setNewPersonName(e.target.value)}
-                      placeholder="Nome da pessoa"
-                      className="h-8 text-sm"
-                      onKeyDown={(e) => {
-                        if (e.key === 'Enter') { e.preventDefault(); handleConfirmPersonCreate() }
-                        if (e.key === 'Escape') { setShowPersonCreate(false); setNewPersonName('') }
-                      }}
-                    />
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 shrink-0"
-                      disabled={!newPersonName.trim() || createPersonMut.isPending}
-                      onClick={handleConfirmPersonCreate}
-                      aria-label="Confirmar"
-                    >
-                      {createPersonMut.isPending
-                        ? <Loader2 className="size-3.5 animate-spin" />
-                        : <Check className="size-3.5" />}
-                    </Button>
-                    <Button
-                      type="button"
-                      size="icon"
-                      variant="ghost"
-                      className="h-8 w-8 shrink-0"
-                      onClick={() => { setShowPersonCreate(false); setNewPersonName('') }}
-                      aria-label="Cancelar"
-                    >
-                      <X className="size-3.5" />
-                    </Button>
-                  </div>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={handleOpenPersonCreate}
-                    className="flex items-center gap-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-                  >
-                    <Plus className="size-3" />
-                    Nova pessoa
-                  </button>
-                )}
-                {/* A microcopy genérica ("gera automaticamente uma cobrança")
-                    dá lugar ao valor e vencimento reais no painel de prévia,
-                    assim que a pessoa é escolhida. */}
-                {!selectedPersonId && (
-                  <p className="text-xs text-muted-foreground">
-                    A pessoa fica responsável pelo valor, e uma cobrança é
-                    criada em A Receber.
-                  </p>
-                )}
-              </div>
-              )}
-            </div>
-          )}
-
-          {/* Description */}
-          <div className="space-y-1.5">
-            <Label htmlFor="description">Descrição (opcional)</Label>
-            <Input
-              id="description"
-              placeholder="Anotação livre..."
-              {...register('description')}
-            />
-          </div>
-
-          {/* Consequências automáticas — só aparece quando há o que explicar. */}
-          <TransactionPreviewPanel
-            preview={previewEnabled ? preview : undefined}
-            isLoading={previewEnabled && previewLoading}
-            isError={previewEnabled && previewFailed}
-          />
           </div>
           )}
       </form>

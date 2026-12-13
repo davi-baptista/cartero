@@ -19,6 +19,7 @@ import {
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { CurrencyInput } from '@/components/ui/currency-input'
+import { FormDetails } from '@/components/ui/form-details'
 import { Label } from '@/components/ui/label'
 import { DatePicker } from '@/components/ui/date-picker'
 import {
@@ -241,13 +242,13 @@ export function ReceivableSheet({
   const selectedPerson = persons.find((p) => p.id === watchedPersonId)
 
   const footer = (
-    <SheetFooter className="px-6 pb-6 pt-0">
-      <Button variant="outline" onClick={() => onOpenChange(false)}>
+    <SheetFooter formActions className={scrollManagedByParent ? 'border-t-0' : undefined}>
+      <Button variant="ghost" onClick={() => onOpenChange(false)}>
         Cancelar
       </Button>
       <Button type="submit" form="receivable-form" disabled={isSubmitting}>
         {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-        {isEditing ? 'Salvar alterações' : isIncome ? 'Criar renda' : 'Criar cobrança'}
+        {isEditing ? 'Salvar alterações' : isIncome ? 'Salvar renda' : 'Salvar valor a receber'}
       </Button>
     </SheetFooter>
   )
@@ -328,6 +329,7 @@ export function ReceivableSheet({
 
         <form
           id="receivable-form"
+          data-entry-form=""
           onSubmit={handleSubmit(handleFormSubmit)}
           className={cn(
             scrollManagedByParent ? 'flex flex-col gap-4' : DRAWER_SCROLL_REGION_CLASS,
@@ -336,9 +338,105 @@ export function ReceivableSheet({
           )}
         >
           {leadingContent}
-          {!hidePersonSelector && <>{/* Debtor field */}
+          {/* Amount */}
           <div className="space-y-1.5">
-            <Label>{isIncome ? 'Origem / Empresa' : 'Devedor'}</Label>
+            <Label htmlFor="amount">Valor</Label>
+            <Controller
+              control={control}
+              name="amount"
+              render={({ field }) => (
+                <CurrencyInput
+                  id="amount"
+                  ref={field.ref}
+                  emphasized
+                  value={field.value}
+                  onChange={field.onChange}
+                  aria-invalid={!!errors.amount}
+                  disabled={financialLocked}
+                />
+              )}
+            />
+            {errors.amount && (
+              <p className="text-xs text-destructive">{errors.amount.message}</p>
+            )}
+          </div>
+
+          {/* Title */}
+          <div className="space-y-1.5">
+            <Label htmlFor="title">{isIncome ? 'Nome' : 'Título'}</Label>
+            <Input
+              id="title"
+              placeholder={isIncome ? 'Ex.: Comissão' : 'Ex: Venda parcelada...'}
+              aria-invalid={!!errors.title}
+              disabled={!!editTarget?.parentId}
+              {...register('title')}
+            />
+            {editTarget?.parentId
+              ? <p className="text-xs text-muted-foreground">O título não pode ser alterado em parcelas.</p>
+              : errors.title && (
+              <p className="text-xs text-destructive">{errors.title.message}</p>
+            )}
+          </div>
+
+          {/* Dates */}
+          <div className={cn('grid gap-3', isIncome ? 'grid-cols-1' : 'grid-cols-2')}>
+            <div className="space-y-1.5">
+              <Label htmlFor="receivable-due-date">{isIncome ? 'Data prevista' : 'Vencimento'}</Label>
+              <Controller
+                control={control}
+                name="dueDate"
+                render={({ field }) => (
+                  <DatePicker
+                    id="receivable-due-date"
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Escolher data"
+                    disabled={financialLocked || !!editTarget?.parentId}
+                  />
+                )}
+              />
+              {errors.dueDate && (
+                <p className="text-xs text-destructive">{errors.dueDate.message}</p>
+              )}
+            </div>
+
+            {!isIncome && <div className="space-y-1.5">
+              <Label htmlFor="receivable-occurred-at">Data da transação</Label>
+              <Controller
+                control={control}
+                name="occurredAt"
+                render={({ field }) => (
+                  <DatePicker
+                    id="receivable-occurred-at"
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="Escolher data"
+                    disabled={financialLocked}
+                  />
+                )}
+              />
+              {errors.occurredAt && (
+                <p className="text-xs text-destructive">{errors.occurredAt.message}</p>
+              )}
+            </div>}
+          </div>
+          {isIncome ? (
+            <p className="-mt-2 text-xs text-muted-foreground">
+              A data prevista é uma referência; o recebimento real pode acontecer em outro dia.
+            </p>
+          ) : editTarget?.parentId ? (
+            <p className="-mt-2 text-xs text-muted-foreground">
+              A data da transação altera todas as parcelas; o vencimento não pode ser alterado em parcelas.
+            </p>
+          ) : (
+            <p className="-mt-2 text-xs text-muted-foreground">
+              Data da transação é quando ela aconteceu de fato, diferente do vencimento.
+            </p>
+          )}
+
+        {!hidePersonSelector && <>{/* Debtor field */}
+          <div className="space-y-1.5">
+            <Label>{isIncome ? 'Origem / Empresa' : 'De quem você vai receber?'}</Label>
 
             {/* Mode toggle */}
             {!isIncome && <div className="flex gap-1">
@@ -350,7 +448,7 @@ export function ReceivableSheet({
                   disabled={financialLocked}
                   aria-pressed={debtorMode === mode}
                   className={cn(
-                    'rounded-full border px-3 py-0.5 text-xs font-medium transition-colors',
+                    'min-h-11 rounded-lg border px-3 py-1 text-xs font-semibold transition-colors',
                     debtorMode === mode
                       ? 'border-transparent bg-primary/15 text-primary'
                       : 'border-border bg-transparent text-muted-foreground',
@@ -462,98 +560,6 @@ export function ReceivableSheet({
             )}
           </div></>}
 
-          {/* Title */}
-          <div className="space-y-1.5">
-            <Label htmlFor="title">{isIncome ? 'Nome' : 'Título'}</Label>
-            <Input
-              id="title"
-              placeholder={isIncome ? 'Ex.: Comissão' : 'Ex: Venda parcelada...'}
-              aria-invalid={!!errors.title}
-              disabled={!!editTarget?.parentId}
-              {...register('title')}
-            />
-            {editTarget?.parentId
-              ? <p className="text-xs text-muted-foreground">O título não pode ser alterado em parcelas.</p>
-              : errors.title && (
-              <p className="text-xs text-destructive">{errors.title.message}</p>
-            )}
-          </div>
-
-          {/* Amount */}
-          <div className="space-y-1.5">
-            <Label htmlFor="amount">{isIncome ? 'Valor' : 'Valor (R$)'}</Label>
-            <Controller
-              control={control}
-              name="amount"
-              render={({ field }) => (
-                <CurrencyInput
-                  id="amount"
-                  value={field.value}
-                  onChange={field.onChange}
-                  aria-invalid={!!errors.amount}
-                  disabled={financialLocked}
-                />
-              )}
-            />
-            {errors.amount && (
-              <p className="text-xs text-destructive">{errors.amount.message}</p>
-            )}
-          </div>
-
-          {/* Dates */}
-          <div className={cn('grid gap-3', isIncome ? 'grid-cols-1' : 'grid-cols-2')}>
-            {!isIncome && <div className="space-y-1.5">
-              <Label>Data da transação</Label>
-              <Controller
-                control={control}
-                name="occurredAt"
-                render={({ field }) => (
-                  <DatePicker
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder="Selecionar data"
-                    disabled={financialLocked}
-                  />
-                )}
-              />
-              {errors.occurredAt && (
-                <p className="text-xs text-destructive">{errors.occurredAt.message}</p>
-              )}
-            </div>}
-
-            <div className="space-y-1.5">
-              <Label>{isIncome ? 'Data prevista' : 'Vencimento'}</Label>
-              <Controller
-                control={control}
-                name="dueDate"
-                render={({ field }) => (
-                  <DatePicker
-                    value={field.value}
-                    onChange={field.onChange}
-                    placeholder="Selecionar data"
-                    disabled={financialLocked || !!editTarget?.parentId}
-                  />
-                )}
-              />
-              {errors.dueDate && (
-                <p className="text-xs text-destructive">{errors.dueDate.message}</p>
-              )}
-            </div>
-          </div>
-          {isIncome ? (
-            <p className="-mt-2 text-xs text-muted-foreground">
-              A data prevista é uma referência; o recebimento real pode acontecer em outro dia.
-            </p>
-          ) : editTarget?.parentId ? (
-            <p className="-mt-2 text-xs text-muted-foreground">
-              A data da transação altera todas as parcelas; o vencimento não pode ser alterado em parcelas.
-            </p>
-          ) : (
-            <p className="-mt-2 text-xs text-muted-foreground">
-              Data da transação é quando ela aconteceu de fato, diferente do vencimento.
-            </p>
-          )}
-
           {/* Installments — create only */}
           {!isEditing && !isIncome && (
             <div className="space-y-1.5">
@@ -573,15 +579,17 @@ export function ReceivableSheet({
             </div>
           )}
 
-          {/* Description */}
-          <div className="space-y-1.5">
-            <Label htmlFor="description">Descrição (opcional)</Label>
-            <Input
-              id="description"
-              placeholder="Anotação livre..."
-              {...register('description')}
-            />
-          </div>
+          <FormDetails>
+            {/* Description */}
+            <div className="space-y-1.5">
+              <Label htmlFor="description">Descrição (opcional)</Label>
+              <Input
+                id="description"
+                placeholder="Anotação livre..."
+                {...register('description')}
+              />
+            </div>
+          </FormDetails>
       </form>
 
       {!scrollManagedByParent && footer}

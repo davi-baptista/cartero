@@ -20,6 +20,10 @@ O botão Adicionar abre um painel com Despesa, Receita, Conta a pagar e Valor a 
 
 Ao criar uma dívida ou um recebível pelo atalho, o frontend atualiza `budget-v2` e seu detalhamento, além das consultas de obrigações e das consultas da pessoa vinculada quando existe. A barra fica fora do contêiner de rolagem do conteúdo. No desktop, a navegação segue pela barra lateral.
 
+Ao abrir Nova despesa pelo fluxo de Movimentações, valor e título aparecem antes da forma de pagamento. PIX mantém banco e descrição em Mais detalhes. Crédito agrupa banco do cartão, parcelamento e a prévia do servidor. Trocar de crédito para PIX conserva os dados básicos e limpa o parcelamento. O rodapé reúne Cancelar e Salvar despesa.
+
+Receita, Conta a pagar, Valor a receber e Recorrentes usam o mesmo campo monetário em destaque e colocam valor e nome antes das demais escolhas. Os detalhes opcionais ficam recolhidos, enquanto vencimento, pessoa e parcelamento permanecem no fluxo principal quando aplicáveis. Bancos, Pessoas e Categorias usam a mesma altura mínima dos campos e o rodapé com a ação principal por extenso. Em Bancos, vencimento e fechamento aparecem no grupo Ciclo da fatura, acima da projeção. O padrão de altura também vale para acesso, perfil e diálogos de registro e acerto.
+
 Em Categorias, o botão de remoção do ícone tem foco próprio e devolve o foco ao seletor. A edição salva a remoção como `null`. A criação sorteia uma cor de uma paleta quando o campo fica vazio, inclusive no cadastro rápido dentro de um lançamento.
 
 A revisão de legibilidade reforça os pesos dos textos, rótulos, títulos e valores nas primitivas compartilhadas e aumenta o contraste da cor secundária. O botão no topo alterna o tema da web. O `ThemeProvider` compartilha a escolha com todas as rotas e mantém a preferência local em `cartero-theme`. O tema escuro usa superfícies neutras e compartilha a cor dos botões preenchidos e a paleta dos gráficos com o tema claro.
@@ -42,6 +46,8 @@ A revisão de legibilidade reforça os pesos dos textos, rótulos, títulos e va
 ## Validação
 
 A rodada aprovada passou por 20 rotas web no Chrome em 390 e 1440 pixels, com API e dados de demonstração. O build e a checagem de TypeScript passaram. A suíte do frontend passou com 1.766 testes e o lint terminou com zero erros e três avisos preexistentes. A busca do Extrato teve o envio do filtro verificado no navegador, pois a demonstração devolve a lista sem filtragem.
+
+A rodada dos formulários passou pelo build e pelos 1.768 testes do frontend. A verificação no Chrome usou larguras de 320, 390 e 1440 pixels, nos temas claro e escuro. A API de demonstração recebeu os salvamentos de Receita, Conta a pagar, Valor a receber, Renda recorrente, Pessoa e Categoria. O navegador também confirmou o ciclo projetado em Bancos e a posição do banco obrigatório no crédito e opcional no PIX em despesas recorrentes.
 
 ## Retomar em outra sessão
 

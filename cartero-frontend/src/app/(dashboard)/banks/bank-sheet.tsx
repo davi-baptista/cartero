@@ -133,13 +133,14 @@ export function BankSheet({
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full flex-col sm:max-w-md" showCloseButton>
         <SheetHeader className="px-6 pt-6 pb-0">
-          <SheetTitle>{isEditing ? 'Editar banco' : 'Novo banco'}</SheetTitle>
+          <SheetTitle className="text-lg font-extrabold">{isEditing ? 'Editar banco' : 'Novo banco'}</SheetTitle>
           <SheetDescription>
             {isEditing ? 'Atualize os dados do banco.' : 'Preencha os dados para registrar um novo banco.'}
           </SheetDescription>
         </SheetHeader>
 
         <form
+          data-entry-form=""
           id="bank-form"
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5"
@@ -155,40 +156,45 @@ export function BankSheet({
             {errors.name && <p className="text-xs text-destructive">{errors.name.message}</p>}
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="invoice-due-date">Dia de vencimento da fatura</Label>
-            <Input
-              id="invoice-due-date"
-              type="number"
-              min={1}
-              max={31}
-              placeholder="Ex: 6"
-              aria-invalid={!!errors.invoiceDueDate}
-              {...register('invoiceDueDate', { valueAsNumber: true })}
-            />
-            {errors.invoiceDueDate && (
-              <p className="text-xs text-destructive">{errors.invoiceDueDate.message}</p>
-            )}
-          </div>
+          <fieldset className="min-w-0">
+            <legend className="mb-2 text-sm font-bold">Ciclo da fatura</legend>
+            <div className="grid gap-3 rounded-xl border border-border bg-muted/25 p-3">
+              <div className="space-y-1.5">
+                <Label htmlFor="invoice-due-date">Dia de vencimento da fatura</Label>
+                <Input
+                  id="invoice-due-date"
+                  type="number"
+                  min={1}
+                  max={31}
+                  placeholder="Ex: 6"
+                  aria-invalid={!!errors.invoiceDueDate}
+                  {...register('invoiceDueDate', { valueAsNumber: true })}
+                />
+                {errors.invoiceDueDate && (
+                  <p className="text-xs text-destructive">{errors.invoiceDueDate.message}</p>
+                )}
+              </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="invoice-due-days-after-close">A fatura fecha quantos dias antes?</Label>
-            <Input
-              id="invoice-due-days-after-close"
-              type="number"
-              min={1}
-              max={31}
-              placeholder="Ex: 7"
-              aria-invalid={!!errors.invoiceDueDaysAfterClose}
-              {...register('invoiceDueDaysAfterClose', { valueAsNumber: true })}
-            />
-            <p className="text-xs text-muted-foreground">
-              Normalmente são alguns dias antes do vencimento. O Cartero calcula a data exata de cada fatura.
-            </p>
-            {errors.invoiceDueDaysAfterClose && (
-              <p className="text-xs text-destructive">{errors.invoiceDueDaysAfterClose.message}</p>
-            )}
-          </div>
+              <div className="space-y-1.5">
+                <Label htmlFor="invoice-due-days-after-close">A fatura fecha quantos dias antes?</Label>
+                <Input
+                  id="invoice-due-days-after-close"
+                  type="number"
+                  min={1}
+                  max={31}
+                  placeholder="Ex: 7"
+                  aria-invalid={!!errors.invoiceDueDaysAfterClose}
+                  {...register('invoiceDueDaysAfterClose', { valueAsNumber: true })}
+                />
+                <p className="text-xs text-muted-foreground">
+                  Normalmente são alguns dias antes do vencimento. O Cartero calcula a data exata de cada fatura.
+                </p>
+                {errors.invoiceDueDaysAfterClose && (
+                  <p className="text-xs text-destructive">{errors.invoiceDueDaysAfterClose.message}</p>
+                )}
+              </div>
+            </div>
+          </fieldset>
 
           {/*
             ── O que a configuração PRODUZ ──
@@ -246,13 +252,13 @@ export function BankSheet({
           )}
         </form>
 
-        <SheetFooter className="px-6 pb-6 pt-0">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <SheetFooter formActions>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
           <Button type="submit" form="bank-form" disabled={isSubmitting}>
             {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-            {isEditing ? 'Salvar alterações' : 'Criar banco'}
+            {isEditing ? 'Salvar alterações' : 'Salvar banco'}
           </Button>
         </SheetFooter>
       </SheetContent>

@@ -81,7 +81,7 @@ function SettlementDateForm({
 
   return (
     <Dialog open={open} onOpenChange={(next) => !next && !isPending && onCancel()}>
-      <DialogContent showCloseButton={false} className={DIALOG_COMPACT_CLASS}>
+      <DialogContent data-entry-form="" showCloseButton={false} className={DIALOG_COMPACT_CLASS}>
         <DialogHeader>
           <DialogTitle>Alterar data do {label}</DialogTitle>
           <DialogDescription>
@@ -112,8 +112,8 @@ function SettlementDateForm({
           <DatePicker value={paidAt} onChange={setPaidAt} />
         </div>
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onCancel} disabled={isPending}>
+        <DialogFooter formActions>
+          <Button variant="ghost" onClick={onCancel} disabled={isPending}>
             Cancelar
           </Button>
           <Button

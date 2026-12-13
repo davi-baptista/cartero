@@ -49,7 +49,7 @@ export default function LoginPage() {
         <h1 className="text-3xl font-extrabold tracking-[-0.035em]">Entrar</h1>
         <p className="mt-1 text-sm text-muted-foreground">Acesse com seu email e senha</p>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form data-entry-form="" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="email">Email</Label>
           <Input

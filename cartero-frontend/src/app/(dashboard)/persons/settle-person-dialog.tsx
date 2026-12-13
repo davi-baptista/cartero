@@ -39,7 +39,7 @@ export function SettlePersonDialog({ open, personName, debtsCount, receivablesCo
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && onCancel()}>
-      <DialogContent className={DIALOG_COMPACT_CLASS}>
+      <DialogContent data-entry-form="" className={DIALOG_COMPACT_CLASS}>
         <DialogHeader>
           <DialogTitle>Acerto com {personName}</DialogTitle>
           <DialogDescription>
@@ -64,8 +64,8 @@ export function SettlePersonDialog({ open, personName, debtsCount, receivablesCo
           paymentTypeLabel="Como você pagou?"
         />}
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onCancel} disabled={isPending}>Cancelar</Button>
+        <DialogFooter formActions>
+          <Button variant="ghost" onClick={onCancel} disabled={isPending}>Cancelar</Button>
           <Button disabled={!canConfirm || isPending} onClick={() => onConfirm({ paymentDate, ...(bankId ? { paymentBankId: bankId } : {}), ...(paymentType ? { paymentType } : {}) })}>{isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />} Confirmar acerto</Button>
         </DialogFooter>
       </DialogContent>

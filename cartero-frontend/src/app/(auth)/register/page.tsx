@@ -79,7 +79,7 @@ export default function RegisterPage() {
         <h1 className="text-3xl font-extrabold tracking-[-0.035em]">Criar conta</h1>
         <p className="mt-1 text-sm text-muted-foreground">Preencha seus dados para começar</p>
       </div>
-      <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+      <form data-entry-form="" onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         <div className="space-y-2">
           <Label htmlFor="name">Nome</Label>
           <Input

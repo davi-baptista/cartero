@@ -151,9 +151,7 @@ describe('D1-D8: o conteúdo do drawer', () => {
   })
 
   it('a projeção não vira card dentro de card', () => {
-    /* Separador e espaçamento, sem moldura própria. */
-    expect(SHEET).toContain('border-t border-border pt-4')
-    expect(SHEET).not.toContain('rounded-xl border border-border bg-muted')
+    expect(SHEET).toMatch(/\{ciclo && \(\s*<div className="border-t border-border pt-4">/)
   })
 })
 

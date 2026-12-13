@@ -55,7 +55,7 @@ function SectionCard({
   footer: React.ReactNode
 }) {
   return (
-    <div className="rounded-xl border border-border bg-muted/30">
+    <div data-entry-form="" className="rounded-xl border border-border bg-muted/30">
       <div className="px-5 pt-5 pb-4">
         <p className="text-[15px] font-semibold tracking-tight">{title}</p>
         {description && (
@@ -63,7 +63,7 @@ function SectionCard({
         )}
         <div className="mt-4 flex flex-col gap-4">{children}</div>
       </div>
-      <div className="flex justify-end border-t border-border px-5 py-3">
+      <div className="flex justify-end border-t border-border px-5 py-3 [&>button]:min-h-11">
         {footer}
       </div>
     </div>
@@ -488,7 +488,7 @@ export default function ProfilePage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Seu nome"
-              className="h-8 text-sm"
+              className="text-sm"
               maxLength={100}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' && name.trim() && name.trim() !== user.name) {
@@ -501,7 +501,7 @@ export default function ProfilePage() {
             <Input
               value={user.email}
               disabled
-              className="h-8 text-sm"
+              className="text-sm"
               aria-label="Email — somente leitura"
             />
             <p className="text-xs text-muted-foreground">
@@ -535,7 +535,7 @@ export default function ProfilePage() {
               value={timeZoneSearch}
               onChange={(event) => setTimeZoneSearch(event.target.value)}
               placeholder="Pesquisar por região ou cidade"
-              className="h-8 text-sm"
+              className="text-sm"
               aria-label="Pesquisar timezone"
             />
             <select
@@ -569,17 +569,13 @@ export default function ProfilePage() {
           }
         >
           <Field label="Renda mensal">
-            <div className="flex">
-              <span className="flex h-8 items-center rounded-l-lg border border-r-0 border-input bg-muted/40 px-3 text-sm text-muted-foreground select-none">
-                R$
-              </span>
-              <CurrencyInput
-                value={salary}
-                onChange={setSalaryDraft}
-                disabled={salaryLoading}
-                className="h-8 rounded-l-none text-sm"
-              />
-            </div>
+            <CurrencyInput
+              value={salary}
+              onChange={setSalaryDraft}
+              disabled={salaryLoading}
+              emphasized
+              aria-label="Renda mensal"
+            />
             {/*
               Enquanto carrega, o campo fica desabilitado: mostrar R$ 0,00
               editável convidaria o usuário a salvar um valor que ele não
@@ -705,7 +701,7 @@ export default function ProfilePage() {
               max={30}
               value={notifyDaysBefore}
               onChange={(e) => setNotifyDaysBefore(Number(e.target.value))}
-              className="h-8 w-24 text-sm"
+              className="w-24 text-sm"
             />
           </Field>
         </SectionCard>
@@ -732,7 +728,7 @@ export default function ProfilePage() {
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Mínimo 6 caracteres"
-                className="h-8 pr-8 text-sm"
+                className="pr-10 text-sm"
                 autoComplete="new-password"
               />
               <button
@@ -752,7 +748,7 @@ export default function ProfilePage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Repita a nova senha"
-                className="h-8 pr-8 text-sm"
+                className="pr-10 text-sm"
                 autoComplete="new-password"
               />
               <button

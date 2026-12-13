@@ -93,16 +93,19 @@ function DialogHeader({ className, ...props }: React.ComponentProps<"div">) {
 function DialogFooter({
   className,
   showCloseButton = false,
+  formActions = false,
   children,
   ...props
 }: React.ComponentProps<"div"> & {
   showCloseButton?: boolean
+  formActions?: boolean
 }) {
   return (
     <div
       data-slot="dialog-footer"
       className={cn(
         "-mx-4 -mb-4 flex flex-col-reverse gap-2 rounded-b-xl border-t bg-muted/50 p-4 sm:flex-row sm:justify-end",
+        formActions && "flex-row items-center gap-3 bg-transparent [&>button]:min-h-11 [&>button:last-child]:flex-1 sm:[&>button:last-child]:flex-none",
         className
       )}
       {...props}

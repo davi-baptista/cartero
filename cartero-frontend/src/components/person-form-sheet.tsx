@@ -56,13 +56,14 @@ export function PersonFormSheet({
       */}
       <SheetContent side="right" className="flex w-full flex-col sm:max-w-md" showCloseButton>
         <SheetHeader className="px-6 pt-6 pb-0">
-          <SheetTitle>{editTarget ? 'Editar pessoa' : 'Nova pessoa'}</SheetTitle>
+          <SheetTitle className="text-lg font-extrabold">{editTarget ? 'Editar pessoa' : 'Nova pessoa'}</SheetTitle>
           <SheetDescription>
             {editTarget ? 'Atualize o nome.' : 'Cadastre um contato para vincular dívidas e cobranças.'}
           </SheetDescription>
         </SheetHeader>
 
         <form
+          data-entry-form=""
           id="person-form"
           onSubmit={handleSubmit}
           className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5"
@@ -74,7 +75,6 @@ export function PersonFormSheet({
               placeholder="Ex: Fabricio, Maria..."
               value={name}
               onChange={(e) => setName(e.target.value)}
-              autoFocus
             />
           </div>
           <div className="space-y-1.5">
@@ -93,9 +93,9 @@ export function PersonFormSheet({
           </div>
         </form>
 
-        <SheetFooter className="shrink-0 border-t border-border/60 px-6 pb-6 pt-4">
+        <SheetFooter formActions>
           <Button
-            variant="outline"
+            variant="ghost"
             onClick={() => onOpenChange(false)}
             disabled={submitting}
           >
@@ -103,7 +103,7 @@ export function PersonFormSheet({
           </Button>
           <Button type="submit" form="person-form" disabled={submitting || !name.trim()}>
             {submitting && <Loader2 className="size-4 animate-spin" />}
-            {editTarget ? 'Salvar' : 'Criar pessoa'}
+            {editTarget ? 'Salvar' : 'Salvar pessoa'}
           </Button>
         </SheetFooter>
       </SheetContent>

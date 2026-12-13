@@ -69,7 +69,7 @@ describe('Movements shell and obligations presentation parity', () => {
     expect(shell).toContain('<div className="space-y-2">')
     expect(shell).toContain('border-t border-border/60')
     expect(shell).not.toContain('statementView')
-    expect(addFlow).toContain('<SheetDescription>')
+    expect(addFlow).toMatch(/<SheetDescription\b/)
     expect(addFlow).toContain('Adicionar movimenta')
     expect(addFlow).toContain("target: 'expense'")
     expect(addFlow).toContain("target: 'income'")

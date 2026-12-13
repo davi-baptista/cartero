@@ -210,6 +210,7 @@ function EditSalaryEntryDialog({
         </Label>
         <CurrencyInput
           id="salary-history-amount"
+          emphasized
           value={amount}
           onChange={setAmount}
           disabled={mutation.isPending}
@@ -224,17 +225,15 @@ function EditSalaryEntryDialog({
         </p>
       </div>
 
-      <SheetFooter className="mt-3 flex-row justify-end gap-2 px-0">
+      <SheetFooter formActions className="mt-3 border-t-0 p-0 sm:px-0">
         <Button
-          variant="outline"
-          size="sm"
+          variant="ghost"
           onClick={onClose}
           disabled={mutation.isPending}
         >
           Cancelar
         </Button>
         <Button
-          size="sm"
           onClick={() => mutation.mutate()}
           disabled={mutation.isPending || amount === entry.amount}
         >

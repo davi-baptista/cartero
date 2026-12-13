@@ -100,13 +100,13 @@ describe('F1: o modo é escolha explícita, não leitura do número', () => {
     )
   })
 
-  it('trocar de modo é ação do usuário, e só dela', () => {
-    /* O único lugar que escreve o modo é o handler do botão. */
+  it('muda o modo pela escolha do usuário ou ao sair do contexto parcelável', () => {
     const escritas = semComentarios.match(/setValue\('parcelado'/g) ?? []
     expect(escritas.length).toBe(1)
     expect(semComentarios).toContain(
       'function handlePaymentModeChange(parcelado: boolean)',
     )
+    expect(semComentarios).toMatch(/if \(type !== TransactionType\.CREDIT_CARD\) \{\s+handlePaymentModeChange\(false\)/)
   })
 })
 

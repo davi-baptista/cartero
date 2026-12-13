@@ -10,7 +10,7 @@ const SHEET = readFileSync(
 describe('transaction bank selector — optional bank UX', () => {
   it('collapses optional bank into one quiet action', () => {
     expect(SHEET).toContain('Adicionar banco (opcional)')
-    expect(SHEET).toContain('{showBankSelector && <Label>Banco</Label>}')
+    expect(SHEET).toContain("{showBankSelector && <Label>{expenseComposer && bankIsRequired ? 'Banco do cartão' : 'Banco'}</Label>}")
     expect(SHEET).toContain("!bankIsRequired && 'order-last'")
     expect(SHEET).not.toContain('Sem banco')
   })
@@ -35,10 +35,10 @@ describe('transaction bank selector — optional bank UX', () => {
     expect(SHEET).toContain("setValue('type', undefined as unknown as TransactionType")
   })
 
-  it('progressively reveals expense methods and details', () => {
+  it('shows the unified expense fields before payment and keeps the selected method required to save', () => {
     expect(SHEET).toContain("const paymentMethodChoice = selectedKind === 'expense' ? (")
     expect(SHEET).toContain('<PaymentMethodChoice')
-    expect(SHEET).toContain('{selectedType && (')
+    expect(SHEET).toMatch(/\{\(movementComposer \|\| selectedType\) && \([\s\S]*\{amountField\}[\s\S]*id="title"[\s\S]*\{paymentMethodChoice\}/)
     expect(SHEET).toContain('scrollManagedByParent && PROGRESSIVE_REVEAL_CLASS')
     expect(SHEET).toMatch(/const submitButtonProps = \{[^}]*disabled: isSubmitting \|\| \(!isEditing && !selectedType\)/)
     expect(SHEET).toContain('<ParticleButton {...submitButtonProps}')

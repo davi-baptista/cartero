@@ -126,16 +126,14 @@ export function RegisterResaleDialog({ resale, timeZone, onClose }: {
           <DialogTitle>Registrar venda</DialogTitle>
           <DialogDescription>{resale.purchase.title} · Custo de {formatCurrency(Number(resale.cost))}</DialogDescription>
         </DialogHeader>
-        <form id="product-resale-form" className="grid gap-3" onSubmit={submit}>
-          <div className="grid grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="resale-amount">Valor total da venda</Label>
-              <CurrencyInput id="resale-amount" value={amount} onChange={setAmount} />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="resale-date">Data da venda</Label>
-              <Input id="resale-date" type="date" required value={date} min={resale.purchase.date.slice(0, 10)} max={today} onChange={(event) => setDate(event.target.value)} />
-            </div>
+        <form id="product-resale-form" data-entry-form="" className="grid gap-3" onSubmit={submit}>
+          <div className="space-y-1.5">
+            <Label htmlFor="resale-amount">Valor total da venda</Label>
+            <CurrencyInput id="resale-amount" value={amount} onChange={setAmount} emphasized />
+          </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="resale-date">Data da venda</Label>
+            <Input id="resale-date" type="date" required value={date} min={resale.purchase.date.slice(0, 10)} max={today} onChange={(event) => setDate(event.target.value)} />
           </div>
           <div className="space-y-1.5">
             <Label htmlFor="resale-buyer">Pessoa vinculada (opcional)</Label>
@@ -191,8 +189,8 @@ export function RegisterResaleDialog({ resale, timeZone, onClose }: {
           {amount > 0 && <p className="text-sm text-muted-foreground">Resultado da venda <strong className="tabular-nums text-foreground">{formatCurrency(amount - Number(resale.cost))}</strong></p>}
           {sale.isError && <p role="alert" className="text-sm text-destructive">{apiErrorMessage(sale.error, 'Não foi possível registrar a venda.')}</p>}
         </form>
-        <DialogFooter>
-          <Button variant="outline" onClick={onClose} disabled={sale.isPending}>Cancelar</Button>
+        <DialogFooter formActions>
+          <Button variant="ghost" onClick={onClose} disabled={sale.isPending}>Cancelar</Button>
           <Button form="product-resale-form" type="submit" disabled={amount < 0.01 || sale.isPending}>{sale.isPending ? 'Registrando…' : 'Registrar venda'}</Button>
         </DialogFooter>
       </DialogContent>

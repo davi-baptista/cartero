@@ -2,7 +2,7 @@
 
 import { useCallback, useRef, useState } from 'react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { Plus } from 'lucide-react'
+import { ArrowLeft, Plus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ContextHeading } from '@/components/ui/context-heading'
 import { Label } from '@/components/ui/label'
@@ -21,9 +21,15 @@ import { ManualExpensePanel } from './manual-expense-panel'
 
 type RecurringTab = 'income' | 'expenses'
 
+const CREATE_TITLES: Record<RecurringCreateTarget, string> = {
+  income: 'Nova renda recorrente',
+  automatic: 'Nova despesa automática',
+  manual: 'Nova despesa recorrente',
+}
+
 function choiceClass(selected: boolean) {
   return cn(
-    'rounded-lg border px-3 py-2 text-sm font-medium transition-colors',
+    'rounded-lg border px-3 py-2 text-sm font-medium transition-colors min-h-11',
     selected
       ? 'border-primary bg-primary/10 text-foreground'
       : 'border-border text-muted-foreground hover:bg-muted/50',
@@ -120,9 +126,20 @@ export function RecurringClient() {
 
     <Sheet open={open} onOpenChange={handleOpenChange} onOpenChangeComplete={handleOpenChangeComplete}>
       <SheetContent side="right" className="flex w-full flex-col gap-0 p-0 sm:max-w-md" showCloseButton>
-        <SheetHeader className="shrink-0 gap-1 border-b border-border px-6 py-5 pr-14">
-          <SheetTitle className="text-lg leading-snug">Adicionar recorrência</SheetTitle>
-          <SheetDescription>
+        <SheetHeader className={cn('shrink-0 gap-1 border-b border-border px-4 py-5 pr-14 sm:px-6 sm:pr-14', activeTarget && 'flex-row items-center gap-2 py-2.5 pl-2 sm:pl-4')}>
+          {activeTarget && (
+            <Button
+              type="button"
+              variant="ghost"
+              className="size-11 shrink-0"
+              aria-label="Voltar à escolha da recorrência"
+              onClick={() => setChoice(kind === 'expense' ? selectRecurringKind(EMPTY_RECURRING_CREATE_CHOICE, 'expense') : EMPTY_RECURRING_CREATE_CHOICE)}
+            >
+              <ArrowLeft aria-hidden="true" />
+            </Button>
+          )}
+          <SheetTitle className="text-lg leading-snug font-extrabold">{activeTarget ? CREATE_TITLES[activeTarget] : 'Adicionar recorrência'}</SheetTitle>
+          <SheetDescription className={activeTarget ? 'sr-only' : undefined}>
             {expenseMode
               ? expenseMode === 'automatic' ? 'O gasto é lançado automaticamente.' : 'A conta fica em aberto até você marcar como paga.'
               : kind === 'income' ? 'Salário e outras entradas que se repetem.'
@@ -130,16 +147,16 @@ export function RecurringClient() {
                   : 'Escolha uma opção para continuar.'}
           </SheetDescription>
         </SheetHeader>
-        <div className={cn(DRAWER_SCROLL_REGION_CLASS, 'flex flex-col gap-4 px-6 py-5')}>
-          <section className="space-y-1.5">
+        <div className={cn(DRAWER_SCROLL_REGION_CLASS, 'flex flex-col gap-4 px-4 py-5 sm:px-6')}>
+          {!activeTarget && <section className="space-y-1.5">
             <Label>O que você quer cadastrar?</Label>
             <div className="grid grid-cols-2 gap-2" role="group" aria-label="Tipo de recorrência a cadastrar">
               <button type="button" aria-pressed={kind === 'income'} onClick={() => setChoice((current) => selectRecurringKind(current, 'income'))} className={choiceClass(kind === 'income')}>Receita</button>
               <button type="button" aria-pressed={kind === 'expense'} onClick={() => setChoice((current) => selectRecurringKind(current, 'expense'))} className={choiceClass(kind === 'expense')}>Despesa</button>
             </div>
-          </section>
+          </section>}
 
-          {kind === 'expense' ? <section className={cn('space-y-1.5', PROGRESSIVE_REVEAL_CLASS)}>
+          {!activeTarget && kind === 'expense' ? <section className={cn('space-y-1.5', PROGRESSIVE_REVEAL_CLASS)}>
             <Label>Como essa despesa funciona?</Label>
             <div className="grid grid-cols-2 gap-2" role="group" aria-label="Modo da despesa recorrente">
               <button type="button" aria-pressed={expenseMode === 'automatic'} onClick={() => setChoice((current) => selectRecurringExpenseMode(current, 'automatic'))} className={choiceClass(expenseMode === 'automatic')}>Lançamento automático</button>

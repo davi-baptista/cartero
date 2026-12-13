@@ -23,6 +23,7 @@ import { parseDateOnly } from '@/lib/date'
 const DAY_HEADERS = ['D', 'S', 'T', 'Q', 'Q', 'S', 'S']
 
 interface DatePickerProps {
+  id?: string
   value?: string
   onChange: (value: string) => void
   placeholder?: string
@@ -30,7 +31,7 @@ interface DatePickerProps {
   disabled?: boolean
 }
 
-export function DatePicker({ value, onChange, placeholder = 'Selecionar data', className, disabled }: DatePickerProps) {
+export function DatePicker({ id, value, onChange, placeholder = 'Selecionar data', className, disabled }: DatePickerProps) {
   const selected = value ? parseDateOnly(value) : undefined
   const [viewDate, setViewDate] = useState<Date>(selected ?? new Date())
   const [open, setOpen] = useState(false)
@@ -48,6 +49,7 @@ export function DatePicker({ value, onChange, placeholder = 'Selecionar data', c
   return (
     <Popover open={disabled ? false : open} onOpenChange={disabled ? undefined : setOpen}>
       <PopoverTrigger
+        id={id}
         disabled={disabled}
         className={cn(
           buttonVariants({ variant: 'outline' }),

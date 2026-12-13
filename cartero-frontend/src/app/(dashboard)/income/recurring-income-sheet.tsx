@@ -9,6 +9,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { CurrencyInput } from '@/components/ui/currency-input'
+import { FormDetails } from '@/components/ui/form-details'
 import { Label } from '@/components/ui/label'
 import { previewRecurringIncome, type CreateRecurringIncomePayload, type RecurringIncomePreview, type UpdateRecurringIncomePayload } from '@/services/recurring-income.service'
 import { CompetenceMonthYearFields } from '@/components/financial/competence-month-year-fields'
@@ -108,14 +109,14 @@ export function RecurringIncomeSheet({ open, onOpenChange, editTarget, isPending
   }
 
   const fields = (
-        <div className={embedded ? `flex flex-col gap-5 ${PROGRESSIVE_REVEAL_CLASS}` : 'flex flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4'}>
-          <div className="grid gap-2">
-            <Label htmlFor="income-title">Nome</Label>
-            <Input id="income-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex.: Salário" autoFocus />
-          </div>
+        <div data-entry-form="" className={embedded ? `flex flex-col gap-5 ${PROGRESSIVE_REVEAL_CLASS}` : 'flex flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4 sm:px-6'}>
           <div className="grid gap-2">
             <Label htmlFor="income-amount">Valor esperado</Label>
-            <CurrencyInput id="income-amount" value={amount} onChange={setAmount} placeholder="R$ 0,00" />
+            <CurrencyInput id="income-amount" value={amount} onChange={setAmount} emphasized />
+          </div>
+          <div className="grid gap-2">
+            <Label htmlFor="income-title">Nome</Label>
+            <Input id="income-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex.: Salário" />
           </div>
           <div className="grid gap-2">
             <Label htmlFor="income-day">Dia previsto do recebimento</Label>
@@ -152,18 +153,20 @@ export function RecurringIncomeSheet({ open, onOpenChange, editTarget, isPending
               ) : null}
             </div>
           ) : null}
-          <div className="grid gap-2">
-            <Label htmlFor="income-origin">Empresa / origem <span className="font-normal text-muted-foreground">(opcional)</span></Label>
-            <Input id="income-origin" value={counterpartyName} onChange={(event) => setCounterpartyName(event.target.value)} placeholder="Ex.: Empresa Horizonte" />
-          </div>
+          <FormDetails>
+            <div className="grid gap-2">
+              <Label htmlFor="income-origin">Empresa / origem <span className="font-normal text-muted-foreground">(opcional)</span></Label>
+              <Input id="income-origin" value={counterpartyName} onChange={(event) => setCounterpartyName(event.target.value)} placeholder="Ex.: Empresa Horizonte" />
+            </div>
+          </FormDetails>
         </div>
   )
   const footer = (
-        <SheetFooter className={embedded ? 'px-6 py-4' : undefined}>
-          <Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>Cancelar</Button>
+        <SheetFooter formActions className={embedded ? 'border-t-0' : undefined}>
+          <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={isPending}>Cancelar</Button>
           <Button onClick={submit} disabled={!valid || isPending || (!editing && (!previewQuery.isSuccess || !previewQuery.data))}>
             {isPending ? <Loader2 className="size-4 animate-spin" /> : null}
-            {editing ? 'Salvar alterações' : 'Criar renda'}
+            {editing ? 'Salvar alterações' : 'Salvar renda'}
           </Button>
         </SheetFooter>
   )

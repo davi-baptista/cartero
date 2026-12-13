@@ -25,7 +25,7 @@ describe('contextual create polish', () => {
   })
 
   it('places the unchanged refund switch after payment in the shared transaction form', () => {
-    const payment = transactionSheet.indexOf('<Label>Pagamento</Label>')
+    const payment = transactionSheet.indexOf("expenseComposer ? 'Parcelamento' : 'Pagamento'")
     const refund = transactionSheet.indexOf('Registrar como estorno')
     const personPurchase = transactionSheet.indexOf('Compra para outra pessoa')
     expect(payment).toBeGreaterThan(-1)

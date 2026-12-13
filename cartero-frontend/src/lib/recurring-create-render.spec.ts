@@ -51,7 +51,7 @@ describe('rendered recurring create forms', () => {
       onCreated: vi.fn(),
       onClose: vi.fn(),
     }))
-    for (const label of ['Nome', 'Valor esperado', 'Dia do vencimento', 'Primeira competência', 'Descrição (opcional)', 'Criar despesa']) {
+    for (const label of ['Nome', 'Valor esperado', 'Dia do vencimento', 'Primeira competência', 'Descrição (opcional)', 'Salvar despesa']) {
       expect(markup).toContain(label)
     }
     expect(markup).toContain('Mês da primeira despesa')
@@ -60,7 +60,7 @@ describe('rendered recurring create forms', () => {
     expect(markup).toContain('Anotação livre...')
   })
 
-  it('starts automatic create with only payment choices and no selected method', () => {
+  it('starts automatic create with the amount, name and payment choices, without a selected method', () => {
     const markup = renderToStaticMarkup(createElement(SubscriptionSheet, {
       open: true,
       onOpenChange: vi.fn(),
@@ -68,6 +68,7 @@ describe('rendered recurring create forms', () => {
       embedded: true,
     }))
     for (const method of ['Crédito', 'Débito', 'PIX', 'Boleto']) expect(markup).toContain(method)
+    expect(markup).toMatch(/Valor<\/label>[\s\S]*Nome<\/label>[\s\S]*Forma de pagamento/)
     expect(markup).not.toContain('aria-pressed="true"')
     expect(markup).not.toContain('Dia da cobrança')
     expect(markup).not.toContain('Criar banco')

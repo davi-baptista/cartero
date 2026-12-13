@@ -114,6 +114,7 @@ O balanço registrado é o destaque. O resultado após pendências aparece dentr
 - A barra inferior mobile mantém Início, Movimentos, Bancos e Pessoas visíveis. A aba atual usa ícone e rótulo coloridos com um traço embaixo. Passar o mouse ou pressionar um item dá retorno em toda a área do atalho. O botão com sinal de adição abre o painel de criação, e o ícone de menu abre as outras áreas. Reserve espaço para a área segura inferior do dispositivo.
 - Use linhas e divisórias para listas longas. Use cartões para grupos que se beneficiam de uma superfície separada.
 - Formulários contextuais usam os painéis ou diálogos existentes. Estados de carregamento e erro têm tratamento dentro da superfície afetada.
+- Formulários financeiros começam pelo valor, seguido do nome ou título. Campos opcionais que só complementam o registro ficam em Mais detalhes. Campos dos formulários de cadastro têm pelo menos 44 px de altura e a ação principal fica no rodapé, ao lado de Cancelar.
 - A criação de um lançamento mostra o progresso do salvamento e confirma o sucesso com um pulso de partículas. A exclusão de parcelas em aberto usa um botão que preenche enquanto pressionado. Pelo teclado, duas ativações distintas confirmam a ação. O diálogo continua mostrando quais parcelas serão afetadas.
 - Garanta foco visível em datas, barras, filtros e ações. A transição curta na leitura do cartão respeita `prefers-reduced-motion`.
 

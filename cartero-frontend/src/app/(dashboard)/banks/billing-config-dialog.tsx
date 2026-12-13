@@ -152,8 +152,8 @@ export function BillingConfigDialog({
           </div>
         )}
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onCancel} disabled={isPending}>
+        <DialogFooter formActions>
+          <Button variant="ghost" onClick={onCancel} disabled={isPending}>
             Cancelar
           </Button>
           <Button onClick={onConfirm} disabled={isPending || isLoading}>

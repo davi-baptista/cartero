@@ -63,6 +63,7 @@ function IconPicker({
             type="button"
             size="icon"
             variant="outline"
+            className="size-11"
             onClick={() => {
               onChange('')
               triggerRef.current?.focus()
@@ -160,7 +161,7 @@ export function CategorySheet({ open, onOpenChange, editTarget, onSubmit }: Cate
     <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetContent side="right" className="flex w-full flex-col sm:max-w-md" showCloseButton>
         <SheetHeader className="px-6 pt-6 pb-0">
-          <SheetTitle>{isEditing ? 'Editar categoria' : 'Nova categoria'}</SheetTitle>
+          <SheetTitle className="text-lg font-extrabold">{isEditing ? 'Editar categoria' : 'Nova categoria'}</SheetTitle>
           <SheetDescription>
             {isEditing
               ? 'Atualize os dados da categoria.'
@@ -169,6 +170,7 @@ export function CategorySheet({ open, onOpenChange, editTarget, onSubmit }: Cate
         </SheetHeader>
 
         <form
+          data-entry-form=""
           id="category-form"
           onSubmit={handleSubmit(onSubmit)}
           className="flex flex-1 flex-col gap-4 overflow-y-auto px-6 py-5"
@@ -206,7 +208,7 @@ export function CategorySheet({ open, onOpenChange, editTarget, onSubmit }: Cate
               render={({ field }) => (
                 <div className="flex items-center gap-2">
                   <label
-                    className="relative flex size-9 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-input"
+                    className="relative flex size-11 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-md border border-input focus-within:ring-2 focus-within:ring-ring"
                     style={{ backgroundColor: field.value || undefined }}
                   >
                     {!field.value && <Palette className="size-4 text-muted-foreground" />}
@@ -234,13 +236,13 @@ export function CategorySheet({ open, onOpenChange, editTarget, onSubmit }: Cate
           </div>
         </form>
 
-        <SheetFooter className="px-6 pb-6 pt-0">
-          <Button variant="outline" onClick={() => onOpenChange(false)}>
+        <SheetFooter formActions>
+          <Button variant="ghost" onClick={() => onOpenChange(false)}>
             Cancelar
           </Button>
           <Button type="submit" form="category-form" disabled={isSubmitting}>
             {isSubmitting && <Loader2 className="size-4 animate-spin" />}
-            {isEditing ? 'Salvar alterações' : 'Criar categoria'}
+            {isEditing ? 'Salvar alterações' : 'Salvar categoria'}
           </Button>
         </SheetFooter>
       </SheetContent>

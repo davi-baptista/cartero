@@ -72,7 +72,7 @@ export function MarkAsPaidDialog({ open, kind, createTransaction = true, isPendi
 
   return (
     <Dialog open={open} onOpenChange={(value) => !value && !isPending && onCancel()}>
-      <DialogContent showCloseButton={false} className={DIALOG_COMPACT_CLASS}>
+      <DialogContent data-entry-form="" showCloseButton={false} className={DIALOG_COMPACT_CLASS}>
         <DialogHeader>
           <DialogTitle>{kind === 'debt' ? 'Marcar dívida como paga' : 'Marcar cobrança como recebida'}</DialogTitle>
           <DialogDescription>
@@ -102,8 +102,8 @@ export function MarkAsPaidDialog({ open, kind, createTransaction = true, isPendi
           paymentTypeOptions={PAYMENT_TYPE_OPTIONS.map((value) => ({ value, label: TRANSACTION_TYPE_LABELS[value] }))}
         />}
 
-        <DialogFooter>
-          <Button variant="outline" onClick={onCancel} disabled={isPending}>Cancelar</Button>
+        <DialogFooter formActions>
+          <Button variant="ghost" onClick={onCancel} disabled={isPending}>Cancelar</Button>
           <Button disabled={!canConfirm || isPending} onClick={() => canConfirm && !isPending && onConfirm(buildSettlementPayload({ kind, createTransaction, paymentDate, bankId, type }))}>
             {isPending && <Loader2 className="size-4 animate-spin" aria-hidden="true" />}
             Confirmar

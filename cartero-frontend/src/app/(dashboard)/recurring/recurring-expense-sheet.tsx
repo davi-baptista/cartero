@@ -7,6 +7,7 @@ import { Sheet, SheetContent, SheetDescription, SheetFooter, SheetHeader, SheetT
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { CurrencyInput } from '@/components/ui/currency-input'
+import { FormDetails } from '@/components/ui/form-details'
 import { Label } from '@/components/ui/label'
 import { CompetenceMonthYearFields } from '@/components/financial/competence-month-year-fields'
 import type { RecurringExpenseRule } from '@/types'
@@ -45,18 +46,42 @@ export function RecurringExpenseSheet({ open, onOpenChange, editTarget, isPendin
   }
 
   const fields = (
-        <div className={embedded ? `flex flex-col gap-5 ${PROGRESSIVE_REVEAL_CLASS}` : 'flex flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4'}>
-          <div className="grid gap-2"><Label htmlFor="expense-rule-title">Nome</Label><Input id="expense-rule-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex.: Aluguel" autoFocus /></div>
-          <div className="grid gap-2"><Label htmlFor="expense-rule-amount">Valor esperado</Label><CurrencyInput id="expense-rule-amount" value={amount} onChange={setAmount} placeholder="R$ 0,00" /></div>
-          <div className="grid gap-2"><Label htmlFor="expense-rule-day">Dia do vencimento</Label><Input id="expense-rule-day" type="number" min={1} max={31} value={dayOfMonth} onChange={(event) => setDayOfMonth(Number(event.target.value))} /></div>
-          {!editing ? <div className="grid gap-2">
-            <Label>Primeira competência</Label>
-            <CompetenceMonthYearFields month={firstMonth} year={firstYear} onMonthChange={setFirstMonth} onYearChange={setFirstYear} monthAriaLabel="Mês da primeira despesa" yearAriaLabel="Ano da primeira despesa" />
-          </div> : null}
-          <div className="grid gap-2"><Label htmlFor="expense-rule-description">Descrição (opcional)</Label><Input id="expense-rule-description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Anotação livre..." /></div>
+    <div data-entry-form="" className={embedded ? `flex flex-col gap-5 ${PROGRESSIVE_REVEAL_CLASS}` : 'flex flex-1 flex-col gap-5 overflow-y-auto px-4 pb-4 sm:px-6'}>
+      <div className="grid gap-2">
+        <Label htmlFor="expense-rule-amount">Valor esperado</Label>
+        <CurrencyInput id="expense-rule-amount" value={amount} onChange={setAmount} emphasized />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="expense-rule-title">Nome</Label>
+        <Input id="expense-rule-title" value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex.: Aluguel" />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="expense-rule-day">Dia do vencimento</Label>
+        <Input id="expense-rule-day" type="number" min={1} max={31} value={dayOfMonth} onChange={(event) => setDayOfMonth(Number(event.target.value))} />
+      </div>
+      {!editing && (
+        <div className="grid gap-2">
+          <Label>Primeira competência</Label>
+          <CompetenceMonthYearFields month={firstMonth} year={firstYear} onMonthChange={setFirstMonth} onYearChange={setFirstYear} monthAriaLabel="Mês da primeira despesa" yearAriaLabel="Ano da primeira despesa" />
         </div>
+      )}
+      <FormDetails>
+        <div className="grid gap-2">
+          <Label htmlFor="expense-rule-description">Descrição (opcional)</Label>
+          <Input id="expense-rule-description" value={description} onChange={(event) => setDescription(event.target.value)} placeholder="Anotação livre..." />
+        </div>
+      </FormDetails>
+    </div>
   )
-  const footer = <SheetFooter className={embedded ? 'px-6 py-4' : undefined}><Button variant="outline" onClick={() => onOpenChange(false)} disabled={isPending}>Cancelar</Button><Button disabled={!valid || isPending} onClick={submit}>{isPending ? <Loader2 className="size-4 animate-spin" /> : null}{editing ? 'Salvar alterações' : 'Criar despesa'}</Button></SheetFooter>
+  const footer = (
+    <SheetFooter formActions className={embedded ? 'border-t-0' : undefined}>
+      <Button variant="ghost" onClick={() => onOpenChange(false)} disabled={isPending}>Cancelar</Button>
+      <Button disabled={!valid || isPending} onClick={submit}>
+        {isPending && <Loader2 className="size-4 animate-spin" />}
+        {editing ? 'Salvar alterações' : 'Salvar despesa'}
+      </Button>
+    </SheetFooter>
+  )
 
   if (embedded) return <>{fields}{embeddedFooterHost ? createPortal(footer, embeddedFooterHost) : null}</>
 
