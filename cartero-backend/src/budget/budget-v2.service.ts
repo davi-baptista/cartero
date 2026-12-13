@@ -110,6 +110,7 @@ export class BudgetV2Service {
             type: true,
             amount: true,
             isRefund: true,
+            resaleIncome: { select: { cost: true } },
             paymentDebt: { select: { userId: true } },
             paymentReceivable: {
               select: {
@@ -327,6 +328,9 @@ export class BudgetV2Service {
       .add(overdueDebts);
     const pendingNet = pendingInflow.sub(pendingOutflow);
     const realizedBalance = inflow.sub(outflow);
+    const resaleTransactions = transactions.filter((transaction) => transaction.resaleIncome);
+    const resaleRevenue = sumDecimal(resaleTransactions.map(({ amount }) => amount));
+    const resaleCost = sumDecimal(resaleTransactions.map(({ resaleIncome }) => resaleIncome!.cost));
 
     return {
       period: bounds.period,
@@ -345,6 +349,14 @@ export class BudgetV2Service {
         },
       },
       resultAfterPending: serializeMoney(realizedBalance.add(pendingNet)),
+      ...(resaleTransactions.length > 0 && {
+        resales: {
+          count: resaleTransactions.length,
+          revenue: serializeMoney(resaleRevenue),
+          cost: serializeMoney(resaleCost),
+          profit: serializeMoney(resaleRevenue.sub(resaleCost)),
+        },
+      }),
       composition: {
         realized: {
           manualIncome: serializeMoney(composition.manualIncome),

@@ -178,6 +178,15 @@ export class ReceivablesService {
     );
 
     const normalizedScope = this.normalizeScope(scope);
+    if (existing.productSaleId && (
+      (dto.amount !== undefined && !existing.amount.eq(dto.amount)) ||
+      (dto.personId !== undefined && dto.personId !== existing.personId) ||
+      (dto.debtorName !== undefined && dto.debtorName !== existing.debtorName) ||
+      (dto.occurredAt !== undefined && dto.occurredAt.slice(0, 10) !== existing.occurredAt.toISOString().slice(0, 10)) ||
+      (dto.incomeClassification !== undefined && dto.incomeClassification !== existing.incomeClassification)
+    )) {
+      throw new BadRequestException('O valor, o comprador e a data da venda são definidos no registro da revenda.');
+    }
 
     /**
      * Duas guardas antes de qualquer escrita.
@@ -283,6 +292,9 @@ export class ReceivablesService {
                 : undefined;
 
           let paymentTransactionId = receivable.paymentTransactionId;
+          if (receivable.productSaleId && paidAt && paidAt.toISOString().slice(0, 10) < receivable.occurredAt.toISOString().slice(0, 10)) {
+            throw new BadRequestException('O recebimento deve acontecer na data da venda ou depois.');
+          }
 
           if (
             markingAsReceived &&
@@ -458,6 +470,9 @@ export class ReceivablesService {
         );
 
         for (const receivable of receivablesToDelete) {
+          if (receivable.productSaleId) {
+            throw new BadRequestException('Exclua a venda no Extrato para cancelar suas cobranças.');
+          }
           if (receivable.isPaid)
             await assertNotActivePersonSettlementMember(
               tx,

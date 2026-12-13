@@ -13,6 +13,9 @@ export class EntityValidationService {
   async validateTransaction(transactionId: string, userId: string) {
     const transaction = await this.prisma.transaction.findUnique({
       where: { id: transactionId, userId },
+      include: {
+        resaleIncome: { select: { purchase: { select: { date: true } } } },
+      },
     });
 
     if (!transaction) {

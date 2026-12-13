@@ -44,10 +44,11 @@ export function formatRelativeDate(dateString: string): string {
 }
 
 export function isExpense(type: TransactionType, isRefund = false): boolean {
-  return type !== TransactionType.INCOME && !isRefund
+  return type !== TransactionType.INCOME && type !== TransactionType.PRODUCT_SALE && !isRefund
 }
 
 export const TRANSACTION_TYPE_LABELS: Record<TransactionType, string> = {
+  [TransactionType.PRODUCT_SALE]: 'Venda a receber',
   [TransactionType.INCOME]: 'Receita',
   [TransactionType.INVOICE_PAYMENT]: 'Pagamento de fatura',
   [TransactionType.CREDIT_CARD]: 'Crédito',

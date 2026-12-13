@@ -324,6 +324,20 @@ function BudgetContent({
         </section>
       </div>
 
+      {budget.resales && (
+        <section aria-labelledby="budget-resales-title" className="rounded-2xl border bg-card p-5 sm:px-6">
+          <div className="flex flex-wrap items-baseline justify-between gap-2">
+            <h2 id="budget-resales-title" className="text-lg font-extrabold tracking-tight">Resultado das revendas</h2>
+            <p className="text-sm text-muted-foreground">{budget.resales.count} {budget.resales.count === 1 ? 'venda' : 'vendas'} no período</p>
+          </div>
+          <dl className="mt-4 grid grid-cols-3 gap-3 text-sm">
+            <div><dt className="text-muted-foreground">Total vendido</dt><dd className="mt-1 break-words font-bold tabular-nums">{formatBudgetMoney(budget.resales.revenue)}</dd></div>
+            <div><dt className="text-muted-foreground">Custo das compras</dt><dd className="mt-1 break-words font-bold tabular-nums">{formatBudgetMoney(budget.resales.cost)}</dd></div>
+            <div><dt className="text-muted-foreground">{budget.resales.profit.startsWith('-') ? 'Prejuízo' : 'Lucro'}</dt><dd className={cn('mt-1 break-words font-bold tabular-nums', budget.resales.profit.startsWith('-') ? 'text-destructive' : 'text-receivable')}>{formatBudgetMoney(budget.resales.profit)}</dd></div>
+          </dl>
+        </section>
+      )}
+
       <div className="space-y-8 sm:space-y-7">
         <Composition budget={budget} onRowClick={onRowClick} />
         <Overdue budget={budget} onRowClick={onRowClick} />

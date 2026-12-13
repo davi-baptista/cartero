@@ -289,8 +289,22 @@ model Transaction {
   paymentReceivable Receivable?   @relation("ReceivablePaymentLink")
   paymentDebt       Debt?         @relation("DebtPaymentLink")
   invoiceSettlement InvoiceSettlement?
+  resalePurchase    ProductSale?  @relation("ResalePurchase")
+  resaleIncome      ProductSale?  @relation("ResaleIncome")
 
   @@index([userId, parentId])
+}
+
+model ProductSale {
+  saleId     String  @id
+  purchaseId String  @unique
+  personId   String?
+  cost       Decimal @db.Decimal(18, 2)
+
+  sale     Transaction @relation("ResaleIncome", fields: [saleId], references: [id], onDelete: Cascade)
+  purchase Transaction @relation("ResalePurchase", fields: [purchaseId], references: [id], onDelete: Restrict)
+  person   Person? @relation(fields: [personId], references: [id], onDelete: SetNull)
+  receivables Receivable[]
 }
 
 enum RecurringIncomeFrequency {
@@ -477,6 +491,7 @@ model Receivable {
   recurringIncomeRuleId String?
   recurringMonth       String?
   incomeClassification IncomeClassification?
+  productSaleId        String?
   title                String
   debtorName           String
   amount               Decimal
@@ -493,10 +508,12 @@ model Receivable {
   transaction        Transaction? @relation("ReimbursableLink", fields: [transactionId], references: [id])
   paymentTransaction Transaction? @relation("ReceivablePaymentLink", fields: [paymentTransactionId], references: [id])
   recurringIncomeRule RecurringIncomeRule? @relation(fields: [recurringIncomeRuleId], references: [id])
+  productSale ProductSale? @relation(fields: [productSaleId], references: [saleId], onDelete: Restrict)
   settlementMembership PersonSettlementReceivable[]
 
   @@unique([recurringIncomeRuleId, recurringMonth])
   @@index([userId, recurringMonth])
+  @@index([productSaleId])
 }
 
 model Person {
@@ -513,6 +530,7 @@ model Person {
   receivables  Receivable[]
   transactions Transaction[]
   settlementGroups PersonSettlementGroup[]
+  productSales ProductSale[]
 }
 
 enum PersonSettlementDirection {
@@ -586,6 +604,7 @@ enum TransactionType {
   DEBIT_CARD
   PIX
   BOLETO
+  PRODUCT_SALE
 }
 
 enum InvoiceStatus {

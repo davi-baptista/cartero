@@ -48,7 +48,7 @@ export function isIncomeTransaction(tx: ClassifiableTransaction): boolean {
  * Estorno fica de fora: é o contrário de uma saída.
  */
 export function isExpenseTransaction(tx: ClassifiableTransaction): boolean {
-  return tx.type !== TransactionType.INCOME && !tx.isRefund
+  return tx.type !== TransactionType.INCOME && tx.type !== TransactionType.PRODUCT_SALE && !tx.isRefund
 }
 
 /**
@@ -92,7 +92,7 @@ export function isRefundTransaction(tx: ClassifiableTransaction): boolean {
 export function expenseSignedAmount(
   tx: ClassifiableTransaction & { amount: number },
 ): number {
-  if (isIncomeTransaction(tx)) return 0
+  if (isIncomeTransaction(tx) || tx.type === TransactionType.PRODUCT_SALE) return 0
   return tx.isRefund ? -tx.amount : tx.amount
 }
 

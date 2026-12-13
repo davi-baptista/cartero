@@ -7,6 +7,33 @@ import { BudgetV2PeriodPreset } from './budget-v2.types';
 const money = (value: string) => new Prisma.Decimal(value);
 
 describe('BudgetV2Service', () => {
+  it('mostra o lucro no mês da venda e apenas o valor recebido no caixa', async () => {
+    const empty = { findMany: vi.fn(async () => []) };
+    const prisma = {
+      user: { findUniqueOrThrow: vi.fn(async () => ({ timeZone: 'America/Sao_Paulo' })) },
+      transaction: { findMany: vi.fn(async ({ where }: { where: { date: { gte: Date } } }) => {
+        return where.date.gte.getUTCMonth() === 11 ? [
+          { type: 'PRODUCT_SALE', amount: money('180.00'), resaleIncome: { cost: money('100.00') }, isRefund: false },
+          { type: 'INCOME', amount: money('60.00'), paymentReceivable: { userId: 'user-a' }, isRefund: false },
+        ] : [{ type: 'PIX', amount: money('100.00'), isRefund: false }];
+      }) },
+      invoiceSettlement: empty,
+      personSettlementGroup: empty,
+      debt: empty,
+      invoice: empty,
+      receivable: empty,
+    };
+    const service = new BudgetV2Service(prisma as unknown as ConstructorParameters<typeof BudgetV2Service>[0]);
+
+    const december = await service.getBudget('user-a', BudgetV2PeriodPreset.MONTH, new Date('2026-12-12T12:00:00Z'), 12, 2026);
+    expect(december.resales).toEqual({ count: 1, revenue: '180.00', cost: '100.00', profit: '80.00' });
+    expect(december.realized.inflow).toBe('60.00');
+
+    const january = await service.getBudget('user-a', BudgetV2PeriodPreset.MONTH, new Date('2026-12-12T12:00:00Z'), 1, 2026);
+    expect(january.resales).toBeUndefined();
+    expect(january.realized.outflow).toBe('100.00');
+  });
+
   it('mantém o pagamento bruto da fatura e só reconhece o recebimento preservado', async () => {
     const queries: Array<{ source: string; args: any }> = [];
     const prisma = {

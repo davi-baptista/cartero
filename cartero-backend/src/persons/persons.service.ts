@@ -461,7 +461,8 @@ export class PersonsService {
         if (
           !dto.paymentType ||
           dto.paymentType === TransactionType.INCOME ||
-          dto.paymentType === TransactionType.INVOICE_PAYMENT
+          dto.paymentType === TransactionType.INVOICE_PAYMENT ||
+          dto.paymentType === TransactionType.PRODUCT_SALE
         ) {
           throw new ConflictException(
             'Informe uma forma de pagamento válida para o acerto com saída',

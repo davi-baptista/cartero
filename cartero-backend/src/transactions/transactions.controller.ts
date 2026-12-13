@@ -20,6 +20,7 @@ import { PreviewTransactionDto } from './dto/preview-transaction.dto';
 import { PreviewUpdateTransactionDto } from './dto/preview-update-transaction.dto';
 import { DeleteTransactionDto } from './dto/delete-transaction.dto';
 import { UnlinkTransactionDto } from './dto/unlink-transaction.dto';
+import { CreateProductSaleDto } from './dto/create-product-sale.dto';
 
 @Controller('transactions')
 @UseGuards(JwtAuthGuard)
@@ -50,6 +51,20 @@ export class TransactionsController {
   @Get(':id')
   findOne(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.transactionsService.findOne(id, user.id);
+  }
+
+  @Get(':id/resale')
+  getResale(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.transactionsService.getProductSale(id, user.id);
+  }
+
+  @Post(':id/resale')
+  registerResale(
+    @Param('id') id: string,
+    @CurrentUser() user: AuthenticatedUser,
+    @Body() dto: CreateProductSaleDto,
+  ) {
+    return this.transactionsService.registerProductSale(id, user.id, dto, user.timeZone);
   }
 
   @Get()

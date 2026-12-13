@@ -100,6 +100,7 @@ const CATEGORY_CHART_LIMIT = 5
 
 const TYPE_ICON: Record<TransactionType, LucideIcon> = {
   [TransactionType.INCOME]: TrendingUp,
+  [TransactionType.PRODUCT_SALE]: Receipt,
   [TransactionType.INVOICE_PAYMENT]: Receipt,
   [TransactionType.CREDIT_CARD]: CreditCard,
   [TransactionType.DEBIT_CARD]: Wallet,

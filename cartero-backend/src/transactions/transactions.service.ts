@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto';
 import {
   BadRequestException,
   ConflictException,
@@ -11,6 +12,7 @@ import {
   Prisma,
   Receivable,
   Transaction,
+  TransactionType,
 } from '@prisma/client';
 import {
   DEFAULT_PAGE_LIMIT,
@@ -33,6 +35,8 @@ import {
   belongsToInstallmentSeries,
   getInstallmentMetadata,
   round2,
+  splitInstallmentAmount,
+  toCents,
 } from 'src/common/helpers/installment.helper';
 import {
   assertRefundHasNoPerson,
@@ -66,6 +70,11 @@ import {
 } from './transaction-cursor.helper';
 import { UpdateTransactionDto } from 'src/transactions/dto/update-transaction.dto';
 import { UnlinkTransactionDto } from './dto/unlink-transaction.dto';
+import { CreateProductSaleDto } from './dto/create-product-sale.dto';
+import { acquireTransactionAdvisoryLock } from 'src/common/helpers/advisory-lock.helper';
+import { resolveSettlementDate } from 'src/common/helpers/settlement.core';
+import { SYSTEM_CATEGORY_ICON } from 'src/common/constants/system-categories';
+import { getInstallmentDate } from 'src/common/helpers/get-installment-date.helper';
 import {
   parseDateFilterEnd,
   parseDateFilterStart,
@@ -74,6 +83,8 @@ import {
 
 type TransactionScope = 'ONE' | 'NEXT' | 'ALL';
 
+const RESALE_PURCHASE_TYPES: TransactionType[] = ['CREDIT_CARD', 'DEBIT_CARD', 'PIX', 'BOLETO'];
+
 @Injectable()
 export class TransactionsService {
   constructor(
@@ -81,11 +92,156 @@ export class TransactionsService {
     private entityValidationService: EntityValidationService,
   ) {}
 
+  async getProductSale(id: string, userId: string) {
+    const transaction = await this.entityValidationService.validateTransaction(id, userId);
+    return this.resolveProductSale(this.prisma, transaction, userId);
+  }
+
+  async registerProductSale(
+    id: string,
+    userId: string,
+    dto: CreateProductSaleDto,
+    timeZone: string | null | undefined,
+  ) {
+    const date = resolveSettlementDate(dto.date, new Date(), timeZone);
+    const firstDueDate = dto.firstDueDate ? parseDateOnly(dto.firstDueDate) : null;
+    const installmentCount = dto.installments ?? 1;
+    if ((dto.installments !== undefined && !firstDueDate) || (firstDueDate && firstDueDate < date)) {
+      throw new BadRequestException('Informe o primeiro vencimento na data da venda ou depois.');
+    }
+    if (firstDueDate && dto.bankId) {
+      throw new BadRequestException('Informe o banco ao registrar o recebimento de cada parcela.');
+    }
+    if (firstDueDate && toCents(dto.amount) < installmentCount) {
+      throw new BadRequestException('Cada parcela deve ter pelo menos R$ 0,01.');
+    }
+    const bank = dto.bankId
+      ? await this.entityValidationService.validateBank(dto.bankId, userId)
+      : null;
+    if (bank?.isSystem) {
+      throw new BadRequestException('Selecione uma conta bancária válida.');
+    }
+    const person = dto.personId
+      ? await this.entityValidationService.validatePerson(dto.personId, userId)
+      : null;
+
+    return this.prisma.$transaction(async (tx) => {
+      await acquireTransactionAdvisoryLock(tx, `product-sale:${userId}`);
+      const transaction = await tx.transaction.findUnique({ where: { id, userId } });
+      if (!transaction) throw new BadRequestException('Compra não encontrada.');
+
+      const resale = await this.resolveProductSale(tx, transaction, userId);
+      if (!resale) throw new BadRequestException('Esta movimentação não pode ser revendida.');
+      if (resale.sale) throw new ConflictException('Esta compra já tem uma venda registrada.');
+      if (dto.date < resale.purchase.date.toISOString().slice(0, 10)) {
+        throw new BadRequestException('A venda deve acontecer na data da compra ou depois.');
+      }
+
+      const account = bank ?? (await findOrCreateSystemBank(tx, userId));
+      const category = await this.entityValidationService.findOrCreateSystemCategory(
+        tx, userId, 'Revendas', SYSTEM_CATEGORY_ICON, '#0d9488',
+      );
+      const purchaseTitle = belongsToInstallmentSeries(resale.purchase)
+        ? resale.purchase.title.replace(/ \d+\/\d+$/, '')
+        : resale.purchase.title;
+      const sale = await tx.transaction.create({
+        data: {
+          userId,
+          bankId: account.id,
+          categoryId: category.id,
+          title: `Venda de ${purchaseTitle}`,
+          type: firstDueDate ? 'PRODUCT_SALE' : 'INCOME',
+          amount: dto.amount,
+          date,
+          resaleIncome: { create: { purchaseId: resale.purchase.id, cost: resale.cost, personId: person?.id } },
+        },
+      });
+
+      if (firstDueDate) {
+        const amounts = splitInstallmentAmount(dto.amount, installmentCount);
+        const parentId = installmentCount > 1 ? randomUUID() : null;
+        await tx.receivable.createMany({
+          data: amounts.map((amount, index) => ({
+            userId,
+            ...(index === 0 && parentId ? { id: parentId } : {}),
+            personId: person?.id,
+            parentId,
+            productSaleId: sale.id,
+            title: installmentCount > 1 ? `${sale.title} ${index + 1}/${installmentCount}` : sale.title,
+            debtorName: person?.name ?? (dto.buyerName?.trim() || 'Comprador não informado'),
+            incomeClassification: 'OTHER',
+            occurredAt: date,
+            dueDate: getInstallmentDate(firstDueDate, index),
+            amount,
+          })),
+        });
+      }
+
+      return this.resolveProductSale(tx, sale, userId);
+    });
+  }
+
+  private async resolveProductSale(
+    tx: Prisma.TransactionClient,
+    transaction: Transaction,
+    userId: string,
+  ) {
+    const series = belongsToInstallmentSeries(transaction)
+      ? await this.getInstallmentSeries(tx, transaction, userId)
+      : [transaction];
+    const purchase = series[0];
+    if (!purchase) return null;
+
+    const existing = await tx.productSale.findFirst({
+      where: {
+        OR: [{ saleId: transaction.id }, { purchaseId: purchase.id }],
+        sale: { userId },
+        purchase: { userId },
+      },
+      include: {
+        sale: true,
+        purchase: true,
+        person: { select: { id: true, name: true } },
+        receivables: {
+          orderBy: { dueDate: 'asc' },
+          select: { id: true, amount: true, dueDate: true, isPaid: true },
+        },
+      },
+    });
+    if (existing) {
+      return {
+        purchase: existing.purchase,
+        sale: existing.sale,
+        cost: existing.cost,
+        profit: existing.sale.amount.sub(existing.cost),
+        buyer: existing.person,
+        receivables: existing.receivables,
+      };
+    }
+
+    if (series.some((entry) =>
+      !RESALE_PURCHASE_TYPES.includes(entry.type) || entry.isRefund || entry.personId ||
+      entry.personSettlementGroupId || entry.subscriptionId || entry.amount.lte(0),
+    )) return null;
+
+    const debt = await tx.debt.findFirst({
+      where: { userId, paymentTransactionId: { in: series.map((entry) => entry.id) } },
+      select: { id: true },
+    });
+    if (debt) return null;
+
+    const cost = series.reduce((total, entry) => total.add(entry.amount), new Prisma.Decimal(0));
+    return { purchase, sale: null, cost, profit: null, buyer: null, receivables: [] };
+  }
+
   async create(
     userId: string,
     dto: CreateTransactionDto,
     timeZone: string | null | undefined = undefined,
   ) {
+    if (dto.type === 'PRODUCT_SALE') {
+      throw new BadRequestException('Registre a venda a partir da compra do produto.');
+    }
     if (dto.type === 'INVOICE_PAYMENT') {
       throw new BadRequestException(
         'Pagamentos de fatura só podem ser criados pelo fluxo da fatura',
@@ -1079,6 +1235,20 @@ export class TransactionsService {
     }
 
     const effectiveType = dto.type ?? existingTransaction.type;
+    if (existingTransaction.type === 'PRODUCT_SALE' || effectiveType === 'PRODUCT_SALE') {
+      throw new BadRequestException('Gerencie a venda a prazo e suas cobranças pelo detalhe da venda.');
+    }
+    if (existingTransaction.resaleIncome) {
+      if (effectiveType !== 'INCOME') {
+        throw new BadRequestException('Uma venda recebida deve continuar como receita.');
+      }
+      if (dto.date) {
+        resolveSettlementDate(dto.date, new Date(), timeZone);
+        if (dto.date.slice(0, 10) < existingTransaction.resaleIncome.purchase.date.toISOString().slice(0, 10)) {
+          throw new BadRequestException('A venda deve acontecer na data da compra ou depois.');
+        }
+      }
+    }
     if (effectiveType === 'INVOICE_PAYMENT') {
       throw new BadRequestException(
         'Pagamentos de fatura só podem ser alterados pelo fluxo da fatura',
@@ -1857,7 +2027,7 @@ export class TransactionsService {
             where: { transactionId: item.id, userId },
           });
 
-          await tx.transaction.delete({ where: { id: item.id, userId } });
+          await this.deleteTransactionRecord(tx, item.id, userId);
 
           if (item.invoiceId) {
             const invoice = await tx.invoice.update({
@@ -1960,13 +2130,16 @@ export class TransactionsService {
         );
 
         for (const transaction of transactionsToDelete) {
+          if (transaction.type === 'PRODUCT_SALE') {
+            await tx.receivable.deleteMany({
+              where: { userId, productSaleId: transaction.id, isPaid: false },
+            });
+          }
           await tx.receivable.deleteMany({
             where: { transactionId: transaction.id, userId },
           });
 
-          await tx.transaction.delete({
-            where: { id: transaction.id, userId },
-          });
+          await this.deleteTransactionRecord(tx, transaction.id, userId);
 
           if (transaction.invoiceId) {
             const invoice = await tx.invoice.update({
@@ -1985,6 +2158,23 @@ export class TransactionsService {
         return;
       },
     );
+  }
+
+  private async deleteTransactionRecord(tx: Prisma.TransactionClient, id: string, userId: string) {
+    try {
+      await tx.transaction.delete({ where: { id, userId } });
+    } catch (error) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2003') {
+        const constraint = String(error.meta?.constraint ?? error.meta?.field_name);
+        if (constraint.includes('ProductSale_purchaseId_fkey')) {
+          throw new ConflictException('Exclua a venda vinculada antes de excluir a compra.');
+        }
+        if (constraint.includes('Receivable_productSaleId_fkey')) {
+          throw new ConflictException('Desfaça os recebimentos das parcelas antes de excluir a venda.');
+        }
+      }
+      throw error;
+    }
   }
 
   /**

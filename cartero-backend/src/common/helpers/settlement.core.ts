@@ -150,7 +150,8 @@ export function assertDebtPaymentDetails(
   }
   if (
     paymentType === TransactionType.INCOME ||
-    paymentType === TransactionType.INVOICE_PAYMENT
+    paymentType === TransactionType.INVOICE_PAYMENT ||
+    paymentType === TransactionType.PRODUCT_SALE
   ) {
     throw new BadRequestException(
       'A forma de pagamento de uma dívida não pode ser receita',

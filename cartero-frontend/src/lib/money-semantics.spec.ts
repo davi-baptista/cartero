@@ -100,6 +100,13 @@ describe('Efeito sobre um total de gastos', () => {
       expenseSignedAmount(tx({ type: TransactionType.INCOME, amount: 1000 })),
     ).toBe(0)
   })
+
+  it('registra a venda a prazo sem alterar os totais de caixa', () => {
+    const sale = tx({ type: TransactionType.PRODUCT_SALE, amount: 150 })
+    expect(sumIncome([sale])).toBe(0)
+    expect(expenseSignedAmount(sale)).toBe(0)
+    expect(isExpenseTransaction(sale)).toBe(false)
+  })
 })
 
 describe('As três leituras de um conjunto', () => {

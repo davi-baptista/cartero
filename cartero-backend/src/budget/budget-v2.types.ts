@@ -53,6 +53,7 @@ export interface BudgetV2ResponseContract {
   realized: BudgetV2Realized;
   pending: BudgetV2Pending;
   resultAfterPending: string;
+  resales?: { count: number; revenue: string; cost: string; profit: string };
   composition: {
     realized: BudgetV2RealizedComposition;
     upcoming: BudgetV2UpcomingComposition;

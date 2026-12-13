@@ -188,6 +188,9 @@ export class SubscriptionsService {
     dto: CreateSubscriptionDto,
     timeZone: string | null = null,
   ): Promise<SubscriptionCreateResult> {
+    if (dto.type === TransactionType.PRODUCT_SALE) {
+      throw new BadRequestException('Registre a venda a partir da compra do produto.');
+    }
     const category = await this.requireSelectableCategory(
       userId,
       dto.categoryId,
@@ -386,6 +389,9 @@ export class SubscriptionsService {
     const current = await this.findOne(id, userId, new Date(), timeZone);
 
     const effectiveType = dto.type ?? current.type;
+    if (effectiveType === TransactionType.PRODUCT_SALE) {
+      throw new BadRequestException('Registre a venda a partir da compra do produto.');
+    }
     const bankId =
       dto.bankId !== undefined
         ? await this.resolveBankId(userId, dto.bankId, effectiveType)

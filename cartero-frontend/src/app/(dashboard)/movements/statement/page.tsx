@@ -35,7 +35,7 @@ import { buildStatementMetadataSegments } from '@/lib/statement-metadata'
 import { useAuth } from '@/providers/auth-provider'
 import { invalidateTransactionDependents, transactionAffectsPerson } from '@/lib/transaction-dependent-queries'
 import { openDeleteDialogKey, scopeDialogKey } from '@/lib/transaction-dialog-keys'
-import { useDetailNavigation } from '@/lib/detail-navigation'
+import { detailHref, liveLocation, useDetailNavigation, withDetailParam } from '@/lib/detail-navigation'
 import { useDetailEntity } from '@/lib/use-detail-entity'
 import { useDetailTaskAnchor } from '@/lib/use-detail-task-anchor'
 import { getBanks } from '@/services/banks.service'
@@ -62,6 +62,8 @@ import { TRANSACTION_TYPE_ICONS } from '@/lib/transaction-icons'
 import { financialDrawerRowSurfaceClass } from '@/components/ui/financial-drawer-row-surface'
 import { movementFilterChipClass, MOVEMENT_SEARCH_INPUT_CLASS } from '@/lib/movement-filter-styles'
 import { MovementContextHeading } from '../movement-context-heading'
+import { RegisterResaleDialog, ResaleDetails } from './resale-flow'
+import type { ProductResale } from '@/services/resales.service'
 
 // ?? Constants ???????????????????????????????????????????????????????????????
 
@@ -108,6 +110,7 @@ function stripInstallmentSuffix(tx: Transaction): string {
 function AmountDisplay({ amount, type, isRefund = false }: { amount: number; type: TransactionType; isRefund?: boolean }) {
   const expense = isExpense(type, isRefund)
   const formatted = formatCurrency(amount)
+  if (type === TransactionType.PRODUCT_SALE) return <span className={ROW_AMOUNT_CLASS}>{formatted}</span>
   return <span className={ROW_AMOUNT_CLASS}>{expense ? `−${formatted}` : `+${formatted}`}</span>
 }
 
@@ -124,6 +127,7 @@ function StatementTransactionMeta({ tx }: { tx: Transaction }) {
     invoicePeriod: tx.invoice ? formatInvoicePeriod(tx.invoice) : undefined,
     isRefund: tx.isRefund,
   })
+  if (tx.type === TransactionType.PRODUCT_SALE) fields.push('Venda a receber')
 
   if (fields.length === 0) return null
 
@@ -426,6 +430,7 @@ export default function TransactionsPage() {
 
   const [scopeDialog, setScopeDialog] = useState<{ tx: Transaction; mode: 'edit' | 'delete' } | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<Transaction | null>(null)
+  const [resaleTarget, setResaleTarget] = useState<ProductResale | null>(null)
 
   /*
     Exclusão das parcelas em aberto: a compra de onde a ação partiu, mais o
@@ -532,6 +537,12 @@ export default function TransactionsPage() {
     onNotFound: detail.close,
   })
 
+  function openRelatedTransaction(id: string) {
+    const current = liveLocation({ path: pathname, search: searchParams.toString() })
+    const href = detailHref(current.path, withDetailParam(current.search, 'transactionId', id))
+    window.history.pushState(null, '', href)
+  }
+
   /*
     Toda tarefa transiente da página, derivada dos states reais.
 
@@ -543,6 +554,7 @@ export default function TransactionsPage() {
     sheetOpen ||
     scopeDialog !== null ||
     deleteTarget !== null ||
+    resaleTarget !== null ||
     openDeleteTarget !== null
 
   /*
@@ -555,6 +567,7 @@ export default function TransactionsPage() {
     setScopeDialog(null)
     setPendingEdit(null)
     setDeleteTarget(null)
+    setResaleTarget(null)
     setOpenDeleteTarget(null)
     setRefreshedDeletePreview(null)
     setOpenDeleteError(null)
@@ -1141,12 +1154,30 @@ export default function TransactionsPage() {
           transaction={detailEntity}
           siblings={transactions ?? []}
           onClose={() => detail.close()}
-          onEdit={handleEdit}
+          onEdit={detailEntity.type === TransactionType.PRODUCT_SALE ? undefined : handleEdit}
           onDelete={handleDelete}
           invoicePeriodFormatter={
             detailEntity.personSettlementGroupId ? undefined : formatInvoicePeriod
           }
           showInvoiceSettlement={Boolean(detailEntity.personSettlementGroupId)}
+        >
+          <ResaleDetails
+            transactionId={detailEntity.id}
+            onOpenTransaction={openRelatedTransaction}
+            onRegister={(resale) => {
+              taskAnchor.beginFromDetail()
+              setResaleTarget(resale)
+            }}
+          />
+        </TransactionDetailsDrawer>
+      )}
+
+      {resaleTarget && (
+        <RegisterResaleDialog
+          key={resaleTarget.purchase.id}
+          resale={resaleTarget}
+          timeZone={user?.timeZone}
+          onClose={() => setResaleTarget(null)}
         />
       )}
 
@@ -1240,6 +1271,9 @@ export default function TransactionsPage() {
             Tem certeza que deseja excluir{' '}
             <strong className="text-foreground">{deleteTarget?.title}</strong>?
             Esta ação não pode ser desfeita.
+            {deleteTarget?.type === TransactionType.PRODUCT_SALE && (
+              <span className="mt-2 block text-xs">As cobranças da venda serão removidas. Desfaça os recebimentos antes de excluir.</span>
+            )}
             {deleteTarget?.person && (
               <span className="mt-2 block text-xs">
                 Também será removido o valor a receber de{' '}
@@ -1257,7 +1291,7 @@ export default function TransactionsPage() {
           if (deleteTarget) {
             deleteMut.mutate({
               id: deleteTarget.id,
-              hasPerson: Boolean(deleteTarget.personId),
+              hasPerson: Boolean(deleteTarget.personId) || deleteTarget.type === TransactionType.PRODUCT_SALE,
             })
           }
         }}

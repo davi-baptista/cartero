@@ -32,7 +32,7 @@ export const KIND_LABELS: Record<TransactionKind, string> = {
 
 /** Natureza de um tipo persistido. */
 export function kindOf(type: TransactionType): TransactionKind {
-  return type === TransactionType.INCOME ? 'income' : 'expense'
+  return type === TransactionType.INCOME || type === TransactionType.PRODUCT_SALE ? 'income' : 'expense'
 }
 
 /**
@@ -42,7 +42,7 @@ export function kindOf(type: TransactionType): TransactionKind {
  * então não há o que derivar.
  */
 export function methodOf(type: TransactionType): PaymentMethod | null {
-  return type === TransactionType.INCOME || type === TransactionType.INVOICE_PAYMENT
+  return type === TransactionType.INCOME || type === TransactionType.INVOICE_PAYMENT || type === TransactionType.PRODUCT_SALE
     ? null
     : (type as PaymentMethod)
 }
