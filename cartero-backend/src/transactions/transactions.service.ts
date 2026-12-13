@@ -777,7 +777,14 @@ export class TransactionsService {
         invoiceDueDate: bank.invoiceDueDate,
         invoiceDueDaysAfterClose: bank.invoiceDueDaysAfterClose,
       };
-      const baseDate = dto.date ? parseDateOnly(dto.date) : existing.date;
+      let baseDate = dto.date ? parseDateOnly(dto.date) : existing.date;
+      if (isInstallment && !editingInstallmentDate) {
+        baseDate = await this.getInstallmentPurchaseDate(
+          this.prisma,
+          existing,
+          userId,
+        );
+      }
       const firstPeriod = getInvoicePeriodForDate(schedule, baseDate);
 
       const currentInvoices = await this.prisma.invoice.findMany({
@@ -811,12 +818,13 @@ export class TransactionsService {
        * configuração atual produziria. Uma consulta só, cobrindo todas as
        * competências alcançadas; sem N+1 por parcela.
        */
-      const targetPeriods = affected.map((transaction) => {
-        const index = this.getInstallmentIndex(transaction) ?? 0;
-        return editingInstallmentDate
-          ? offsetInvoicePeriod(firstPeriod.year, firstPeriod.month, index)
-          : firstPeriod;
-      });
+      const targetPeriods = affected.map((transaction) =>
+        offsetInvoicePeriod(
+          firstPeriod.year,
+          firstPeriod.month,
+          this.getInstallmentIndex(transaction) ?? 0,
+        ),
+      );
 
       const targetInvoices = await this.prisma.invoice.findMany({
         where: {
@@ -833,18 +841,15 @@ export class TransactionsService {
         ]),
       );
 
-      preview.invoiceChanges = affected.map((transaction) => {
-        const index = this.getInstallmentIndex(transaction) ?? 0;
-        const period = editingInstallmentDate
-          ? offsetInvoicePeriod(firstPeriod.year, firstPeriod.month, index)
-          : firstPeriod;
+      preview.invoiceChanges = affected.map((transaction, position) => {
+        const index = this.getInstallmentIndex(transaction);
+        const period = targetPeriods[position];
         const current = transaction.invoiceId
           ? invoiceById.get(transaction.invoiceId)
           : undefined;
 
         return {
-          installmentNumber:
-            this.getInstallmentIndex(transaction) !== null ? index + 1 : null,
+          installmentNumber: index !== null ? index + 1 : null,
           from: current ? { year: current.year, month: current.month } : null,
           to: { year: period.year, month: period.month },
           dueDate: {
@@ -1389,14 +1394,14 @@ export class TransactionsService {
         let optionalBank: Bank | null = null;
         let installmentBaseDate: Date | null = null;
 
-        if (editingInstallmentDate) {
-          installmentBaseDate = parseDateOnly(dto.date as string);
-        } else if (existingTransaction.parentId) {
-          const parentTransaction = await tx.transaction.findUnique({
-            where: { id: existingTransaction.parentId, userId },
-            select: { date: true },
-          });
-          installmentBaseDate = parentTransaction?.date ?? null;
+        if (isInstallment) {
+          installmentBaseDate = editingInstallmentDate
+            ? parseDateOnly(dto.date as string)
+            : await this.getInstallmentPurchaseDate(
+                tx,
+                existingTransaction,
+                userId,
+              );
         }
 
         if (
@@ -1442,30 +1447,32 @@ export class TransactionsService {
             );
           }
 
-          const invoiceRelevantChanged =
+          const invoiceAssignmentChanged =
             type !== transaction.type ||
             bankId !== transaction.bankId ||
-            amount !== Number(transaction.amount) ||
-            isRefund !== transaction.isRefund ||
             date.getTime() !== transaction.date.getTime();
+          const invoiceRelevantChanged =
+            invoiceAssignmentChanged ||
+            amount !== Number(transaction.amount) ||
+            isRefund !== transaction.isRefund;
 
           let invoiceId = transaction.invoiceId;
 
-          if (invoiceRelevantChanged) {
-            if (transaction.invoiceId) {
-              const { status } = await tx.invoice.findUniqueOrThrow({
-                where: { id: transaction.invoiceId, userId },
-                select: { status: true },
-              });
+          if (invoiceRelevantChanged && invoiceId) {
+            const { status } = await tx.invoice.findUniqueOrThrow({
+              where: { id: invoiceId, userId },
+              select: { status: true },
+            });
 
-              if (status === 'PAID') {
-                throw new ForbiddenException(
-                  'Não é possível alterar uma transação de fatura paga',
-                );
-              }
+            if (status === 'PAID') {
+              throw new ForbiddenException(
+                'Não é possível alterar uma transação de fatura paga',
+              );
+            }
 
+            if (invoiceAssignmentChanged) {
               const previousInvoice = await tx.invoice.update({
-                where: { id: transaction.invoiceId, userId },
+                where: { id: invoiceId, userId },
                 data: {
                   totalAmount: transaction.isRefund
                     ? { increment: transaction.amount }
@@ -1486,8 +1493,26 @@ export class TransactionsService {
                 não sobrou lançamento. Faturas com saldo, mesmo menor, ficam.
               */
               await deleteInvoiceIfEmpty(tx, userId, previousInvoice);
+            } else {
+              const previousAmount = transaction.isRefund
+                ? transaction.amount.negated()
+                : transaction.amount;
+              const nextAmount = new Prisma.Decimal(
+                isRefund ? -amount : amount,
+              );
+              await tx.invoice.update({
+                where: { id: invoiceId, userId },
+                data: {
+                  totalAmount: { increment: nextAmount.minus(previousAmount) },
+                },
+              });
             }
+          }
 
+          if (
+            invoiceRelevantChanged &&
+            (invoiceAssignmentChanged || !invoiceId)
+          ) {
             invoiceId = null;
 
             if (type === 'CREDIT_CARD') {
@@ -2239,6 +2264,20 @@ export class TransactionsService {
   private getInstallmentIndex(transaction: Transaction): number | null {
     const metadata = getInstallmentMetadata(transaction);
     return metadata ? metadata.index - 1 : null;
+  }
+
+  private async getInstallmentPurchaseDate(
+    tx: Prisma.TransactionClient | PrismaService,
+    transaction: Transaction,
+    userId: string,
+  ): Promise<Date> {
+    if (!transaction.parentId) return transaction.date;
+
+    const firstInstallment = await tx.transaction.findUnique({
+      where: { id: transaction.parentId, userId },
+      select: { date: true },
+    });
+    return firstInstallment?.date ?? transaction.date;
   }
 
   /**

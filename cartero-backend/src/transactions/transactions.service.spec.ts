@@ -48,6 +48,7 @@ function buildHarness(state: DbState) {
     invoices: [] as string[],
   };
 
+  let invoiceSeq = 0;
   let txSeq = 0;
   let recSeq = 0;
 
@@ -97,8 +98,9 @@ function buildHarness(state: DbState) {
         return invoice;
       }),
       create: vi.fn(async ({ data }: any) => {
+        invoiceSeq += 1;
         const invoice = makeInvoice({
-          id: `invoice-new-${state.invoices.length + 1}`,
+          id: `invoice-new-${invoiceSeq}`,
           ...data,
         });
         state.invoices.push(invoice);
@@ -975,6 +977,77 @@ describe('TransactionsService.create — parcelamento', () => {
 
     expect(harness.created.transactions).toHaveLength(1);
     expect(harness.created.transactions[0].title).toBe('Devolução');
+  });
+});
+
+describe('TransactionsService.update — faturas de compra parcelada', () => {
+  async function createInstallments() {
+    const harness = buildHarness(
+      baseState({ bank: makeBank({ invoiceDueDaysAfterClose: 13 }) }),
+    );
+
+    await harness.service.create(USER_ID, {
+      bankId: 'bank-1',
+      categoryId: 'cat-1',
+      title: 'Lâmpadas',
+      type: 'CREDIT_CARD',
+      amount: 31.62,
+      installments: 3,
+      date: '2026-10-28',
+    });
+
+    return harness;
+  }
+
+  it('mantém as faturas ao alterar o valor de todas pela primeira parcela', async () => {
+    const { service, state } = await createInstallments();
+    const [first] = state.transactions;
+    const originalInvoiceIds = state.transactions.map((item) => item.invoiceId);
+
+    await service.update(
+      first.id,
+      USER_ID,
+      { amount: 11.54, date: '2026-10-28' },
+      'ALL',
+    );
+
+    expect(state.transactions.map((item) => item.invoiceId)).toEqual(
+      originalInvoiceIds,
+    );
+    expect(
+      state.invoices.map(({ year, month, totalAmount }) => ({
+        year,
+        month,
+        amount: totalAmount.toNumber(),
+      })),
+    ).toEqual([
+      { year: 2026, month: 12, amount: 11.54 },
+      { year: 2027, month: 1, amount: 11.54 },
+      { year: 2027, month: 2, amount: 11.54 },
+    ]);
+  });
+
+  it('mantém a sequência mensal ao trocar o cartão pela primeira parcela', async () => {
+    const { service, state } = await createInstallments();
+    const [first] = state.transactions;
+    state.bank = makeBank({ id: 'bank-2' });
+
+    await service.update(first.id, USER_ID, { bankId: 'bank-2' }, 'ALL');
+
+    expect(
+      state.invoices.map(({ bankId, year, month }) => ({
+        bankId,
+        year,
+        month,
+      })),
+    ).toEqual([
+      { bankId: 'bank-2', year: 2026, month: 11 },
+      { bankId: 'bank-2', year: 2026, month: 12 },
+      { bankId: 'bank-2', year: 2027, month: 1 },
+    ]);
+    expect(state.transactions.map((item) => item.invoiceId)).toEqual(
+      state.invoices.map((invoice) => invoice.id),
+    );
   });
 });
 

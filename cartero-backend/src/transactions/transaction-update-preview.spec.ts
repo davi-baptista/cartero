@@ -497,6 +497,25 @@ describe('previewUpdate — mudança de banco e data', () => {
     expect(preview.invoiceChanges[0].to).toEqual({ year: 2026, month: 11 });
   });
 
+  it('projeta a troca de cartão a partir da posição de cada parcela na série', async () => {
+    const harness = buildHarness({ transactions: uniformSeries() });
+
+    const preview = await harness.service.previewUpdate('t2', USER_ID, {
+      bankId: 'bank-2',
+      scope: 'NEXT',
+    });
+
+    expect(
+      preview.invoiceChanges.map(({ installmentNumber, to }) => ({
+        installmentNumber,
+        to,
+      })),
+    ).toEqual([
+      { installmentNumber: 2, to: { year: 2026, month: 9 } },
+      { installmentNumber: 3, to: { year: 2026, month: 10 } },
+    ]);
+  });
+
   it('informa o vencimento antes e depois', async () => {
     const harness = buildHarness({ transactions: uniformSeries() });
 
