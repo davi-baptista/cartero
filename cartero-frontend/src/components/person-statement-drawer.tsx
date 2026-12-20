@@ -32,7 +32,6 @@ import {
   CreditCard,
   CalendarDays,
   Plus,
-  ChevronDown,
 } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ROW_AMOUNT_CLASS } from '@/components/ui/financial-list-row'
@@ -96,8 +95,9 @@ import {
   competenceCardSign,
 } from '@/lib/person-competence-card'
 import { accountCivilDayOf, accountToday } from '@/lib/date'
-import { formatObligationSectionNet } from '@/lib/obligations-presentation'
+import { formatObligationSectionNet, obligationDateTone } from '@/lib/obligations-presentation'
 import {
+  CollapsibleFinancialSection,
   DrawerCompletionStatus,
   DrawerFinancialList,
   DrawerSummaryCard,
@@ -135,38 +135,23 @@ import { InstallmentScope, TransactionType } from '@/types'
 import { useAuth } from '@/providers/auth-provider'
 import { syncSettlementEntity } from '@/lib/settlement-cache'
 
-function PersonStatementSection({ title, count, balance, collapsible = false, children }: {
+function PersonStatementSection({ title, count, balance, defaultOpen = true, children }: {
   title: string
   count: number
   balance: string
-  collapsible?: boolean
+  defaultOpen?: boolean
   children: ReactNode
 }) {
-  const headingClass = cn('flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 py-2 text-sm', DRAWER_WIDE_CONTENT_INSET)
-  const heading = (
-    <>
-      <DrawerSectionTitle title={title} count={count} className="font-semibold" />
-      <span className="ml-auto text-right text-xs font-semibold tabular-nums sm:text-sm">{balance}</span>
-    </>
-  )
-
-  if (!collapsible || count === 0) {
-    return (
-      <section>
-        <h3 className={cn(headingClass, 'pr-10', count === 0 && 'text-muted-foreground')}>{heading}</h3>
-        {count > 0 && children}
-      </section>
-    )
-  }
-
   return (
-    <details className="group">
-      <summary className={cn(headingClass, 'cursor-pointer list-none hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden')}>
-        {heading}
-        <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform" aria-hidden="true" />
-      </summary>
-      {children}
-    </details>
+    <CollapsibleFinancialSection
+      collapsible={count > 0}
+      defaultOpen={defaultOpen}
+      headingClassName={cn(DRAWER_WIDE_CONTENT_INSET, count === 0 && 'text-muted-foreground')}
+      title={<DrawerSectionTitle title={title} count={count} className="font-semibold" />}
+      balance={<span className="ml-auto text-right text-xs font-semibold tabular-nums sm:text-sm">{balance}</span>}
+    >
+      {count > 0 && children}
+    </CollapsibleFinancialSection>
   )
 }
 
@@ -182,11 +167,7 @@ function StatementRow({
 }: {
   kind: 'debt' | 'receivable'
   item: Debt | Receivable
-  /**
-   * Microcopy temporal já resolvida pelo helper.
-   *
-   * Ausente no histórico, onde o item está resolvido e o vencimento basta.
-   */
+  /** Texto de vencimento ou de acerto, formatado para a competência. */
   dueLabel?: string
   onView?: () => void
   onToggle: () => void
@@ -196,7 +177,13 @@ function StatementRow({
   onEditSettlementDate?: () => void
 }) {
   const { user: statusUser } = useAuth()
-  const status = settlementStatus(item, accountToday(statusUser?.timeZone ?? null))
+  const today = accountToday(statusUser?.timeZone ?? null)
+  const status = settlementStatus(item, today)
+  const dateLabel = (
+    <span className={cn(status === 'overdue' && 'font-medium', obligationDateTone(status, item.dueDate, today))}>
+      {dueLabelText ?? formatDate(item.dueDate)}
+    </span>
+  )
   const isReceivable = kind === 'receivable'
   /** Cobrança automática: a compra é a fonte de verdade dos seus valores. */
   const isAutomatic =
@@ -224,15 +211,7 @@ function StatementRow({
         ariaLabel={`Ver detalhes de ${item.title}`}
         statusActionLabel={item.isPaid ? isReceivable ? 'Desfazer recebimento' : 'Desfazer pagamento' : isReceivable ? 'Marcar como recebido' : 'Marcar como paga'}
         title={item.title}
-        meta={
-          dueLabelText ? (
-            <span className={cn(status === 'overdue' && 'font-medium text-destructive')}>
-              {dueLabelText}
-            </span>
-          ) : (
-            formatDate(item.dueDate)
-          )
-        }
+        meta={dateLabel}
         trailing={
           <>
             <span className={cn(ROW_AMOUNT_CLASS, item.isPaid && 'text-muted-foreground')}>
@@ -298,17 +277,7 @@ function StatementRow({
             visualmente indistinguível de um atrasado — e chamá-lo de "Em
             atraso" seria falso.
           */}
-          {dueLabelText ? (
-            <span
-              className={cn(
-                status === 'overdue' && 'font-medium text-destructive',
-              )}
-            >
-              {dueLabelText}
-            </span>
-          ) : (
-            formatDate(item.dueDate)
-          )}
+          {dateLabel}
 
           {/*
             Origem em forma compacta, sem pill: aqui ela é contexto de baixa
@@ -949,6 +918,7 @@ export function PersonStatementDrawer({
   const { overdue: overdueDebts, upcoming: upcomingDebts } = splitOpenItemsByDueDate(monthDebts, today)
   const overdueSummary = summarizeCompetence(overdueReceivables, overdueDebts, competence, today)
   const upcomingSummary = summarizeCompetence(upcomingReceivables, upcomingDebts, competence, today)
+  const onlyOverdue = !overdueSummary.isEmpty && upcomingSummary.isEmpty && historyItemCount === 0
   const overdueNet = Number(overdueSummary.net.toFixed(2)) || 0
   const overdueBalance = formatObligationSectionNet(String(overdueNet))
   const upcomingBalance = formatObligationSectionNet(upcomingSummary.net.toFixed(2))
@@ -1313,8 +1283,8 @@ export function PersonStatementDrawer({
                 )}
               </DrawerSummaryCard>
 
-              <div className="flex flex-col gap-3">
-                <PersonStatementSection title="Em atraso" count={overdueSummary.itemCount} balance={overdueBalance} collapsible>
+              <div key={`${person?.id}-${period.year}-${period.month}`} className="flex flex-col gap-3">
+                <PersonStatementSection title="Em atraso" count={overdueSummary.itemCount} balance={overdueBalance} defaultOpen={onlyOverdue}>
                   {renderOpenRows(overdueReceivables, overdueDebts)}
                 </PersonStatementSection>
                 <PersonStatementSection title="Em aberto" count={upcomingSummary.itemCount} balance={upcomingBalance}>

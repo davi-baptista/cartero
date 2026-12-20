@@ -6,11 +6,11 @@ import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { toast } from 'sonner'
 import { Search, X } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { DrawerSectionEmpty, FinancialRowList } from '@/components/ui/drawer-section'
+import { CollapsibleFinancialSection, DrawerSectionEmpty, FinancialRowList } from '@/components/ui/drawer-section'
 import { FinancialSettlementRow } from '@/components/ui/financial-settlement-row'
 import { MotionRow } from '@/components/ui/motion-row'
 import { financialDrawerRowSurfaceClass } from '@/components/ui/financial-drawer-row-surface'
-import { FinancialRowTrailing, ROW_AMOUNT_CLASS, ROW_AMOUNT_TONE, ROW_RESOLVED_TONE } from '@/components/ui/financial-list-row'
+import { FinancialRowTrailing, ROW_AMOUNT_CLASS, ROW_AMOUNT_TONE } from '@/components/ui/financial-list-row'
 import { QueryError } from '@/components/ui/query-error'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
@@ -25,7 +25,7 @@ import { ReceivableSheet, type ReceivableFormData } from '@/app/(dashboard)/rece
 import { useMonthPeriod } from '@/components/month-nav'
 import { useAuth } from '@/providers/auth-provider'
 import { formatCurrency, formatDate } from '@/lib/formatters'
-import { accountToday, formatDateValue, parseDateOnly } from '@/lib/date'
+import { accountToday, formatDateValue } from '@/lib/date'
 import { useDebouncedValue } from '@/lib/use-debounced-value'
 import { useDetailNavigation } from '@/lib/detail-navigation'
 import { useDetailEntity } from '@/lib/use-detail-entity'
@@ -41,10 +41,9 @@ import {
   type ObligationDomainFilter,
 } from '@/lib/obligations-query'
 import { syncSettlementEntity } from '@/lib/settlement-cache'
-import { timingUrgency } from '@/lib/invoice-timing'
 import { movementFilterChipClass, MOVEMENT_SEARCH_INPUT_CLASS } from '@/lib/movement-filter-styles'
 import { MovementContextHeading } from '../movement-context-heading'
-import { formatObligationSectionNet, isZeroObligationAmount } from '@/lib/obligations-presentation'
+import { formatObligationSectionNet, isZeroObligationAmount, obligationDateTone } from '@/lib/obligations-presentation'
 import { useHighlight } from '@/lib/use-highlight'
 import {
   findObligationHighlightRow,
@@ -260,6 +259,7 @@ function ObligationSectionView({
   summary,
   summaryIsLoading,
   summaryHasError,
+  defaultOpen,
 }: {
   section: ObligationSection
   title: string
@@ -275,27 +275,29 @@ function ObligationSectionView({
   summary: string | undefined
   summaryIsLoading: boolean
   summaryHasError: boolean
+  defaultOpen: boolean
 }) {
   const rows = query.data?.pages.flatMap((page) => page.items) ?? []
   const showSectionSummary = section !== 'HISTORY' && !(rows.length === 0 && summary !== undefined && isZeroObligationAmount(summary))
 
   return (
-    <section className="space-y-2" aria-labelledby={`obligations-${section.toLowerCase()}`}>
-      <h3 id={`obligations-${section.toLowerCase()}`} className="flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-sm font-medium">
-        <span>{title}</span>
-        {showSectionSummary && (
-          summaryIsLoading ? (
-            <Skeleton className="ml-auto h-4 w-28" aria-label={`Carregando total de ${title.toLocaleLowerCase()}`} />
-          ) : summaryHasError || summary === undefined ? (
-            <span className="ml-auto text-xs font-normal text-muted-foreground" role="status">Indisponível</span>
-          ) : (
-            <span className={cn('ml-auto text-right text-xs font-medium sm:text-sm', ROW_AMOUNT_TONE.neutral)}>
-              {formatObligationSectionNet(summary)}
-            </span>
-          )
-        )}
-      </h3>
-
+    <CollapsibleFinancialSection
+      headingId={`obligations-${section.toLowerCase()}`}
+      title={title}
+      collapsible={rows.length > 0}
+      defaultOpen={defaultOpen}
+      balance={showSectionSummary && (
+        summaryIsLoading ? (
+          <Skeleton className="ml-auto h-4 w-28" aria-label={`Carregando total de ${title.toLocaleLowerCase()}`} />
+        ) : summaryHasError || summary === undefined ? (
+          <span className="ml-auto text-xs font-normal text-muted-foreground" role="status">Indisponível</span>
+        ) : (
+          <span className={cn('ml-auto text-right text-xs font-medium sm:text-sm', ROW_AMOUNT_TONE.neutral)}>
+            {formatObligationSectionNet(summary)}
+          </span>
+        )
+      )}
+    >
       {query.isLoading ? (
         <FinancialRowList variant="page">
           {[0, 1, 2].map((item) => <Skeleton key={item} className="h-[4.5rem] w-full" />)}
@@ -307,7 +309,7 @@ function ObligationSectionView({
           onRetry={() => { void query.refetch() }}
         />
       ) : rows.length === 0 ? (
-        <DrawerSectionEmpty inset={false} className="py-3 text-left">{empty}</DrawerSectionEmpty>
+        <DrawerSectionEmpty inset={false} className="pt-0 pb-2 text-left">{empty}</DrawerSectionEmpty>
       ) : (
         <FinancialRowList variant="page">
           {rows.map((row, index) => {
@@ -320,16 +322,8 @@ function ObligationSectionView({
                   ? `Vence em ${shortDate(date)}`
                   : `${row.domain === 'RECEIVABLE' ? 'Recebido' : 'Pago'} em ${formatDate(date)}`
               : 'Data não registrada'
-            const dueTone = section === 'OVERDUE'
-              ? 'text-destructive'
-              : section === 'HISTORY'
-                ? ROW_RESOLVED_TONE
-                : section === 'OPEN' && date && timingUrgency(
-                  parseDateOnly(date),
-                  parseDateOnly(today),
-                ) !== 'later'
-                ? 'text-pending'
-                : 'text-muted-foreground'
+            const status = section === 'OVERDUE' ? 'overdue' : section === 'HISTORY' ? 'paid' : 'pending'
+            const dueTone = obligationDateTone(status, date, today)
             const counterparty = row.personName ?? row.counterpartyName
             const amount = section === 'HISTORY'
               ? `${row.domain === 'RECEIVABLE' ? '+' : '−'}${formatCurrency(Number(row.amount))}`
@@ -410,7 +404,7 @@ function ObligationSectionView({
           </Button>
         </div>
       )}
-    </section>
+    </CollapsibleFinancialSection>
   )
 }
 
@@ -850,6 +844,9 @@ export function ObligationsClient() {
   const overdueSummary = summary?.overdue ?? overdueSummaryQuery.data
   const overdueSummaryLoading = !overdueSummary && summaryQuery.isLoading
   const overdueSummaryError = !overdueSummary && Boolean(summaryQuery.error && !summaryQuery.isLoading)
+  const onlyOverdue = overdueQuery.data?.pages.some((page) => page.items.length > 0) &&
+    openQuery.isSuccess && openQuery.data.pages.every((page) => page.items.length === 0) &&
+    historyQuery.isSuccess && historyQuery.data.pages.every((page) => page.items.length === 0)
   return (
     <div className="flex min-w-0 flex-col gap-4">
       <MovementContextHeading
@@ -921,18 +918,21 @@ export function ObligationsClient() {
       </div>
       </div>
 
-      <div className="space-y-7">
+      <div className="flex flex-col gap-3">
           {SECTION_CONFIG.map((config) => {
             const query = config.section === 'OVERDUE'
               ? overdueQuery
               : config.section === 'OPEN'
                 ? openQuery
                 : historyQuery
+            // A seção precisa abrir antes que a linha destacada possa receber o scroll.
+            const linkedHighlight = highlightSection === config.section ? highlightId : null
             return (
               <ObligationSectionView
-                key={config.section}
+                key={`${config.section}:${period.year}-${period.month}:${linkedHighlight ?? ''}`}
                 {...config}
                 query={query}
+                defaultOpen={config.section !== 'OVERDUE' || Boolean(onlyOverdue || linkedHighlight)}
                 today={today}
                 pendingRowKey={pendingRowKey}
                 highlightedRowKey={highlightedRowKey}

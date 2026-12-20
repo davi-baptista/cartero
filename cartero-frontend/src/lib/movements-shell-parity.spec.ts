@@ -105,7 +105,7 @@ describe('Movements shell and obligations presentation parity', () => {
 
   it('removes the duplicate title and keeps the three section labels aligned with People', () => {
     expect(obligations).not.toContain('<h2 className="text-lg font-semibold tracking-tight">A pagar e receber</h2>')
-    expect(obligations).toContain('<DrawerSectionEmpty inset={false} className="py-3 text-left">')
+    expect(obligations).toContain('<DrawerSectionEmpty inset={false} className="pt-0 pb-2 text-left">')
     for (const title of ['Em atraso', 'Em aberto', 'Histórico']) {
       expect(drawer).toContain(`<PersonStatementSection title="${title}"`)
     }
@@ -120,7 +120,11 @@ describe('Movements shell and obligations presentation parity', () => {
     expect(shell).toContain('sm:inline-flex')
     expect(obligations).toContain('flex flex-wrap gap-2')
     expect(obligations).toContain('flex-col gap-2 sm:flex-row sm:items-center')
-    expect(obligations).toContain('space-y-7')
+    expect(obligations).toMatch(/className="flex flex-col gap-3">\s+\{SECTION_CONFIG\.map/)
+    expect(obligations).toContain('<CollapsibleFinancialSection')
+    expect(obligations).toContain('collapsible={rows.length > 0}')
+    expect(obligations).toContain('openQuery.isSuccess && openQuery.data.pages.every((page) => page.items.length === 0)')
+    expect(obligations).toContain('historyQuery.isSuccess && historyQuery.data.pages.every((page) => page.items.length === 0)')
     const sectionConfig = obligations.split('const SECTION_CONFIG')[1].split('const DOMAIN_OPTIONS')[0]
     expect(sectionConfig.match(/section: '(?:OVERDUE|OPEN|HISTORY)'/g)).toHaveLength(3)
   })

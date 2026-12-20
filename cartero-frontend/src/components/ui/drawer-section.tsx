@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { Check, CircleAlert, Clock3, Info } from 'lucide-react'
+import { Check, ChevronDown, CircleAlert, Clock3, Info } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import {
   DRAWER_WIDE_CONTENT_GUTTER,
@@ -277,6 +277,57 @@ export function DrawerSectionTitle({
     <span className={className}>
       {title}{' · '}{count}{suffix}
     </span>
+  )
+}
+
+export function CollapsibleFinancialSection({
+  title,
+  balance,
+  children,
+  collapsible,
+  defaultOpen,
+  headingId,
+  headingClassName,
+}: {
+  title: ReactNode
+  balance?: ReactNode
+  children: ReactNode
+  collapsible: boolean
+  defaultOpen: boolean
+  headingId?: string
+  headingClassName?: string
+}) {
+  const headingClass = cn('flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-2 text-sm font-medium', headingClassName)
+  const heading = (
+    <>
+      <span className="inline-flex min-w-0 items-center gap-1.5">
+        {title}
+        {collapsible && (
+          <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform" aria-hidden="true" />
+        )}
+      </span>
+      {balance}
+    </>
+  )
+
+  if (!collapsible) {
+    return (
+      <section aria-labelledby={headingId}>
+        <h3 id={headingId} className={headingClass}>{heading}</h3>
+        {children}
+      </section>
+    )
+  }
+
+  return (
+    <section aria-labelledby={headingId}>
+      <details className="group" open={defaultOpen}>
+        <summary id={headingId} className={cn(headingClass, 'cursor-pointer list-none rounded-sm focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden')}>
+          {heading}
+        </summary>
+        {children}
+      </details>
+    </section>
   )
 }
 

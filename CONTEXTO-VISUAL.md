@@ -32,7 +32,11 @@ Na fatura, a composição usa rótulos e valores de 13 px no desktop. As transa�
 
 Na fatura, **Pagar fatura** aparece junto do total quando o pagamento está disponível. **Reabrir fatura** ocupa a mesma posição com estilo secundário depois do pagamento. **Adicionar** fica ao lado de **Transações** quando há lançamentos. O estado vazio oferece **Adicionar transação** logo abaixo da mensagem, quando a fatura permite lançamentos.
 
-Em Pessoas, as ações compactas ficam abaixo do subtítulo e alinhadas à direita, com **Adicionar** em destaque. O cartão de saldo usa o mesmo recuo do total da fatura. **Saldo total a receber** ou **Saldo total a pagar** inclui os atrasos. **A receber** e **A pagar** mostram as pendências ainda a vencer da competência. Havendo atrasos, a linha **Vencidos** mostra o saldo líquido em vermelho, com sinal. **Em atraso**, **Em aberto** e **Histórico** mostram suas contagens e saldos, com as divisões feitas por espaço. Apenas **Em atraso** começa recolhido. A quitação e o extrato abrangem as pendências do mês e os atrasos anteriores.
+Em Pessoas, as ações compactas ficam abaixo do subtítulo e alinhadas à direita, com **Adicionar** em destaque. O cartão de saldo usa o mesmo recuo do total da fatura. **Saldo total a receber** ou **Saldo total a pagar** inclui os atrasos. **A receber** e **A pagar** mostram as pendências ainda a vencer da competência. Havendo atrasos, a linha **Vencidos** mostra o saldo líquido em vermelho, com sinal. As seções mostram suas contagens e saldos, alinhados à direita. A quitação e o extrato abrangem as pendências do mês e os atrasos anteriores.
+
+Em Pessoas e em **Movimentações → A pagar e receber**, as seções têm o mesmo espaçamento compacto e cabeçalhos centralizados na vertical. Os cabeçalhos clicáveis têm uma seta ao lado do título, fundo neutro ao passar o mouse e contorno ao receber foco pelo teclado. **Em aberto** e **Histórico** começam expandidos. **Em atraso** abre automaticamente quando é a única seção com lançamentos ou quando um link em Movimentações aponta para um item atrasado.
+
+Na ficha de Pessoas e em **A pagar e receber**, a data do lançamento usa vermelho quando está em atraso, âmbar quando vence hoje ou nos próximos sete dias e verde quando foi pago ou recebido. Vencimentos mais distantes usam a cor secundária.
 
 ## Mapa das telas
 

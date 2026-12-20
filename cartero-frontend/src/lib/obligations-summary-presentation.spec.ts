@@ -1,11 +1,22 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { formatCurrency } from './formatters'
-import { formatObligationSectionNet, isZeroObligationAmount } from './obligations-presentation'
+import { formatObligationSectionNet, isZeroObligationAmount, obligationDateTone } from './obligations-presentation'
 
 const page = readFileSync(new URL('../app/(dashboard)/movements/obligations/obligations-client.tsx', import.meta.url), 'utf8')
+const section = readFileSync(new URL('../components/ui/drawer-section.tsx', import.meta.url), 'utf8')
 
 describe('obligations section totals presentation', () => {
+  it('shares the date colors for overdue, nearby, future, and resolved items', () => {
+    const today = '2026-12-20'
+    expect(obligationDateTone('overdue', '2026-12-19', today)).toBe('text-destructive')
+    expect(obligationDateTone('pending', today, today)).toBe('text-pending')
+    expect(obligationDateTone('pending', '2026-12-27', today)).toBe('text-pending')
+    expect(obligationDateTone('pending', '2026-12-28', today)).toBe('text-muted-foreground')
+    expect(obligationDateTone('pending', null, today)).toBe('text-muted-foreground')
+    expect(obligationDateTone('paid', '2026-12-19', today)).toBe('text-paid')
+  })
+
   it('formats positive, negative, and zero net totals as one neutral value', () => {
     expect(formatObligationSectionNet('300.00')).toBe(`+${formatCurrency(300)} a receber`)
     expect(formatObligationSectionNet('-250.00')).toBe(`−${formatCurrency(250)} a pagar`)
@@ -21,8 +32,12 @@ describe('obligations section totals presentation', () => {
     expect(page).toContain("section !== 'HISTORY'")
   })
 
-  it('keeps the amount on the heading baseline and allows a clean mobile wrap', () => {
-    expect(page).toContain('flex min-w-0 flex-wrap items-baseline justify-between gap-x-2 gap-y-1')
+  it('centers the heading and amount inside the shared collapsible header', () => {
+    expect(page).toContain('<CollapsibleFinancialSection')
+    expect(section).toContain('flex min-h-11 min-w-0 flex-wrap items-center gap-x-2 gap-y-1 py-2')
+    const summary = section.match(/<summary[^\n]+/)?.[0]
+    expect(summary).toContain('focus-visible:outline-2')
+    expect(summary).not.toContain('hover:bg-')
     expect(page).toContain('text-right text-xs font-medium sm:text-sm')
     expect(page).toContain('ROW_AMOUNT_TONE.neutral')
   })

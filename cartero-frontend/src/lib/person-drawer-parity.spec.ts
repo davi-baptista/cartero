@@ -54,7 +54,7 @@ const BUDGET_ROW = semComentarios(
 )
 const SECTION_TITLE = DRAWER_SECTIONS.slice(
   DRAWER_SECTIONS.indexOf('export function DrawerSectionTitle'),
-  DRAWER_SECTIONS.indexOf('export function DrawerSectionEmpty'),
+  DRAWER_SECTIONS.indexOf('export function CollapsibleFinancialSection'),
 )
 
 describe('seções e ações da ficha de Pessoas', () => {
@@ -67,7 +67,7 @@ describe('seções e ações da ficha de Pessoas', () => {
   })
 
   it('mostra o saldo e a contagem de cada grupo na ordem de Movimentações', () => {
-    const atraso = '<PersonStatementSection title="Em atraso" count={overdueSummary.itemCount} balance={overdueBalance} collapsible>'
+    const atraso = '<PersonStatementSection title="Em atraso" count={overdueSummary.itemCount} balance={overdueBalance}'
     const aberto = '<PersonStatementSection title="Em aberto" count={upcomingSummary.itemCount} balance={upcomingBalance}>'
     const historico = '<PersonStatementSection title="Histórico" count={historyItemCount} balance={historyBalance}>'
     expect(DRAWER).toContain(historico)
@@ -117,16 +117,20 @@ describe('seções e ações da ficha de Pessoas', () => {
   it('mantém os valores monetários neutros e o status de atraso', () => {
     expect(DRAWER).toContain('ROW_AMOUNT_CLASS')
     expect(DRAWER).not.toContain('text-receivable/80')
-    expect(DRAWER).toContain("status === 'overdue' && 'font-medium text-destructive'")
+    expect(DRAWER).toContain('obligationDateTone(status, item.dueDate, today)')
+    expect(DRAWER).toContain('meta={dateLabel}')
   })
 
-  it('deixa as seções abertas por padrão e usa recolhimento nativo em Em atraso', () => {
+  it('permite recolher cada seção preenchida e abre Em atraso quando é o único grupo com lançamentos', () => {
     const section = DRAWER.slice(DRAWER.indexOf('function PersonStatementSection'), DRAWER.indexOf('function StatementRow'))
-    expect(section).toContain('{balance}')
-    expect(section).toContain('collapsible = false')
-    expect(section).toContain('if (!collapsible || count === 0)')
-    expect(section).toContain('<details className="group">')
-    expect(section).toContain('<summary')
+    expect(section).toContain('<CollapsibleFinancialSection')
+    expect(section).toContain('defaultOpen = true')
+    expect(section).toContain('collapsible={count > 0}')
+    expect(section).not.toContain('pr-10')
+    expect(DRAWER_SECTIONS).toMatch(/\{title\}\s+\{collapsible && \(\s+<ChevronDown/)
+    expect(DRAWER_SECTIONS).toContain('open={defaultOpen}')
+    expect(DRAWER).toContain('const onlyOverdue = !overdueSummary.isEmpty && upcomingSummary.isEmpty && historyItemCount === 0')
+    expect(DRAWER).toContain('defaultOpen={onlyOverdue}')
   })
 })
 

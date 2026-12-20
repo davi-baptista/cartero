@@ -13,7 +13,7 @@ describe('Movements filter and motion parity', () => {
     const fields = obligations.indexOf('aria-label="Filtrar por pessoa"')
     const search = obligations.indexOf('placeholder="Buscar obrigações"')
     const chips = obligations.indexOf('role="group" aria-label="Filtrar por tipo de obrigação"')
-    const sections = obligations.indexOf('<div className="space-y-7">')
+    const sections = obligations.indexOf('<div className="flex flex-col gap-3">', chips)
 
     expect(fields).toBeGreaterThan(-1)
     expect(fields).toBeLessThan(search)

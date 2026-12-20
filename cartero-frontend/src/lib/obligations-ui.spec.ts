@@ -40,7 +40,7 @@ describe('Movimentações obligations UI contract', () => {
     expect(page).toContain('<span className={`${ROW_AMOUNT_CLASS} ${ROW_AMOUNT_TONE.neutral}`}>{amount}</span>')
     expect(page).not.toContain('trailingDate')
     expect(page).toContain("? 'text-destructive'")
-    expect(page).toContain("? 'text-pending'")
+    expect(page).toContain('const dueTone = obligationDateTone(status, date, today)')
     expect(page).toContain('variant="page"')
   })
 

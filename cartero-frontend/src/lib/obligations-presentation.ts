@@ -1,4 +1,15 @@
+import { parseDateOnly } from '@/lib/date'
 import { formatCurrency } from '@/lib/formatters'
+import { timingUrgency } from '@/lib/invoice-timing'
+import { SETTLEMENT_STATUS_TEXT, type SettlementStatus } from '@/lib/settlement-status'
+
+export function obligationDateTone(status: SettlementStatus, dueDate: string | null, today: string) {
+  if (status !== 'pending') return SETTLEMENT_STATUS_TEXT[status]
+  if (dueDate && timingUrgency(parseDateOnly(dueDate), parseDateOnly(today)) !== 'later') {
+    return SETTLEMENT_STATUS_TEXT.pending
+  }
+  return 'text-muted-foreground'
+}
 
 export function formatObligationSectionNet(value: string) {
   const amount = Number(value)

@@ -313,10 +313,11 @@ describe('parte C: a geometria das seções tem uma autoridade', () => {
   })
 
   it('as seções vazias de Pessoa preservam o título e o saldo, sem gatilho', () => {
-    const staticSections = PESSOA.slice(PESSOA.indexOf('if (!collapsible || count === 0)'), PESSOA.indexOf('<details className="group">'))
-    expect(staticSections).toContain('<h3')
-    expect(staticSections).toContain('{heading}')
-    expect(staticSections).toContain('{count > 0 && children}')
+    const staticSection = PRIMITIVE.slice(PRIMITIVE.indexOf('if (!collapsible)'), PRIMITIVE.indexOf('<details className="group"'))
+    expect(staticSection).toContain('<h3')
+    expect(staticSection).toContain('{heading}')
+    expect(PESSOA).toContain('collapsible={count > 0}')
+    expect(PESSOA).toContain('{count > 0 && children}')
   })
 
   it('o card do resumo mantém identidade de card', () => {
@@ -410,7 +411,8 @@ describe('parte C: a geometria das seções tem uma autoridade', () => {
   })
 
   it('o `+ Adicionar` preserva o cursor', () => {
-    expect(PESSOA).toContain('cursor-pointer')
+    expect(PESSOA).toContain('<Button size="sm" onClick={() => setPersonCreateOpen(true)}>')
+    expect(ler('../components/ui/button.tsx')).toContain('cursor-pointer')
   })
 })
 

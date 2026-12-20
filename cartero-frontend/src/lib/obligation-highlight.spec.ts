@@ -111,6 +111,8 @@ describe('obligations deep-link highlight', () => {
     expect(settlementRow).toContain('ROW_HIGHLIGHT_CLASS')
     expect(statement).toContain('ROW_HIGHLIGHT_CLASS')
     expect(client).toContain('highlightRef={highlightRef}')
+    expect(client).toContain('const linkedHighlight = highlightSection === config.section ? highlightId : null')
+    expect(client).toContain("defaultOpen={config.section !== 'OVERDUE' || Boolean(onlyOverdue || linkedHighlight)}")
     expect(readFileSync(new URL('./use-highlight.ts', import.meta.url), 'utf8'))
       .toContain("window.matchMedia('(prefers-reduced-motion: reduce)')")
   })
