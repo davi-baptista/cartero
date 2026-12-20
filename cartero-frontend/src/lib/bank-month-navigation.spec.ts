@@ -121,17 +121,14 @@ describe('B16-B21: o detalhe da fatura vive na URL', () => {
 })
 
 describe('B20: a gestão do banco continua acessível', () => {
-  it('mantém ações financeiras no heading de Transações, com arquivamento confirmado', () => {
-    const belowCard = INVOICE_DRAWER.slice(INVOICE_DRAWER.indexOf('</DrawerSummaryCard>'), INVOICE_DRAWER.indexOf('{invoice && <CategoryChart'))
-    expect(belowCard).not.toContain('Pagar')
-    expect(belowCard).not.toContain('Reabrir')
-    expect(belowCard).not.toContain('Ver todas as faturas')
-    const heading = INVOICE_DRAWER.slice(INVOICE_DRAWER.indexOf('title="Transações"'), INVOICE_DRAWER.indexOf('{txs.length === 0'))
-    expect(heading).toContain('canMarkPaid ? (')
-    expect(heading).toContain(') : isPaid ? (')
-    expect(heading).toContain('canEditTransactions && !selectedCategory')
-    expect(heading.indexOf('Pagar')).toBeLessThan(heading.indexOf('Adicionar'))
-    expect(heading.indexOf('Reabrir')).toBeLessThan(heading.indexOf('Adicionar'))
+  it('mantém pagamento e reabertura junto do total, com arquivamento confirmado', () => {
+    const card = INVOICE_DRAWER.slice(INVOICE_DRAWER.indexOf('<DrawerSummaryCard>'), INVOICE_DRAWER.indexOf('</DrawerSummaryCard>'))
+    expect(card).toContain('canMarkPaid ? (')
+    expect(card).toContain('Pagar fatura')
+    expect(card).toContain(') : isPaid ? (')
+    expect(card).toMatch(/<Button variant="outline"[^\n]+\n\s+\{reopenMut\.isPending[^\n]+\n\s+Reabrir fatura/)
+    expect(card).not.toContain('Adicionar')
+    expect(INVOICE_DRAWER).not.toContain('aria-label="Ações da fatura"')
     expect(INVOICE_DRAWER).toContain('if (bankInfo.canArchive) setBankArchiveOpen(true)')
     expect(INVOICE_DRAWER).toContain('onConfirm={() => { if (bankInfo?.canArchive) archiveBankMut.mutate() }}')
     expect(INVOICE_DRAWER).not.toContain('canViewBankHistory')

@@ -54,7 +54,7 @@ describe('competência ABERTA: o saldo a acertar', () => {
     )
 
     expect(c.mode).toBe('open')
-    expect(c.label).toBe('Saldo a receber')
+    expect(c.label).toBe('Saldo total a receber')
     expect(c.net).toBe(500)
     expect(c.showSettleAction).toBe(true)
     expect(c.settledNote).toBeNull()
@@ -63,7 +63,7 @@ describe('competência ABERTA: o saldo a acertar', () => {
   it('a pagar', () => {
     const c = competenceCard(fonte({ openDebtTotal: 330, openItemCount: 1 }))
 
-    expect(c.label).toBe('Saldo a pagar')
+    expect(c.label).toBe('Saldo total a pagar')
     expect(c.net).toBe(-330)
     expect(competenceCardSign(c)).toBe('-')
   })
@@ -321,36 +321,38 @@ describe('o drawer aplica a policy', () => {
       Era verde/vermelho por direção — a mesma cor que a lista de Pessoas já
       removeu, porque o verde colidia com o verde de "quitado".
     */
-    const bloco = DRAWER.slice(
-      DRAWER.indexOf('cardCompetencia.label'),
-      DRAWER.indexOf('cardCompetencia.label') + 900,
-    )
+    const bloco = DRAWER.slice(DRAWER.indexOf('<DrawerSummaryValue'), DRAWER.indexOf('</DrawerSummaryValue>'))
 
     expect(bloco).not.toContain('text-receivable')
     expect(bloco).not.toContain('text-destructive')
     expect(bloco).toContain('competenceCardSign(cardCompetencia)')
   })
 
-  it('o card é informacional e o CTA vive no heading de Em aberto', () => {
-    const card = DRAWER.slice(
-      DRAWER.indexOf('<DrawerSummaryCard'),
-      DRAWER.indexOf('</DrawerSummaryCard>') + '</DrawerSummaryCard>'.length,
-    )
-    const headerStart = DRAWER.indexOf('<DrawerSectionHeader')
-    const header = DRAWER.slice(headerStart, headerStart + 2200)
-
-    expect(card).not.toContain('Quitar tudo')
+  it('mostra o pendente total no cartão e realça apenas a composição vencida', () => {
+    const source = DRAWER.slice(DRAWER.indexOf('const cardCompetencia = competenceCard({'), DRAWER.indexOf('const historyNet'))
+    const card = DRAWER.slice(DRAWER.indexOf('<DrawerSummaryCard>'), DRAWER.indexOf('</DrawerSummaryCard>'))
+    expect(source).toContain('openReceivableTotal: monthSummary.receivableTotal')
+    expect(source).toContain('openDebtTotal: monthSummary.debtTotal')
+    expect(source).toContain('openItemCount: monthSummary.itemCount')
+    expect(source).toContain('settledItemCount: historyItemCount')
+    expect(card).toContain('!overdueSummary.isEmpty &&')
+    expect(DRAWER).toContain("cardCompetencia.mode === 'open' ? upcomingSummary.receivableTotal : settledReceivableTotal")
+    expect(DRAWER).toContain("cardCompetencia.mode === 'open' ? upcomingSummary.debtTotal : settledDebtTotal")
+    expect(card).toMatch(/text-destructive[^>]+>\s+<span>Vencidos<\/span>\s+<span[^>]+>\{overdueAdjustment\}/)
+    expect(card).not.toContain('Saldo do mês')
+    expect(card).not.toContain('selectedMonthLabel')
     expect(card).toContain('cardCompetencia.settledNote')
-    expect(header).toContain('cardCompetencia.showSettleAction &&')
-    expect(header).toContain('Quitar tudo')
-    expect(header).toContain('Adicionar')
-    expect(header.indexOf('Quitar tudo')).toBeLessThan(
-      header.indexOf('Adicionar'),
-    )
+    expect(DRAWER).not.toContain('Próximo mês')
   })
 
   it('a nota de conclusão usa o verde de sucesso', () => {
     expect(ler('../components/ui/drawer-section.tsx')).toContain('text-paid')
+  })
+
+  it('conta pendências anteriores pelo mês de vencimento na confirmação', () => {
+    const dialog = DRAWER.slice(DRAWER.indexOf('<SettlePersonDialog'), DRAWER.indexOf('<DebtSheet'))
+    expect(dialog).toContain('[...overdueReceivables, ...overdueDebts].filter(')
+    expect(dialog).toContain('compareCompetence(item.dueMonth, competence) < 0')
   })
 })
 
@@ -371,33 +373,5 @@ describe('o histórico ficou legível', () => {
 
   it('e mantém o subtítulo de resolução', () => {
     expect(DRAWER).toContain('resolvedLabel')
-  })
-})
-
-describe('a tipografia acompanha o drawer de Fatura', () => {
-  const FATURA = semComentarios(
-    ler('../components/invoice-details-drawer.tsx'),
-  )
-
-  it('os cabeçalhos de seção usam a mesma escala', () => {
-    /*
-      A escala deixou de ser repetida em cada drawer: vive na primitive que os
-      dois consomem. Verificar a classe inline aqui passaria a exigir que ela
-      fosse duplicada de volta.
-    */
-    const PRIMITIVE = ler('../components/ui/drawer-section.tsx')
-
-    expect(PRIMITIVE).toContain('text-[11px] font-medium text-muted-foreground')
-    expect(FATURA).toContain('DrawerSectionHeader')
-    expect(DRAWER).toContain('DrawerSectionHeader')
-  })
-
-  it('os vazios de seção também', () => {
-    const PRIMITIVE = ler('../components/ui/drawer-section.tsx')
-
-    expect(PRIMITIVE).toContain(
-      'py-6 text-center text-[11px] text-muted-foreground',
-    )
-    expect(DRAWER).toContain('DrawerSectionEmpty')
   })
 })

@@ -66,8 +66,8 @@ describe('shared settlement payment fields', () => {
   })
 
   it('keeps People copy directional and paid invoice month capitalized', () => {
-    expect(PEOPLE).toContain('A receber')
-    expect(PEOPLE).toContain('A pagar')
+    expect(PEOPLE).toContain('A receber {formatCurrency(summaryReceivableTotal)}')
+    expect(PEOPLE).toContain('A pagar {formatCurrency(summaryDebtTotal)}')
     expect(PAID_INVOICES).toContain('capitalize(formatMonthYear(invoice.month, invoice.year))')
   })
 })

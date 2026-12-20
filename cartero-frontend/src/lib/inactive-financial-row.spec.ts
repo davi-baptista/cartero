@@ -39,9 +39,9 @@ describe('active entities remain accessible without monthly data', () => {
     expect(DRAWER).not.toContain('Nenhuma fatura neste mês.')
     expect(DRAWER).toContain('title="Transações"')
     expect(DRAWER).toContain('count={txs.length}')
-    expect(DRAWER).toContain('Adicionar')
+    expect(DRAWER).toContain('Adicionar transação')
     expect(DRAWER).toContain('Nenhuma transação')
-    expect(DRAWER).toContain('Adicione uma transação de crédito para criar a fatura.')
+    expect(DRAWER).toContain('A primeira transação de crédito cria a fatura.')
     expect(DRAWER).toContain('type: TransactionType.CREDIT_CARD')
     expect(DRAWER).toContain('emptyBankMode && !bank?.isArchived')
   })
@@ -60,8 +60,6 @@ describe('active entities remain accessible without monthly data', () => {
     expect(DRAWER).toContain('const isPaid = invoice?.status === InvoiceStatus.PAID')
     expect(DRAWER).toContain('{invoice && <CategoryChart')
     expect(DRAWER).toContain('count={txs.length}')
-    expect(DRAWER).toContain('Adicionar')
-    expect(DRAWER).toContain('Adicione uma transação de crédito para criar a fatura.')
   })
 
   it('uses one scroll owner for summary, composition and transactions', () => {

@@ -92,9 +92,9 @@ export function competenceCard(s: CompetenceCardSource): CompetenceCard {
       mode: 'open',
       label:
         net > EPSILON
-          ? 'Saldo a receber'
+          ? 'Saldo total a receber'
           : net < -EPSILON
-            ? 'Saldo a pagar'
+            ? 'Saldo total a pagar'
             : /* Os dois lados abertos se anulam, mas há o que acertar. */
               'Saldo a acertar',
       net,

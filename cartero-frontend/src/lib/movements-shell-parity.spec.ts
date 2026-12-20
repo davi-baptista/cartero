@@ -103,10 +103,12 @@ describe('Movements shell and obligations presentation parity', () => {
     expect(select).toContain('rounded-lg')
   })
 
-  it('removes the internal duplicate title and renders all section empty states through Person authority', () => {
+  it('removes the duplicate title and keeps the three section labels aligned with People', () => {
     expect(obligations).not.toContain('<h2 className="text-lg font-semibold tracking-tight">A pagar e receber</h2>')
     expect(obligations).toContain('<DrawerSectionEmpty inset={false} className="py-3 text-left">')
-    expect(drawer).toContain('<DrawerSectionEmpty')
+    for (const title of ['Em atraso', 'Em aberto', 'Histórico']) {
+      expect(drawer).toContain(`<PersonStatementSection title="${title}"`)
+    }
     expect(obligations).toContain("title: 'Em atraso', empty: 'Nenhum valor em atraso.'")
     expect(obligations).toContain("title: 'Em aberto', empty: 'Nenhum valor em aberto neste período.'")
     expect(obligations).toContain("title: 'Histórico', empty: 'Nenhum item resolvido neste período.'")

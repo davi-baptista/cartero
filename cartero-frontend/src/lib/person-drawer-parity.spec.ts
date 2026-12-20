@@ -57,33 +57,25 @@ const SECTION_TITLE = DRAWER_SECTIONS.slice(
   DRAWER_SECTIONS.indexOf('export function DrawerSectionEmpty'),
 )
 
-describe('objetivo 1: a seção "Em aberto" segue o padrão de Fatura', () => {
-  it('o cabeçalho tem a mesma geometria', () => {
-    /*
-      `h-11` fixo, borda em cima e embaixo, título à esquerda e ação à direita.
-
-      A faixa deixou de ser escrita em cada drawer: os dois consomem a MESMA
-      primitive, que é onde a geometria vive agora. Duas cópias byte a byte
-      passavam neste teste e ainda assim podiam divergir na edição seguinte.
-    */
-    expect(DRAWER).toContain('<DrawerIdentityHeader')
-    expect(IDENTITY_HEADER).toContain("inset === 'wide' ? DRAWER_WIDE_CONTENT_INSET : 'px-6'")
+describe('seções e ações da ficha de Pessoas', () => {
+  it('preserva a identidade e o recuo do drawer', () => {
     expect(DRAWER).toMatch(/<DrawerIdentityHeader\s+inset="wide"/)
-    expect(DRAWER).toContain("className={cn('h-auto flex-wrap border-0 px-4', DRAWER_WIDE_VERTICAL_RHYTHM.sectionHeadingPadding)}")
-    expect(DRAWER).toContain("className={cn('h-auto border-0 px-4', DRAWER_WIDE_VERTICAL_RHYTHM.sectionHeadingPadding)}")
+    expect(IDENTITY_HEADER).toContain("inset === 'wide' ? DRAWER_WIDE_CONTENT_INSET : 'px-6'")
     expect(IDENTITY_HEADER).toContain('SheetTitle className="min-w-0 flex-1 break-words"')
-    expect(FATURA).toContain('DrawerSectionHeader')
-    expect(DRAWER).toContain('DrawerSectionHeader')
-    expect(DRAWER_SECTIONS).toContain('flex h-11 items-center justify-between gap-2 border-y border-border pl-4 pr-2')
+    expect(DRAWER).toContain('<DrawerSummaryCard>')
+    expect(DRAWER).toContain('<DrawerFinancialList inset>')
   })
 
-  it('o título conta os itens, como em Fatura', () => {
-    expect(DRAWER).toContain('title="Em aberto"')
-    expect(DRAWER).toContain('count={monthSummary.itemCount}')
-    expect(FATURA).toContain('title="Transações"')
+  it('mostra o saldo e a contagem de cada grupo na ordem de Movimentações', () => {
+    const atraso = '<PersonStatementSection title="Em atraso" count={overdueSummary.itemCount} balance={overdueBalance} collapsible>'
+    const aberto = '<PersonStatementSection title="Em aberto" count={upcomingSummary.itemCount} balance={upcomingBalance}>'
+    const historico = '<PersonStatementSection title="Histórico" count={historyItemCount} balance={historyBalance}>'
+    expect(DRAWER).toContain(historico)
+    expect(DRAWER.indexOf(atraso)).toBeGreaterThan(-1)
+    expect(DRAWER.indexOf(aberto)).toBeGreaterThan(DRAWER.indexOf(atraso))
+    expect(DRAWER.indexOf(historico)).toBeGreaterThan(DRAWER.indexOf(aberto))
     expect(SECTION_TITLE).toContain("{title}{' · '}{count}{suffix}")
-    expect(SECTION_TITLE).not.toMatch(/(?:item|itens|text-muted-foreground|rounded-full)/i)
-    expect(DRAWER).toContain('className="text-sm font-medium text-foreground"')
+    expect(DRAWER).not.toContain('divide-y divide-border')
   })
 
   it('Adicionar abre o fluxo contextual diretamente, com as duas escolhas no drawer', () => {
@@ -108,30 +100,18 @@ describe('objetivo 1: a seção "Em aberto" segue o padrão de Fatura', () => {
     expect(DRAWER).toContain('personId: person?.id')
   })
 
-  it('o botão usa a escala de Fatura', () => {
-    expect(DRAWER).toContain('className="h-7 cursor-pointer gap-1 px-2"')
-    const addAction = FATURA.slice(FATURA.indexOf('title="Transações"'), FATURA.indexOf('{txs.length === 0'))
-    expect(addAction).toContain('size="sm"')
-    expect(addAction).toContain('className="cursor-pointer gap-1 px-2"')
-    expect(addAction).not.toContain('text-[11px]')
-  })
-
-  it('Quitar tudo e Adicionar consomem a mesma autoridade tipográfica', () => {
-    expect(DRAWER).toContain('<Button\n                        size="sm"\n                        className="gap-1.5"')
-    expect(DRAWER).toContain('<Button size="sm" className="h-7 cursor-pointer gap-1 px-2"')
-  })
-
-  it('mantém o menu compacto e os dois CTAs superiores em primary', () => {
-    expect(DRAWER).toContain('variant="default"')
-    expect(IDENTITY_HEADER).toContain('flex min-w-0 items-start gap-3')
+  it('agrupa as três ações compactas à direita logo após o subtítulo', () => {
+    const actionsStart = DRAWER.indexOf('aria-label="Ações da pessoa"')
+    const actions = DRAWER.slice(actionsStart, DRAWER.indexOf('<DrawerSummaryCard>'))
+    expect(actions).toContain("'flex flex-wrap justify-end gap-2', DRAWER_WIDE_CONTENT_INSET")
+    expect(actions).toContain('>Extrato')
+    expect(actions).toContain('onClick={() => setSettleOpen(true)}')
+    expect(actions).toContain('onClick={() => setPersonCreateOpen(true)}')
+    expect(actions.match(/size[=:]\s*["']sm["']/g)).toHaveLength(3)
+    expect(actionsStart).toBeGreaterThan(DRAWER.indexOf('description="Extrato consolidado de dívidas e cobranças"'))
     expect(IDENTITY_HEADER).toContain('ml-auto flex shrink-0 items-start gap-1 sm:gap-2')
     expect(DRAWER).toContain('<DrawerManagementActions entity="pessoa"')
-    expect(DRAWER.indexOf('>Extrato')).toBeGreaterThan(DRAWER.indexOf('</DrawerSummaryCard>'))
-    expect(DRAWER).toContain('Extrato')
-    expect(DRAWER).not.toContain('Extrato em PDF')
-    expect(DRAWER).not.toContain('absolute top-3 right-12')
     expect(DRAWER).toContain('showCloseButton={false}')
-    expect(IDENTITY_HEADER).toContain('className="size-10 shrink-0 p-0 sm:size-8"')
   })
 
   it('mantém os valores monetários neutros e o status de atraso', () => {
@@ -140,54 +120,13 @@ describe('objetivo 1: a seção "Em aberto" segue o padrão de Fatura', () => {
     expect(DRAWER).toContain("status === 'overdue' && 'font-medium text-destructive'")
   })
 
-  it('mantém o card informacional limpo e os subtotais muted', () => {
-    const card = DRAWER_SECTIONS.slice(
-      DRAWER_SECTIONS.indexOf('mx-4 rounded-xl bg-muted/40 p-4'),
-      DRAWER_SECTIONS.indexOf('mx-4 rounded-xl bg-muted/40 p-4') + 400,
-    )
-
-    expect(card).not.toContain('Quitar tudo')
-    expect(card).not.toContain('border border-border')
-    expect(DRAWER).toContain('font-medium text-muted-foreground')
-    expect(DRAWER).toContain('<DrawerFinancialList inset>')
-    expect(FATURA).toContain('<DrawerFinancialList inset>')
-  })
-
-  it('mantém o CTA curto no heading, sem alterar o comportamento', () => {
-    const cabecalho = DRAWER.slice(
-      DRAWER.indexOf('Quitar tudo') - 500,
-      DRAWER.indexOf('Quitar tudo') + 250,
-    )
-
-    expect(cabecalho).toContain('onClick={() => setSettleOpen(true)}')
-    expect(DRAWER).not.toContain('Quitar pendências')
-  })
-})
-
-describe('sem itens em aberto, a seção continua existindo', () => {
-  it('o cabeçalho fica FORA do condicional de lista vazia', () => {
-    /*
-      Antes ele sumia junto com os itens, e restava só a frase solta — com a
-      ação de adicionar, que é a mais útil num mês vazio, longe dali.
-    */
-    const tituloIndex = DRAWER.indexOf('title="Em aberto"')
-    const vazioIndex = DRAWER.indexOf('monthSummary.itemCount === 0')
-
-    /* O cabeçalho vem ANTES do teste de vazio. */
-    expect(tituloIndex).toBeGreaterThan(-1)
-    expect(tituloIndex).toBeLessThan(vazioIndex)
-    expect(DRAWER.slice(tituloIndex, vazioIndex)).toContain('Adicionar')
-  })
-
-  it('a contagem reflete zero de forma coerente', () => {
-    /* A mesma autoridade interpola qualquer número, inclusive zero, sem sufixo de item. */
-    expect(DRAWER).toContain('count={monthSummary.itemCount}')
-    expect(DRAWER_SECTIONS).toContain("{title}{' · '}{count}{suffix}")
-    expect(SECTION_TITLE).not.toMatch(/(?:item|itens|text-muted-foreground|rounded-full)/i)
-  })
-
-  it('a mensagem textual sobreviveu', () => {
-    expect(DRAWER).toContain('Nenhum valor em aberto para esta competência.')
+  it('deixa as seções abertas por padrão e usa recolhimento nativo em Em atraso', () => {
+    const section = DRAWER.slice(DRAWER.indexOf('function PersonStatementSection'), DRAWER.indexOf('function StatementRow'))
+    expect(section).toContain('{balance}')
+    expect(section).toContain('collapsible = false')
+    expect(section).toContain('if (!collapsible || count === 0)')
+    expect(section).toContain('<details className="group">')
+    expect(section).toContain('<summary')
   })
 })
 
@@ -351,7 +290,7 @@ describe('objetivo 3: cursor nos alvos de clique', () => {
     expect(DRAWER).toContain('<DrawerSummaryLabel>')
     expect(DRAWER).toContain('<DrawerSummaryValue tracking="tight">')
     expect(DRAWER).toContain('<DrawerCompletionStatus>')
-    expect(DRAWER).toContain('<DrawerSectionHeader')
+    expect(DRAWER).toContain('<PersonStatementSection')
     expect(DRAWER).toContain('<DrawerSectionTitle')
     expect(DRAWER).toContain('<DrawerFinancialList inset>')
     expect(DRAWER).toContain('<FinancialSettlementRow')
@@ -403,12 +342,14 @@ describe('financial rows compartilham a autoridade de secondary text', () => {
 describe('Person History não repete o vencimento no trailing', () => {
   it('future e overdue mantêm a data curta na meta esquerda', () => {
     const abertas = DRAWER.slice(
-      DRAWER.indexOf('{monthReceivables.map'),
+      DRAWER.indexOf('function renderOpenRows'),
       DRAWER.indexOf('{historyReceivables.map'),
     )
 
     expect(abertas).toContain('dueLabel={dueContext(r, competence, today).text}')
     expect(abertas).toContain('dueLabel={dueContext(d, competence, today).text}')
+    expect(abertas).toContain('renderOpenRows(overdueReceivables, overdueDebts)')
+    expect(abertas).toContain('renderOpenRows(upcomingReceivables, upcomingDebts)')
     expect(SETTLEMENT_VIEW).toContain('text: `Vence em ${dueText}`')
     expect(SETTLEMENT_VIEW).toContain('text: `Venceu em ${dueText}`')
   })
@@ -438,7 +379,7 @@ describe('o que já estava bom foi preservado', () => {
 
   it('a separação entre Em aberto e Histórico', () => {
     expect(DRAWER).toContain('Em aberto')
-    expect(DRAWER).toContain('count={monthSummary.itemCount}')
+    expect(DRAWER).toContain('count={upcomingSummary.itemCount}')
     expect(SECTION_TITLE).not.toMatch(/(?:item|itens)/i)
     expect(DRAWER).toContain('Histórico')
   })

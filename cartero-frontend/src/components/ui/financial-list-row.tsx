@@ -39,8 +39,8 @@ import { cn } from '@/lib/utils'
    que é exatamente como a divergência começou. */
 
 /** Título da row. */
-export const ROW_TITLE_CLASS =
-  'truncate text-sm font-semibold leading-tight sm:text-[15px]'
+const ROW_TITLE_TYPE_CLASS = 'text-sm font-semibold leading-tight sm:text-[15px]'
+export const ROW_TITLE_CLASS = `truncate ${ROW_TITLE_TYPE_CLASS}`
 
 /**
  * ══════════════════════════════════════════════════════════════════════════
@@ -229,6 +229,7 @@ export interface FinancialListRowProps {
    */
   leadingAction?: ReactNode
   title: ReactNode
+  wrapTitle?: boolean
   /**
    * Badges e marcadores após o título, ANTES do chevron.
    *
@@ -288,6 +289,7 @@ export function FinancialListRow({
   leading,
   leadingAction,
   title,
+  wrapTitle = false,
   titleAdornment,
   meta,
   belowMeta,
@@ -308,8 +310,8 @@ export function FinancialListRow({
       {leadingAction ? null : leading}
 
       <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span className="flex min-w-0 items-center gap-1.5">
-          <span className={ROW_TITLE_CLASS}>{title}</span>
+        <span className={cn('flex min-w-0 items-center gap-1.5', wrapTitle && 'items-baseline')}>
+          <span className={wrapTitle ? cn(ROW_TITLE_TYPE_CLASS, 'wrap-anywhere') : ROW_TITLE_CLASS}>{title}</span>
           {titleAdornment}
           {/*
             Sempre presente em row clicável: é a affordance que diz "isto

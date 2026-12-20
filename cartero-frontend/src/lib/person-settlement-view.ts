@@ -259,6 +259,10 @@ export function sortOpenItems<T extends Timed>(
 /** Item com valor, para os totais. */
 type Monetary = Timed & { amount: number }
 
+function sumAmounts(items: readonly Monetary[]): number {
+  return items.reduce((total, item) => total + Number(item.amount), 0)
+}
+
 export interface CompetenceSummary {
   receivableTotal: number
   debtTotal: number
@@ -289,25 +293,20 @@ export function summarizeCompetence(
   selected: SettlementCompetence,
   today = formatDateValue(),
 ): CompetenceSummary {
-  const sum = (items: readonly Monetary[]) =>
-    items.reduce((total, item) => total + Number(item.amount), 0)
-
   /*
     Carry: venceu em competência ANTERIOR e continua aberto. Antes o critério
     era a origem, que com a competência única deixou de fazer sentido — um
     item de origem antiga que vence aqui não é pendência trazida de antes.
   */
   const carried = (items: readonly Monetary[]) =>
-    items
-      .filter((item) => compareCompetence(item.dueMonth, selected) < 0)
-      .reduce((total, item) => total + Number(item.amount), 0)
+    sumAmounts(items.filter((item) => compareCompetence(item.dueMonth, selected) < 0))
 
   const notYetDue = [...receivables, ...debts].filter(
     (item) => dueDay(item) > today,
   ).length
 
-  const receivableTotal = sum(receivables)
-  const debtTotal = sum(debts)
+  const receivableTotal = sumAmounts(receivables)
+  const debtTotal = sumAmounts(debts)
 
   return {
     receivableTotal,
@@ -366,6 +365,18 @@ export function openItemsFor<T extends Timed>(
     belongsToCompetence(item, selected, today),
   )
   return sortOpenItems(eligible, selected, today)
+}
+
+export function splitOpenItemsByDueDate<T extends Timed>(items: readonly T[], today: string) {
+  const overdue: T[] = []
+  const upcoming: T[] = []
+
+  for (const item of items) {
+    if (dueDay(item) < today) overdue.push(item)
+    else upcoming.push(item)
+  }
+
+  return { overdue, upcoming }
 }
 
 /**

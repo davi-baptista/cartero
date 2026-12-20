@@ -219,9 +219,9 @@ describe('parte C: a geometria das seções tem uma autoridade', () => {
     ler('../../../cartero-backend/src/invoices/invoices.service.ts'),
   )
 
-  it('os dois drawers consomem a MESMA primitive', () => {
-    expect(PESSOA).toContain('DrawerSectionHeader')
+  it('a Fatura usa a faixa compartilhada e Pessoa usa seções expansíveis', () => {
     expect(FATURA).toContain('DrawerSectionHeader')
+    expect(PESSOA).toContain('function PersonStatementSection')
   })
 
   it('a faixa existe uma vez só', () => {
@@ -234,20 +234,9 @@ describe('parte C: a geometria das seções tem uma autoridade', () => {
     expect(FATURA).not.toContain(faixa)
   })
 
-  it('`Em aberto` e `Histórico` usam a mesma geometria', () => {
-    /*
-      `Histórico` era um `<p>` solto com `mb-2`: sem altura fixa, sem bordas e
-      com outro recuo. A diferença aparecia como um degrau no meio do drawer.
-    */
-    expect(PESSOA).toContain(
-      'DRAWER_WIDE_VERTICAL_RHYTHM.sectionHeadingPadding',
-    )
-    expect(PESSOA).toContain(
-      'title={<span className="text-sm font-medium text-foreground">Histórico</span>}',
-    )
-    expect(PESSOA).not.toContain(
-      'mb-2 text-[11px] font-medium text-muted-foreground',
-    )
+  it('as três seções de Pessoa usam a mesma geometria', () => {
+    expect(PESSOA.match(/<PersonStatementSection title=/g)).toHaveLength(3)
+    expect(PESSOA).toContain('<DrawerSectionTitle title={title} count={count}')
   })
 
   it('o scroller de Pessoa NÃO tem padding horizontal', () => {
@@ -289,12 +278,13 @@ describe('parte C: a geometria das seções tem uma autoridade', () => {
     expect(PRIMITIVE).toContain('DRAWER_WIDE_VERTICAL_RHYTHM.sectionContentGap')
     expect(PRIMITIVE).not.toContain('mt-2 divide-y')
 
-    for (const drawer of [FATURA, RENDA, PESSOA]) {
+    for (const drawer of [FATURA, RENDA]) {
       expect(drawer).toContain('<DrawerSectionGroup>')
+    }
+    for (const drawer of [FATURA, RENDA, PESSOA]) {
       expect(drawer).not.toContain('DrawerFinancialList inset className=')
       expect(drawer).not.toContain('DrawerFinancialList className=')
     }
-    expect(PESSOA.match(/<DrawerSectionGroup>/g)).toHaveLength(2)
   })
 
   it('nenhuma seção de Pessoa escreve a própria tipografia de título', () => {
@@ -322,18 +312,11 @@ describe('parte C: a geometria das seções tem uma autoridade', () => {
     expect(FATURA).toContain('DrawerFinancialList')
   })
 
-  it('o vazio respeita o mesmo recuo das rows', () => {
-    /*
-      Alinhada com o cabeçalho e não com as linhas, a frase pareceria legenda
-      do título em vez de conteúdo da seção.
-    */
-    expect(PRIMITIVE).toContain('DRAWER_WIDE_CONTENT_INSET')
-    expect(PESSOA).toContain('DrawerSectionEmpty')
-  })
-
-  it('a mensagem de vazio sobreviveu à migração', () => {
-    expect(PESSOA).toContain('Nenhum valor em aberto para esta competência.')
-    expect(PESSOA).toContain('Nenhum item resolvido neste período.')
+  it('as seções vazias de Pessoa preservam o título e o saldo, sem gatilho', () => {
+    const staticSections = PESSOA.slice(PESSOA.indexOf('if (!collapsible || count === 0)'), PESSOA.indexOf('<details className="group">'))
+    expect(staticSections).toContain('<h3')
+    expect(staticSections).toContain('{heading}')
+    expect(staticSections).toContain('{count > 0 && children}')
   })
 
   it('o card do resumo mantém identidade de card', () => {
@@ -431,86 +414,17 @@ describe('parte C: a geometria das seções tem uma autoridade', () => {
   })
 })
 
-describe('competência sem atividade diz cada coisa UMA vez', () => {
-  /*
-    O contrato do zero-activity. A tela dizia o mesmo fato três vezes:
+describe('competência sem atividade', () => {
+  const PESSOA = semComentarios(ler('../components/person-statement-drawer.tsx'))
 
-      Nada a acertar · R$ 0,00                     (summary)
-      Nenhum valor em aberto para esta competência. (seção)
-      Nenhum valor em aberto com C6.                (global, redundante)
-
-    A terceira também respondia a pergunta errada no lugar errado:
-    `isFullySettled` é ALL-TIME, e a frase aparecia logo abaixo de um
-    Histórico que fala de UM mês.
-  */
-
-  const PESSOA = semComentarios(
-    ler('../components/person-statement-drawer.tsx'),
-  )
-
-  /* Contagem por `split`: nada de regex, nada de escapar pontuação. */
-  const ocorrencias = (texto: string) => PESSOA.split(texto).length - 1
-
-  it('o vazio de `Em aberto` existe exatamente uma vez', () => {
-    expect(ocorrencias('Nenhum valor em aberto para esta competência.')).toBe(1)
-  })
-
-  it('o vazio de `Histórico` existe exatamente uma vez', () => {
-    expect(ocorrencias('Nenhum item resolvido neste período.')).toBe(1)
-  })
-
-  it('o fallback global foi removido', () => {
-    expect(PESSOA).not.toContain('Nenhum valor em aberto com ')
-  })
-
-  it('nenhum vazio é renderizado a partir do consolidado all-time', () => {
-    /*
-      `isFullySettled` continua existindo — o WhatsApp fala da relação
-      inteira e precisa dele. O que não pode voltar é ele governar um vazio
-      VISUAL abaixo das seções mensais.
-    */
-    const usos = PESSOA.match(/summary\.isFullySettled/g) ?? []
-
-    expect(usos.length).toBe(1)
+  it('usa o consolidado apenas na mensagem sobre a relação inteira', () => {
+    expect(PESSOA.match(/summary\.isFullySettled/g)).toHaveLength(1)
     expect(PESSOA).toContain('if (requirePhone && summary.isFullySettled)')
   })
 
-  it('cada seção mantém o vazio próprio — nada foi apagado a mais', () => {
-    expect(PESSOA).toContain('DrawerSectionEmpty')
-    expect(PESSOA).toContain('Nenhum valor em aberto para esta competência.')
-    expect(PESSOA).toContain('Nenhum item resolvido neste período.')
-  })
-
-  it('o summary de competência vazia sobrevive', () => {
-    const CARD = semComentarios(ler('./person-competence-card.ts'))
-
-    expect(CARD).toContain("label: 'Nada a acertar'")
-    expect(CARD).toContain("mode: 'empty'")
-  })
-
-  it('`+ Adicionar` continua no cabeçalho de uma competência vazia', () => {
-    /*
-      A ação é a mais útil justamente num mês sem nada, e o cabeçalho é
-      constante — fica fora do condicional de lista vazia.
-    */
-    const secao = PESSOA.slice(
-      PESSOA.indexOf('className={cn(\'h-auto flex-wrap border-0 px-4\''),
-    )
-    const antesDoCondicional = secao.slice(0, secao.indexOf('monthSummary.itemCount === 0'))
-
-    expect(antesDoCondicional).toContain('Adicionar')
-  })
-
-  it('nenhum texto de vazio aparece duplicado no arquivo', () => {
-    const vazios = [
-      'Nenhum valor em aberto para esta competência.',
-      'Nenhum item resolvido neste período.',
-      'Nenhuma pessoa cadastrada',
-    ]
-
-    for (const texto of vazios) {
-      expect(ocorrencias(texto), texto).toBeLessThanOrEqual(1)
-    }
+  it('mantém Adicionar disponível sem pendências e sem histórico', () => {
+    const actions = PESSOA.slice(PESSOA.indexOf('aria-label="Ações da pessoa"'), PESSOA.indexOf('<PersonStatementSection title="Em atraso"'))
+    expect(actions).toMatch(/\{!monthSummary\.isEmpty && \([\s\S]+?Quitar tudo[\s\S]+?\)\}\s+<Button[^\n]+\n[^\n]+\n\s+Adicionar/)
   })
 })
 

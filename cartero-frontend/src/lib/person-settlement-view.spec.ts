@@ -4,9 +4,9 @@ import {
   dueLabel,
   dueStateOf,
   openItemsFor,
+  splitOpenItemsByDueDate,
   summarizeCompetence,
   resolvedLabel,
-  personOpenBalanceStatusPresentation,
 } from './person-settlement-view'
 
 /**
@@ -167,6 +167,25 @@ describe('Ordenação', () => {
 })
 
 describe('Resumo da competência', () => {
+  it('separa os saldos com e sem vencidos e mantém o que vence hoje em aberto', () => {
+    const today = '2026-09-10'
+    const carried = item({ dueDate: '2026-08-20', amount: 100 })
+    const overdueThisMonth = item({ dueDate: '2026-09-08', amount: 40 })
+    const dueToday = item({ dueDate: today, amount: 80 })
+    const stillDue = item({ dueDate: '2026-09-20', amount: 50 })
+    const otherMonth = item({ dueDate: '2026-10-10', amount: 200 })
+    const paid = item({ dueDate: '2026-09-12', amount: 90, isPaid: true })
+    const upcomingDebt = item({ dueDate: '2026-09-18', amount: 150 })
+    const monthItems = openItemsFor([otherMonth, overdueThisMonth, dueToday, stillDue, carried, paid], SETEMBRO, today)
+    const { overdue, upcoming } = splitOpenItemsByDueDate(monthItems, today)
+
+    expect(overdue).toEqual([carried, overdueThisMonth])
+    expect(upcoming).toEqual([dueToday, stillDue])
+    expect(summarizeCompetence(overdue, [], SETEMBRO, today).net).toBe(140)
+    expect(summarizeCompetence(upcoming, [upcomingDebt], SETEMBRO, today).net).toBe(-20)
+    expect(summarizeCompetence(monthItems, [upcomingDebt], SETEMBRO, today).net).toBe(120)
+  })
+
   it('soma cada lado, sem compensar', () => {
     const s = summarizeCompetence(
       [item({ dueDate: '2026-09-15', amount: 250 }), JANTAR],

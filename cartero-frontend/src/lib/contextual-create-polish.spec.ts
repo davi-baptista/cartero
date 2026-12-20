@@ -38,11 +38,15 @@ describe('contextual create polish', () => {
     expect(movementsFlow).not.toContain('Registrar estorno')
   })
 
-  it('uses the shared button typography for the bank Add action', () => {
-    const addAction = invoiceDrawer.slice(invoiceDrawer.indexOf('title="Transações"'), invoiceDrawer.indexOf('{txs.length === 0'))
-    expect(addAction).toContain('size="sm"')
-    expect(addAction).toContain('className="cursor-pointer gap-1 px-2"')
-    expect(addAction).not.toContain('text-[11px]')
+  it('shows a single bank Add action beside the list title or inside the empty state', () => {
+    const list = invoiceDrawer.slice(invoiceDrawer.indexOf('title="Transações"'), invoiceDrawer.indexOf('{txs.length === 0'))
+    const empty = invoiceDrawer.slice(invoiceDrawer.indexOf('{txs.length === 0'), invoiceDrawer.indexOf('<DrawerFinancialList inset>'))
+    expect(invoiceDrawer).toContain('const canAddTransaction = canEditTransactions && !selectedCategory')
+    expect(list).toContain('action={canAddTransaction && txs.length > 0')
+    expect(list).toContain('size="sm" onClick={openNewTransaction}')
+    expect(empty).toContain('{canAddTransaction && (')
+    expect(empty).toContain('size="sm" className="mt-4" onClick={openNewTransaction}')
+    expect(empty.indexOf('Adicionar transação')).toBeGreaterThan(empty.indexOf('Nenhuma transação'))
   })
 
   it('keeps the person and progressive choices while reusing both canonical forms', () => {

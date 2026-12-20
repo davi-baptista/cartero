@@ -15,7 +15,7 @@
  * mostram exatamente o mesmo drawer.
  */
 
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import {
@@ -32,6 +32,7 @@ import {
   CreditCard,
   CalendarDays,
   Plus,
+  ChevronDown,
 } from 'lucide-react'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { ROW_AMOUNT_CLASS } from '@/components/ui/financial-list-row'
@@ -95,15 +96,14 @@ import {
   competenceCardSign,
 } from '@/lib/person-competence-card'
 import { accountCivilDayOf, accountToday } from '@/lib/date'
+import { formatObligationSectionNet } from '@/lib/obligations-presentation'
 import {
   DrawerCompletionStatus,
   DrawerFinancialList,
-  DrawerSectionGroup,
   DrawerSummaryCard,
-  DrawerSectionEmpty,
-  DrawerSectionHeader,
   DrawerSectionTitle,
   DrawerSummaryLabel,
+  DrawerSummaryMeta,
   DrawerSummaryValue,
 } from '@/components/ui/drawer-section'
 import { DrawerIdentityHeader } from '@/components/ui/drawer-identity-header'
@@ -116,11 +116,12 @@ import {
   DRAWER_WIDE_VERTICAL_RHYTHM,
 } from '@/components/ui/drawer-layout'
 import {
+  compareCompetence,
   dueContext,
   openItemsFor,
   resolvedLabel,
+  splitOpenItemsByDueDate,
   summarizeCompetence,
-  personOpenBalanceStatusPresentation,
 } from '@/lib/person-settlement-view'
 import {
   buildWhatsAppMessage,
@@ -133,6 +134,41 @@ import type { Person, Debt, Receivable } from '@/types'
 import { InstallmentScope, TransactionType } from '@/types'
 import { useAuth } from '@/providers/auth-provider'
 import { syncSettlementEntity } from '@/lib/settlement-cache'
+
+function PersonStatementSection({ title, count, balance, collapsible = false, children }: {
+  title: string
+  count: number
+  balance: string
+  collapsible?: boolean
+  children: ReactNode
+}) {
+  const headingClass = cn('flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 py-2 text-sm', DRAWER_WIDE_CONTENT_INSET)
+  const heading = (
+    <>
+      <DrawerSectionTitle title={title} count={count} className="font-semibold" />
+      <span className="ml-auto text-right text-xs font-semibold tabular-nums sm:text-sm">{balance}</span>
+    </>
+  )
+
+  if (!collapsible || count === 0) {
+    return (
+      <section>
+        <h3 className={cn(headingClass, 'pr-10', count === 0 && 'text-muted-foreground')}>{heading}</h3>
+        {count > 0 && children}
+      </section>
+    )
+  }
+
+  return (
+    <details className="group">
+      <summary className={cn(headingClass, 'cursor-pointer list-none hover:bg-muted/50 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring [&::-webkit-details-marker]:hidden')}>
+        {heading}
+        <ChevronDown className="size-4 shrink-0 text-muted-foreground group-open:rotate-180 motion-safe:transition-transform" aria-hidden="true" />
+      </summary>
+      {children}
+    </details>
+  )
+}
 
 function StatementRow({
   kind,
@@ -471,6 +507,8 @@ export function PersonStatementDrawer({
   */
   const historyDebts = data?.period.settledDebts ?? []
   const historyReceivables = data?.period.settledReceivables ?? []
+  const settledReceivableTotal = data?.period.settledReceivableTotal ?? 0
+  const settledDebtTotal = data?.period.settledDebtTotal ?? 0
   /* O mês pode não ter pendência e ainda ter histórico — o PDF vale por ele. */
   const historyItemCount = historyDebts.length + historyReceivables.length
 
@@ -891,22 +929,30 @@ export function PersonStatementDrawer({
   /*
     ── Universo da competência selecionada ──
 
-    Um único seletor governa card, lista e histórico. O universo é a união de:
-    itens originados no mês, itens que vencem nele, e carry-over já vencido —
-    deduplicado por item, então nada aparece duas vezes.
+    A competência combina os vencimentos do mês com os atrasos anteriores.
+    O mesmo conjunto alimenta a quitação e o extrato.
   */
   const competence = { year: period.year, month: period.month }
   const today = accountToday(user?.timeZone ?? null)
   const settlementReceivables = data?.settlement.receivables ?? []
   const settlementDebts = data?.settlement.debts ?? []
 
-  const monthReceivables = openItemsFor(settlementReceivables, competence)
-  const monthDebts = openItemsFor(settlementDebts, competence)
+  const monthReceivables = openItemsFor(settlementReceivables, competence, today)
+  const monthDebts = openItemsFor(settlementDebts, competence, today)
   const monthSummary = summarizeCompetence(
     monthReceivables,
     monthDebts,
     competence,
+    today,
   )
+  const { overdue: overdueReceivables, upcoming: upcomingReceivables } = splitOpenItemsByDueDate(monthReceivables, today)
+  const { overdue: overdueDebts, upcoming: upcomingDebts } = splitOpenItemsByDueDate(monthDebts, today)
+  const overdueSummary = summarizeCompetence(overdueReceivables, overdueDebts, competence, today)
+  const upcomingSummary = summarizeCompetence(upcomingReceivables, upcomingDebts, competence, today)
+  const overdueNet = Number(overdueSummary.net.toFixed(2)) || 0
+  const overdueBalance = formatObligationSectionNet(String(overdueNet))
+  const upcomingBalance = formatObligationSectionNet(upcomingSummary.net.toFixed(2))
+  const overdueAdjustment = `${overdueNet > 0 ? '+' : ''}${formatCurrency(overdueNet)}`
 
   /*
     Quando a competência terminou de ser liquidada.
@@ -941,30 +987,21 @@ export function PersonStatementDrawer({
     return maior
   })()
 
-  /*
-    ── O card segue o MODO da competência ──
-
-    `monthSummary` sai de `openItemsFor(...)`, que filtra só o que está EM
-    ABERTO. Num mês inteiramente quitado as listas voltam vazias e o card dizia
-    "Nada a acertar · R$ 0,00" — verdade sobre a pendência, e inútil como
-    leitura: o mês pode ter movimentado centenas de reais.
-
-    Sem pendência, o valor passa a ser o histórico da competência, que o
-    payload já traz em `period.settled*` (recortado por `belongsToHistory
-    Competence` no backend). Nenhum dado novo foi necessário.
-  */
+  // O cartão resume o acerto inteiro do mês, incluindo os atrasos anteriores.
   const cardCompetencia = competenceCard({
     openReceivableTotal: monthSummary.receivableTotal,
     openDebtTotal: monthSummary.debtTotal,
     openItemCount: monthSummary.itemCount,
-    settledReceivableTotal: data?.period.settledReceivableTotal ?? 0,
-    settledDebtTotal: data?.period.settledDebtTotal ?? 0,
-    settledItemCount:
-      (data?.period.settledReceivables.length ?? 0) +
-      (data?.period.settledDebts.length ?? 0),
+    settledReceivableTotal,
+    settledDebtTotal,
+    settledItemCount: historyItemCount,
     settledAt: competenceSettledAt,
   })
+  const historyNet = Number((settledReceivableTotal - settledDebtTotal).toFixed(2)) || 0
+  const historyBalance = `${historyNet > 0 ? '+' : ''}${formatCurrency(historyNet)}`
   const hasStatementAction = !monthSummary.isEmpty || historyItemCount > 0
+  const summaryReceivableTotal = cardCompetencia.mode === 'open' ? upcomingSummary.receivableTotal : settledReceivableTotal
+  const summaryDebtTotal = cardCompetencia.mode === 'open' ? upcomingSummary.debtTotal : settledDebtTotal
 
   /*
     Itens ainda não vencidos DENTRO da competência — o universo que a quitação
@@ -972,6 +1009,37 @@ export function PersonStatementDrawer({
     mas precisa ser consciente.
   */
   const notYetDueCount = monthSummary.notYetDueCount
+
+  function renderOpenRows(receivables: typeof monthReceivables, debts: typeof monthDebts) {
+    return (
+      <DrawerFinancialList inset>
+        {receivables.map((r) => (
+          <StatementRow
+            key={r.id}
+            kind="receivable"
+            item={r}
+            dueLabel={dueContext(r, competence, today).text}
+            onView={() => setDetailReceivable(r)}
+            onToggle={() => handleReceivableToggle(r)}
+            onEdit={() => handleEditReceivable(r)}
+            onDelete={() => handleDeleteReceivable(r)}
+          />
+        ))}
+        {debts.map((d) => (
+          <StatementRow
+            key={d.id}
+            kind="debt"
+            item={d}
+            dueLabel={dueContext(d, competence, today).text}
+            onView={() => setDetailDebt(d)}
+            onToggle={() => handleDebtToggle(d)}
+            onEdit={() => handleEditDebt(d)}
+            onDelete={() => handleDeleteDebt(d)}
+          />
+        ))}
+      </DrawerFinancialList>
+    )
+  }
 
   /**
    * Dados para WhatsApp e PDF.
@@ -1149,35 +1217,7 @@ export function PersonStatementDrawer({
           description="Extrato consolidado de dívidas e cobranças"
           action={person && <DrawerManagementActions entity="pessoa" onEdit={() => setEditPersonOpen(true)} onDelete={() => setDeletePersonOpen(true)} />}
         />
-          {/*
-            A ação de adicionar saiu daqui para o cabeçalho de "Em aberto".
-
-            Ela opera sobre a LISTA, e no padrão de Fatura ("Transações · X" à
-            esquerda, "+ Adicionar" à direita) vive junto do conteúdo que
-            afeta. No topo, ocupava uma faixa inteira do painel para uma ação
-            que a seção já contextualiza.
-          */}
-
-        {/*
-          ── O scroller NÃO tem padding horizontal ──
-
-          Tinha `px-6`, e era ele que estreitava tudo: em 390px as rows de
-          Pessoa ficavam com 320px contra 368px das de Fatura. A faixa de
-          seção nascia recuada, e nada dentro dela alcançava a borda.
-
-          Fatura sempre fez o contrário — scroller neutro, padding aplicado
-          por seção —, e é o que permite as faixas irem de ponta a ponta com
-          só o conteúdo recuado. `DRAWER_WIDE_CONTENT_INSET` é a autoridade desse
-          recuo agora.
-        */}
         <div className={cn('flex flex-1 flex-col overflow-y-auto pb-5', DRAWER_WIDE_VERTICAL_RHYTHM.sectionTopGap)}>
-          {/*
-            UM seletor governa tudo: card, lista em aberto e histórico.
-
-            A versão anterior tinha filtros (Todos/Em atraso/Este mês/Próximos)
-            mais um segundo seletor no histórico — financeiramente correto, mas
-            poluído. A competência mensal já responde a pergunta central.
-          */}
           {isLoading ? (
             <div className="flex flex-col gap-3 px-4">
               <Skeleton className="h-24 w-full rounded-xl" />
@@ -1226,112 +1266,10 @@ export function PersonStatementDrawer({
             </div>
           ) : data && summary ? (
             <>
-              {/*
-                ── Acerto da competência ──
-
-                O card acompanha o mês selecionado. Antes ele mostrava o
-                consolidado all-time enquanto a lista abaixo era filtrada — os
-                números da tela não conversavam entre si.
-              */}
-              {/*
-                O card mantém a identidade de card — o resumo da competência é
-                um bloco, não uma seção de lista. Mas a margem passa a ser o
-                MESMO recuo das seções: antes ele herdava o `px-6` do scroller
-                e somava o próprio `px-4`, duas camadas para o mesmo respiro.
-              */}
-              <div className={cn('flex flex-col', hasStatementAction ? 'gap-3' : DRAWER_WIDE_VERTICAL_RHYTHM.sectionTopGap)}>
-              <DrawerSummaryCard>
-                <DrawerSummaryLabel>
-                  {/*
-                    O título nomeia o que o número É: "Saldo a receber" com
-                    pendência, "Saldo final do mês" quando tudo foi liquidado.
-                    Mantê-lo em "Nada a acertar" sobre um valor histórico faria
-                    os dois se contradizerem.
-                  */}
-                  {cardCompetencia.label}
-                </DrawerSummaryLabel>
-                {/*
-                  Neutro, como em Bancos e no Orçamento.
-
-                  Era verde quando positivo e vermelho quando negativo — cor
-                  por direção, a mesma que a lista de Pessoas já removeu: o
-                  verde colidia com o verde de "quitado", e a direção já está
-                  no sinal e na composição abaixo.
-                */}
-                <DrawerSummaryValue tracking="tight">
-                  {competenceCardSign(cardCompetencia)}
-                  {formatCurrency(Math.abs(cardCompetencia.net))}
-                </DrawerSummaryValue>
-
-                {cardCompetencia.mode !== 'empty' && (
-                  <>
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
-                      <div className="flex gap-4 text-xs text-muted-foreground">
-                        <span>
-                          A receber{' '}
-                          <span className="font-medium text-muted-foreground">
-                            {formatCurrency(cardCompetencia.receivableTotal)}
-                          </span>
-                        </span>
-                        <span>
-                          A pagar{' '}
-                          <span className="font-medium text-muted-foreground">
-                            {formatCurrency(cardCompetencia.debtTotal)}
-                          </span>
-                        </span>
-                      </div>
-                    </div>
-
-                    {/*
-                      Explica quanto do total veio de competências anteriores —
-                      sem isso o usuário não entende por que o acerto de
-                      setembro contém um valor originado em agosto.
-                    */}
-                    {(monthSummary.carriedReceivable > 0 ||
-                      monthSummary.carriedDebt > 0) && (
-                      <p className="mt-2 text-[11px] text-muted-foreground">
-                        Inclui{' '}
-                        {monthSummary.carriedReceivable > 0 && (
-                          <>
-                            {formatCurrency(monthSummary.carriedReceivable)} a
-                            receber
-                          </>
-                        )}
-                        {monthSummary.carriedReceivable > 0 &&
-                          monthSummary.carriedDebt > 0 &&
-                          ' e '}
-                        {monthSummary.carriedDebt > 0 && (
-                          <>{formatCurrency(monthSummary.carriedDebt)} a pagar</>
-                        )}{' '}
-                        de períodos anteriores
-                      </p>
-                    )}
-                    {cardCompetencia.settledNote && (
-                      <div className="mt-3"><DrawerCompletionStatus>{cardCompetencia.settledNote}</DrawerCompletionStatus></div>
-                    )}
-                  </>
-                )}
-                {cardCompetencia.mode === 'open' && (() => {
-                  const status = personOpenBalanceStatusPresentation(
-                    [...monthReceivables, ...monthDebts],
-                    today,
-                  )
-                  if (!status) return null
-
-                  return (
-                    <div className="mt-3">
-                      <DrawerCompletionStatus variant={status.tone}>
-                        {status.label}
-                      </DrawerCompletionStatus>
-                    </div>
-                  )
-                })()}
-              </DrawerSummaryCard>
-
-              {hasStatementAction && (
-                <div className={cn('flex justify-end', DRAWER_WIDE_CONTENT_INSET)}>
+              <div role="group" aria-label="Ações da pessoa" className={cn('flex flex-wrap justify-end gap-2', DRAWER_WIDE_CONTENT_INSET)}>
+                {hasStatementAction && (
                   <DropdownMenu>
-                    <DropdownMenuTrigger className={buttonVariants({ variant: 'default', size: 'sm', className: 'gap-1.5' })}>
+                    <DropdownMenuTrigger className={buttonVariants({ variant: 'outline', size: 'sm' })}>
                       <FileText className="size-3.5" />Extrato
                     </DropdownMenuTrigger>
                     <DropdownMenuContent align="start" className="min-w-48">
@@ -1339,134 +1277,56 @@ export function PersonStatementDrawer({
                       <DropdownMenuItem onClick={shareStatementPdf}><Share2 className="size-3.5" />Compartilhar PDF</DropdownMenuItem>
                     </DropdownMenuContent>
                   </DropdownMenu>
-                </div>
-              )}
-
-              {/*
-                ── Em aberto ──
-
-                Itens do universo desta competência: os originados nela, os que
-                vencem nela e o carry-over ainda aberto. Sem chips — a
-                competência já é o filtro.
-              */}
-              <DrawerSectionGroup>
-                {/*
-                  ── O cabeçalho é CONSTANTE ──
-
-                  No padrão de Fatura ("Transações · X" à esquerda, "+
-                  Adicionar" à direita), a faixa existe independentemente de a
-                  lista ter conteúdo: ela nomeia a seção e ancora a ação.
-
-                  Antes, sem itens abertos, o cabeçalho sumia junto e restava
-                  só a frase solta — e a ação de adicionar, que é justamente a
-                  mais útil num mês vazio, ficava longe dali.
-
-                  `h-11` fixo pelo mesmo motivo de Fatura: sem ele a faixa
-                  encolheria conforme o conteúdo e o cabeçalho mudaria de
-                  tamanho entre uma competência aberta e uma quitada.
-                */}
-                <DrawerSectionHeader
-                  className={cn('h-auto flex-wrap border-0 px-4', DRAWER_WIDE_VERTICAL_RHYTHM.sectionHeadingPadding)}
-                  title={
-                    <DrawerSectionTitle
-                      title="Em aberto"
-                      count={monthSummary.itemCount}
-                      className="text-sm font-medium text-foreground"
-                    />
-                  }
-                  action={
-                  <div className="ml-auto flex shrink-0 items-center gap-2">
-                    {cardCompetencia.showSettleAction && (
-                      <Button
-                        size="sm"
-                        className="gap-1.5"
-                        onClick={() => setSettleOpen(true)}
-                      >
-                        <Check className="size-3.5" />
-                        Quitar tudo
-                      </Button>
-                    )}
-                  <Button size="sm" className="h-7 cursor-pointer gap-1 px-2" onClick={() => setPersonCreateOpen(true)}>
-                    <Plus className="size-3.5" />
-                    Adicionar
-                  </Button>
-                  </div>
-                  }
-                />
-
-                {monthSummary.itemCount === 0 ? (
-                  <DrawerSectionEmpty className={DRAWER_WIDE_VERTICAL_RHYTHM.sectionEmptyPadding}>
-                    Nenhum valor em aberto para esta competência.
-                  </DrawerSectionEmpty>
-                ) : (
-                  <DrawerFinancialList inset>
-                    {monthReceivables.map((r) => (
-                      <StatementRow
-                        key={r.id}
-                        kind="receivable"
-                        item={r}
-                        dueLabel={dueContext(r, competence, today).text}
-                        onView={() => setDetailReceivable(r)}
-                        onToggle={() => handleReceivableToggle(r)}
-                        onEdit={() => handleEditReceivable(r)}
-                        onDelete={() => handleDeleteReceivable(r)}
-                      />
-                    ))}
-                    {monthDebts.map((d) => (
-                      <StatementRow
-                        key={d.id}
-                        kind="debt"
-                        item={d}
-                        dueLabel={dueContext(d, competence, today).text}
-                        onView={() => setDetailDebt(d)}
-                        onToggle={() => handleDebtToggle(d)}
-                        onEdit={() => handleEditDebt(d)}
-                        onDelete={() => handleDeleteDebt(d)}
-                      />
-                    ))}
-                  </DrawerFinancialList>
                 )}
-              </DrawerSectionGroup>
+                {!monthSummary.isEmpty && (
+                  <Button variant="outline" size="sm" onClick={() => setSettleOpen(true)}>
+                    <Check className="size-3.5" />
+                    Quitar tudo
+                  </Button>
+                )}
+                <Button size="sm" onClick={() => setPersonCreateOpen(true)}>
+                  <Plus className="size-3.5" />
+                  Adicionar
+                </Button>
               </div>
 
-              {/*
-                ── Histórico ──
+              <DrawerSummaryCard>
+                <DrawerSummaryLabel>{cardCompetencia.label}</DrawerSummaryLabel>
+                <DrawerSummaryValue tracking="tight">
+                  {competenceCardSign(cardCompetencia)}
+                  {formatCurrency(Math.abs(cardCompetencia.net))}
+                </DrawerSummaryValue>
+                {cardCompetencia.mode !== 'empty' && (
+                  <DrawerSummaryMeta className="mt-3 flex flex-wrap gap-x-4 gap-y-1 font-medium tabular-nums">
+                    <span>A receber {formatCurrency(summaryReceivableTotal)}</span>
+                    <span>A pagar {formatCurrency(summaryDebtTotal)}</span>
+                  </DrawerSummaryMeta>
+                )}
+                {!overdueSummary.isEmpty && (
+                  <DrawerSummaryMeta className="mt-1 flex flex-wrap items-baseline gap-x-2 gap-y-1 font-medium text-destructive tabular-nums">
+                    <span>Vencidos</span>
+                    <span className="font-semibold">{overdueAdjustment}</span>
+                  </DrawerSummaryMeta>
+                )}
+                {cardCompetencia.settledNote && (
+                  <div className="mt-2"><DrawerCompletionStatus>{cardCompetencia.settledNote}</DrawerCompletionStatus></div>
+                )}
+              </DrawerSummaryCard>
 
-                Usa o MESMO seletor do topo — não existe mais um segundo.
-                Itens resolvidos, arquivados por `referenceMonth` — a competência a
-                que o acerto pertence, não o mês em que o dinheiro se moveu.
-              */}
-              <DrawerSectionGroup>
-                {/*
-                  A MESMA faixa de "Em aberto", sem ação à direita.
-
-                  Era um `<p>` solto com `mb-2`: sem altura fixa, sem bordas e
-                  com outro recuo — duas seções da mesma lista desenhadas por
-                  regras diferentes, e a diferença aparecia como um degrau no
-                  meio do drawer.
-                */}
-                <DrawerSectionHeader
-                  className={cn('h-auto border-0 px-4', DRAWER_WIDE_VERTICAL_RHYTHM.sectionHeadingPadding)}
-                  title={<span className="text-sm font-medium text-foreground">Histórico</span>}
-                />
-
-                {historyReceivables.length === 0 &&
-                historyDebts.length === 0 ? (
-                  /* Histórico vazio ≠ nada em aberto: universos diferentes. */
-                  <DrawerSectionEmpty className={DRAWER_WIDE_VERTICAL_RHYTHM.sectionEmptyPadding}>
-                    Nenhum item resolvido neste período.
-                  </DrawerSectionEmpty>
-                ) : (
+              <div className="flex flex-col gap-3">
+                <PersonStatementSection title="Em atraso" count={overdueSummary.itemCount} balance={overdueBalance} collapsible>
+                  {renderOpenRows(overdueReceivables, overdueDebts)}
+                </PersonStatementSection>
+                <PersonStatementSection title="Em aberto" count={upcomingSummary.itemCount} balance={upcomingBalance}>
+                  {renderOpenRows(upcomingReceivables, upcomingDebts)}
+                </PersonStatementSection>
+                <PersonStatementSection title="Histórico" count={historyItemCount} balance={historyBalance}>
                   <DrawerFinancialList inset>
                     {historyReceivables.map((r) => (
                       <StatementRow
                         key={r.id}
                         kind="receivable"
                         item={r}
-                        /*
-                          A data real da resolução, que o arquivamento por
-                          competência não mostra sozinho.
-                        */
                         dueLabel={resolvedLabel(r, 'receivable', user?.timeZone ?? null)}
                         onView={() => setDetailReceivable(r)}
                         onToggle={() => handleReceivableToggle(r)}
@@ -1493,25 +1353,8 @@ export function PersonStatementDrawer({
                       />
                     ))}
                   </DrawerFinancialList>
-                )}
-              </DrawerSectionGroup>
-
-              {/*
-                ── NÃO existe um vazio global depois das seções ──
-
-                Havia um, condicionado a `summary.isFullySettled`, e ele
-                sobrava: as duas seções já têm o vazio próprio, cada uma
-                falando do seu universo. Numa competência sem atividade a tela
-                dizia a mesma coisa três vezes — "nada a acertar" no summary,
-                "nenhum valor em aberto para esta competência" e, depois do
-                Histórico, "nenhum valor em aberto com C6".
-
-                A terceira também respondia a pergunta ERRADA no lugar errado:
-                `isFullySettled` é ALL-TIME, então a frase aparecia sob um
-                Histórico que fala de um mês — e continuaria aparecendo num mês
-                vazio de quem tem pendência em outro. O consolidado tem lugar
-                próprio (o card e a mensagem do WhatsApp).
-              */}
+                </PersonStatementSection>
+              </div>
             </>
           ) : null}
         </div>
@@ -1650,10 +1493,8 @@ export function PersonStatementDrawer({
         debtsCount={monthDebts.length}
         receivablesCount={monthReceivables.length}
         carriedCount={
-          [...monthReceivables, ...monthDebts].filter(
-            (item) =>
-              item.referenceMonth.year !== period.year ||
-              item.referenceMonth.month !== period.month,
+          [...overdueReceivables, ...overdueDebts].filter(
+            (item) => compareCompetence(item.dueMonth, competence) < 0,
           ).length
         }
         hasPendingDebts={monthDebts.length > 0}

@@ -252,8 +252,8 @@ describe('o PDF é alimentado pelo universo MENSAL', () => {
 
   it('a competência do PDF é derivada pela política compartilhada', () => {
     /* Nunca um filtro próprio do PDF — a regra tem uma dona só. */
-    expect(code).toContain('openItemsFor(settlementReceivables, competence)')
-    expect(code).toContain('openItemsFor(settlementDebts, competence)')
+    expect(code).toContain('openItemsFor(settlementReceivables, competence, today)')
+    expect(code).toContain('openItemsFor(settlementDebts, competence, today)')
     expect(code).toContain('summarizeCompetence(')
   })
 })

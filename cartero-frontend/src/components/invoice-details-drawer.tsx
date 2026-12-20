@@ -173,7 +173,7 @@ function SharedTxRow({ tx, onView }: { tx: Transaction; onView: () => void }) {
   const category = tx.category
     ? (() => {
         const { Icon: CategoryIcon } = resolveCategoryIcon(tx.category.icon)
-        return <span className="flex items-center gap-1"><CategoryIcon aria-hidden="true" className="size-3" style={tx.category.color ? { color: tx.category.color } : undefined} />{tx.category.name}</span>
+        return <div className="flex min-w-0 items-start gap-1"><CategoryIcon aria-hidden="true" className="mt-0.5 size-3 shrink-0" style={tx.category.color ? { color: tx.category.color } : undefined} /><span className="wrap-anywhere">{tx.category.name}</span></div>
       })()
     : null
 
@@ -183,8 +183,8 @@ function SharedTxRow({ tx, onView }: { tx: Transaction; onView: () => void }) {
       ariaLabel={`Abrir transação ${tx.title}`}
       leading={<FinancialAvatar icon={<Icon aria-hidden="true" className="size-4" style={{ color: expense ? EXPENSE_ICON_CLR : INCOME_ICON_CLR }} />} tone={expense ? 'expense' : 'income'} />}
       title={tx.title}
-      meta={<>{category}{category && tx.person && <span aria-hidden>·</span>}{tx.person && <span className="text-receivable">a receber de {tx.person.name}</span>}</>}
-      belowMeta={tx.description ? <span className="truncate text-[11px] italic text-muted-foreground">{tx.description}</span> : undefined}
+      wrapTitle
+      meta={category}
       trailing={<FinancialRowTrailing amount={<>{expense ? '−' : '+'}{formatCurrency(Number(tx.amount))}</>} label={format(parseDateOnly(tx.date), 'dd/MM', { locale: ptBR })} />}
     />
   )
@@ -214,7 +214,7 @@ function CategoryChart({
       <DrawerOutlineCard>
         <DrawerSectionHeader
           className="h-auto border-0 px-0 py-0"
-          title={<span className="text-sm font-medium text-foreground">Composição da fatura</span>}
+          title={<span className="text-sm font-semibold text-foreground sm:text-base">Composição da fatura</span>}
           action={selectedCategory ? (
             <button
               type="button"
@@ -259,8 +259,8 @@ function CategoryChart({
               >
                 <Icon aria-hidden="true" className="size-3" style={{ color }} />
               </div>
-              <span className="w-24 shrink-0 truncate text-[11px]">{slice.name}</span>
-              <div className="relative h-1.5 flex-1 overflow-hidden rounded-full bg-muted/50">
+              <span className="w-24 shrink-0 wrap-anywhere text-[11px] sm:text-[13px] md:w-32">{slice.name}</span>
+              <div className="relative h-1.5 min-w-4 flex-1 overflow-hidden rounded-full bg-muted/50">
                 <motion.div
                   className="absolute inset-y-0 left-0 rounded-full"
                   style={{ backgroundColor: color }}
@@ -269,7 +269,7 @@ function CategoryChart({
                   transition={{ duration: 0.5, ease: EASE_OUT_EXPO, delay: i * 0.05 }}
                 />
               </div>
-              <span className="shrink-0 text-[11px] font-medium tabular-nums tracking-[-0.01em]">
+              <span className="shrink-0 text-[11px] font-semibold tabular-nums tracking-[-0.01em] sm:text-[13px]">
                 {formatCurrency(slice.amount)}
               </span>
             </button>
@@ -729,6 +729,11 @@ export function InvoiceDetailsDrawer({
   const monthYear = invoice
     ? capitalize(formatMonthYear(invoice.month, invoice.year))
     : period ? capitalize(formatMonthYear(period.month, period.year)) : ''
+  const canAddTransaction = canEditTransactions && !selectedCategory
+  const openNewTransaction = () => {
+    setEditTx(null)
+    setTxSheetOpen(true)
+  }
   const total = invoice ? Number(invoice.totalAmount) : 0
   const txCount = invoice?.transactions?.length ?? 0
   // Parte do total que já tem dono (pessoa vinculada) — o resto é o que
@@ -775,7 +780,7 @@ export function InvoiceDetailsDrawer({
 
   return (
     <Sheet open={open} onOpenChange={onOpenChange}>
-      <SheetContent side="right" className={cn('flex w-full flex-col p-0', DRAWER_WIDTH_WIDE, DRAWER_WIDE_VERTICAL_RHYTHM.headerContentGap)} showCloseButton={false}>
+      <SheetContent side="right" className={cn('flex w-full flex-col p-0 data-[side=right]:md:max-w-lg', DRAWER_WIDTH_WIDE, DRAWER_WIDE_VERTICAL_RHYTHM.headerContentGap)} showCloseButton={false}>
         <DrawerIdentityHeader
           inset="wide"
           title={bankInfo ? bankDisplayName(bankInfo, 'Cartão') : invoice ? (invoice.bank?.isSystem ? 'Cartão' : bankDisplayName(invoice.bank, 'Cartão')) : bank ? bankDisplayName(bank, 'Cartão') : <Skeleton className="h-6 w-36" />}
@@ -803,10 +808,25 @@ export function InvoiceDetailsDrawer({
         ) : (
           <div className={cn('subtle-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto', DRAWER_WIDE_VERTICAL_RHYTHM.sectionTopGap)}>
             <DrawerSummaryCard>
-              <DrawerSummaryLabel>Total da fatura</DrawerSummaryLabel>
-              <DrawerSummaryValue tracking="tight" className="text-foreground">
-                {formatCurrency(total)}
-              </DrawerSummaryValue>
+              <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3">
+                <div className="min-w-0">
+                  <DrawerSummaryLabel>Total da fatura</DrawerSummaryLabel>
+                  <DrawerSummaryValue tracking="tight" className="text-foreground">
+                    {formatCurrency(total)}
+                  </DrawerSummaryValue>
+                </div>
+                {canMarkPaid ? (
+                  <Button size="sm" onClick={() => { setPaymentDate(todayDateValue()); setPaymentBankId(''); setPaymentConfirm(true) }} disabled={markPaidMut.isPending}>
+                    {markPaidMut.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />}
+                    Pagar fatura
+                  </Button>
+                ) : isPaid ? (
+                  <Button variant="outline" size="sm" onClick={() => setReopenConfirm(true)} disabled={reopenMut.isPending}>
+                    {reopenMut.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Undo2 className="size-3.5" />}
+                    Reabrir fatura
+                  </Button>
+                ) : null}
+              </div>
               {invoice && reimbursableTotal > 0 && (
                 <p className="mt-3 text-xs text-muted-foreground">
                   <span className="text-foreground/80">{formatCurrency(ownTotal)}</span> sua parte ·{' '}
@@ -841,42 +861,30 @@ export function InvoiceDetailsDrawer({
                       className="text-sm font-medium text-foreground"
                     />
                   )}
-                  action={(canMarkPaid || isPaid || (canEditTransactions && !selectedCategory)) ? (
-                    <div className="ml-auto flex shrink-0 items-center gap-2">
-                      {canMarkPaid ? (
-                        <Button size="sm" className="gap-1.5" onClick={() => { setPaymentDate(todayDateValue()); setPaymentBankId(''); setPaymentConfirm(true) }} disabled={markPaidMut.isPending}>
-                          {markPaidMut.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <CheckCircle2 className="size-3.5" />}Pagar
-                        </Button>
-                      ) : isPaid ? (
-                        <Button size="sm" className="gap-1.5" onClick={() => setReopenConfirm(true)} disabled={reopenMut.isPending}>
-                          {reopenMut.isPending ? <Loader2 className="size-3.5 animate-spin" /> : <Undo2 className="size-3.5" />}Reabrir
-                        </Button>
-                      ) : null}
-                      {canEditTransactions && !selectedCategory && (
-                        <Button
-                          variant="default"
-                          size="sm"
-                          className="cursor-pointer gap-1 px-2"
-                          onClick={() => { setEditTx(null); setTxSheetOpen(true) }}
-                        >
-                          <Plus className="size-3.5" />
-                          Adicionar
-                        </Button>
-                      )}
-                    </div>
+                  action={canAddTransaction && txs.length > 0 ? (
+                    <Button variant="outline" size="sm" onClick={openNewTransaction}>
+                      <Plus className="size-3.5" />
+                      Adicionar
+                    </Button>
                   ) : undefined}
                 />
                 {txs.length === 0 ? (
-                  <div className="flex flex-col items-center justify-center px-4 py-16 text-center">
+                  <div className="flex flex-col items-center justify-center px-4 py-10 text-center">
                     <div className="mb-3 flex size-11 items-center justify-center rounded-xl bg-muted/40">
                       <Receipt className="size-5 text-muted-foreground/50" />
                     </div>
-                    <p className="text-sm font-medium">Nenhuma transação</p>
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      {selectedCategory
-                        ? 'Nenhuma transação nesta categoria.'
-                        : emptyBankMode ? 'Adicione uma transação de crédito para criar a fatura.' : 'Esta fatura não tem transações registradas.'}
+                    <p className="text-sm font-medium">
+                      {selectedCategory ? 'Nenhuma transação nesta categoria' : 'Nenhuma transação'}
                     </p>
+                    {emptyBankMode && canAddTransaction && (
+                      <p className="mt-1 text-xs text-muted-foreground">A primeira transação de crédito cria a fatura.</p>
+                    )}
+                    {canAddTransaction && (
+                      <Button size="sm" className="mt-4" onClick={openNewTransaction}>
+                        <Plus className="size-3.5" />
+                        Adicionar transação
+                      </Button>
+                    )}
                   </div>
                 ) : (
                   <DrawerFinancialList inset>

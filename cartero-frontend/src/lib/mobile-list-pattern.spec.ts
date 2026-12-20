@@ -80,7 +80,7 @@ describe('itens 2-3: a metadata nunca corta uma cifra', () => {
     expect(ROW).toContain('ROW_TITLE_CLASS')
     expect(ROW).toContain("cn('shrink-0', ROW_AMOUNT_CLASS)")
 
-    const titulo = ROW_PRIMITIVE.match(/ROW_TITLE_CLASS =\s*'([^']+)'/)?.[1]
+    const titulo = ROW_PRIMITIVE.match(/ROW_TITLE_CLASS =\s*`([^`]+)`/)?.[1]
     expect(titulo).toContain('truncate')
   })
 })

@@ -28,6 +28,12 @@ Em Categorias, o botão de remoção do ícone tem foco próprio e devolve o foc
 
 A revisão de legibilidade reforça os pesos dos textos, rótulos, títulos e valores nas primitivas compartilhadas e aumenta o contraste da cor secundária. O botão no topo alterna o tema da web. O `ThemeProvider` compartilha a escolha com todas as rotas e mantém a preferência local em `cartero-theme`. O tema escuro usa superfícies neutras e compartilha a cor dos botões preenchidos e a paleta dos gráficos com o tema claro.
 
+Na fatura, a composição usa rótulos e valores de 13 px no desktop. As transações mostram título, categoria, valor e data na lista. A descrição e a pessoa vinculada aparecem nos detalhes.
+
+Na fatura, **Pagar fatura** aparece junto do total quando o pagamento está disponível. **Reabrir fatura** ocupa a mesma posição com estilo secundário depois do pagamento. **Adicionar** fica ao lado de **Transações** quando há lançamentos. O estado vazio oferece **Adicionar transação** logo abaixo da mensagem, quando a fatura permite lançamentos.
+
+Em Pessoas, as ações compactas ficam abaixo do subtítulo e alinhadas à direita, com **Adicionar** em destaque. O cartão de saldo usa o mesmo recuo do total da fatura. **Saldo total a receber** ou **Saldo total a pagar** inclui os atrasos. **A receber** e **A pagar** mostram as pendências ainda a vencer da competência. Havendo atrasos, a linha **Vencidos** mostra o saldo líquido em vermelho, com sinal. **Em atraso**, **Em aberto** e **Histórico** mostram suas contagens e saldos, com as divisões feitas por espaço. Apenas **Em atraso** começa recolhido. A quitação e o extrato abrangem as pendências do mês e os atrasos anteriores.
+
 ## Mapa das telas
 
 | Área | Rotas e componentes | Contexto para próximas mudanças |
