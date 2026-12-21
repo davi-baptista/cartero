@@ -419,9 +419,10 @@ describe('parte C: a geometria das seções tem uma autoridade', () => {
 describe('competência sem atividade', () => {
   const PESSOA = semComentarios(ler('../components/person-statement-drawer.tsx'))
 
-  it('usa o consolidado apenas na mensagem sobre a relação inteira', () => {
-    expect(PESSOA.match(/summary\.isFullySettled/g)).toHaveLength(1)
-    expect(PESSOA).toContain('if (requirePhone && summary.isFullySettled)')
+  it('omite o PDF quando o mês não tem pendências nem histórico', () => {
+    const pdf = PESSOA.slice(PESSOA.indexOf('async function buildStatementPdf'), PESSOA.indexOf('async function downloadStatementPdf'))
+    expect(pdf).toContain('if (monthSummary.isEmpty && historyItemCount === 0)')
+    expect(pdf).not.toContain('isFullySettled')
   })
 
   it('mantém Adicionar disponível sem pendências e sem histórico', () => {

@@ -219,13 +219,12 @@ describe('o PDF é alimentado pelo universo MENSAL', () => {
       passam com a política CORRETA existindo e não sendo usada — só uma
       asserção sobre a chamada pega isso.
     */
-    expect(chamada).toContain('summary: context.monthSummary')
-    expect(chamada).not.toContain('summary: context.summary')
+    expect(chamada).toContain('summary: monthSummary')
   })
 
   it('as listas impressas são as da competência', () => {
-    expect(chamada).toContain('pendingReceivables: context.monthReceivables')
-    expect(chamada).toContain('pendingDebts: context.monthDebts')
+    expect(chamada).toContain('pendingReceivables: monthReceivables')
+    expect(chamada).toContain('pendingDebts: monthDebts')
   })
 
   it('as listas all-time NÃO chegam ao documento', () => {
@@ -234,8 +233,6 @@ describe('o PDF é alimentado pelo universo MENSAL', () => {
       drawer: nem o card, nem a lista, nem o PDF são all-time, e o WhatsApp usa
       os totais de `summary`. Ler de novo daqui reabriria o bug.
     */
-    expect(chamada).not.toContain('context.pendingReceivables')
-    expect(chamada).not.toContain('context.pendingDebts')
     expect(code).not.toContain('data?.pending.receivables')
     expect(code).not.toContain('data?.pending.debts')
   })

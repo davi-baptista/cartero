@@ -123,10 +123,7 @@ import {
   splitOpenItemsByDueDate,
   summarizeCompetence,
 } from '@/lib/person-settlement-view'
-import {
-  buildWhatsAppMessage,
-  normalizeWhatsAppPhone,
-} from '@/lib/person-statement'
+import { buildWhatsAppMessage } from '@/lib/person-statement'
 import { canEditSettlementDate } from '@/lib/settlement-date-action'
 import { cn } from '@/lib/utils'
 import { formatSignedCurrency } from '@/lib/formatters'
@@ -468,7 +465,7 @@ export function PersonStatementDrawer({
   const summary = data?.summary
   /*
     `pending` (all-time) não é mais lido aqui: o card, a lista e o PDF são
-    mensais, e o WhatsApp usa os TOTAIS de `summary`, não as listas.
+    mensais. A mensagem copiada ao compartilhar usa os totais de `summary`.
   */
   /*
     Histórico = universo de PERÍODO. Nome distinto do consolidado de propósito:
@@ -1011,145 +1008,41 @@ export function PersonStatementDrawer({
     )
   }
 
-  /**
-   * Dados para WhatsApp e PDF.
-   *
-   * `requirePhone` separa os dois casos: o PDF é um documento e não precisa de
-   * telefone; o WhatsApp precisa de um número utilizável.
-   */
-  function buildStatementContext(requirePhone: boolean) {
-    if (!person || !summary) return null
-
-    if (requirePhone) {
-      const phone = normalizeWhatsAppPhone(person.phone)
-      if (!phone) {
-        /*
-          Número ausente ou inválido não gera link.
-
-          Antes qualquer string virava `wa.me/55<dígitos>`: "123" abria uma
-          conversa inexistente sem nenhum aviso.
-        */
-        toast.error(
-          person.phone
-            ? 'O número de WhatsApp desta pessoa parece inválido — confira o DDD'
-            : 'Cadastre o número de WhatsApp desta pessoa primeiro',
-        )
-        return null
-      }
-    }
-
-    /*
-      Duas guardas, porque os dois destinos falam de universos diferentes.
-
-      O WhatsApp fala da relação INTEIRA, então `isFullySettled` (all-time) é o
-      critério certo. O PDF é mensal: uma pessoa com pendências só em novembro
-      não está quitada, mas o documento de setembro sairia vazio — e um extrato
-      sem itens não é o que quem clicou esperava.
-    */
-    if (requirePhone && summary.isFullySettled) {
-      toast.info('Não há pendências para enviar')
-      return null
-    }
-
-    if (!requirePhone && monthSummary.isEmpty && historyItemCount === 0) {
+  async function buildStatementPdf() {
+    if (!person) return null
+    if (monthSummary.isEmpty && historyItemCount === 0) {
       toast.info('Nada a acertar neste mês')
       return null
     }
 
-    /*
-      A competência, não o intervalo de datas.
-
-      O histórico passou a ser arquivado por `referenceMonth`, então
-      "01/07/2026 a 31/07/2026" descreveria o critério errado — sugeriria que
-      a seção lista o que foi QUITADO naquelas datas, quando ela lista o que
-      PERTENCE àquele mês, possivelmente quitado depois.
-    */
-    const periodLabel = formatMonthYear(period.month, period.year)
-
-    return {
-      person,
-      /* All-time — o WhatsApp fala da relação inteira. */
-      summary,
-      /*
-        O PDF é um documento MENSAL: recebe o universo da competência, o mesmo
-        que a lista abaixo do card exibe. Antes recebia `pendingReceivables` /
-        `pendingDebts`, que são all-time por contrato (Fase 8B) — o título dizia
-        setembro e a lista trazia parcelas de 2028.
-      */
-      monthSummary,
-      monthReceivables,
-      monthDebts,
-      historyDebts,
-      historyReceivables,
-      periodLabel,
-    }
-  }
-
-  async function buildStatementPdf(requirePhone: boolean) {
-    const context = buildStatementContext(requirePhone)
-    if (!context) return null
-
-    /*
-      O PDF recebe o mesmo universo MENSAL que o drawer exibe — resumo e itens
-      da competência selecionada.
-
-      Ele não recalcula nada: se recalculasse, os dois poderiam divergir — e o
-      documento é justamente o que a outra pessoa vai conferir.
-    */
     const doc = await generateStatementPdf({
-      personName: context.person.name,
-      periodLabel: context.periodLabel,
-      summary: context.monthSummary,
-      pendingReceivables: context.monthReceivables,
-      pendingDebts: context.monthDebts,
-      settledReceivables: context.historyReceivables,
-      settledDebts: context.historyDebts,
-      /*
-        A política de atraso viaja junto, em vez de ser recriada no gerador: é
-        a MESMA `dueContext` que a lista da tela usa, com a mesma competência e
-        o mesmo dia civil. Sem isso o PDF poderia dizer "vence em" onde o
-        drawer diz "em atraso".
-      */
+      personName: person.name,
+      periodLabel: formatMonthYear(period.month, period.year),
+      summary: monthSummary,
+      pendingReceivables: monthReceivables,
+      pendingDebts: monthDebts,
+      settledReceivables: historyReceivables,
+      settledDebts: historyDebts,
       dueContextOf: (item) => dueContext(item, competence),
       resolvedLabelOf: (item, kind) => resolvedLabel(item, kind, user?.timeZone ?? null),
     })
 
-    return {
-      doc,
-      fileName: statementPdfFileName(context.person.name),
-      message: buildWhatsAppMessage(context.summary, context.person.name),
-      phone: normalizeWhatsAppPhone(context.person.phone),
-    }
+    return { doc, fileName: statementPdfFileName(person.name) }
   }
 
   async function downloadStatementPdf() {
-    // Baixar não exige telefone: o arquivo pode ser enviado por qualquer meio.
-    const built = await buildStatementPdf(false)
+    const built = await buildStatementPdf()
     if (!built) return
-    const { doc, fileName, message, phone } = built
 
-    doc.save(fileName)
-
-    // Sem número utilizável, o download continua valendo — só não há conversa
-    // para abrir.
-    if (!phone) {
-      toast.success('PDF baixado')
-      return
-    }
-
-    try {
-      await navigator.clipboard.writeText(message)
-      toast.info('PDF baixado e mensagem copiada — cole na conversa que vai abrir no WhatsApp')
-    } catch {
-      toast.info('PDF baixado — anexe o arquivo na conversa que vai abrir no WhatsApp')
-    }
-    window.open(`https://wa.me/${phone}?text=${encodeURIComponent(message)}`, '_blank', 'noopener,noreferrer')
+    built.doc.save(built.fileName)
+    toast.success('PDF baixado')
   }
 
   async function shareStatementPdf() {
-    const built = await buildStatementPdf(false)
+    if (!person || !summary) return
+    const built = await buildStatementPdf()
     if (!built) return
-    const { doc, fileName, message } = built
+    const { doc, fileName } = built
 
     const pdfBlob = doc.output('blob')
     const pdfFile = new File([pdfBlob], fileName, { type: 'application/pdf' })
@@ -1162,7 +1055,7 @@ export function PersonStatementDrawer({
     // WhatsApp ignora o campo `text` do share() quando um arquivo é enviado junto —
     // copiamos a mensagem antes para o usuário colar na conversa depois do PDF.
     try {
-      await navigator.clipboard.writeText(message)
+      await navigator.clipboard.writeText(buildWhatsAppMessage(summary, person.name))
       toast.info('Mensagem copiada — cole na conversa depois de enviar o PDF')
     } catch {
       // Sem permissão de clipboard — segue o compartilhamento mesmo assim.

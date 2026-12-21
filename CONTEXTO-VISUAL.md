@@ -38,6 +38,8 @@ Em Pessoas e em **Movimentações → A pagar e receber**, as seções têm o me
 
 Na ficha de Pessoas e em **A pagar e receber**, a data do lançamento usa vermelho quando está em atraso, âmbar quando vence hoje ou nos próximos sete dias e verde quando foi pago ou recebido. Vencimentos mais distantes usam a cor secundária.
 
+No menu **Extrato** de Pessoas, **Baixar PDF** salva o documento do mês no dispositivo. **Compartilhar PDF** abre o seletor de compartilhamento do navegador.
+
 ## Mapa das telas
 
 | Área | Rotas e componentes | Contexto para próximas mudanças |

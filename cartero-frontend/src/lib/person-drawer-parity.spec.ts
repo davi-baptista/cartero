@@ -392,7 +392,7 @@ describe('o que já estava bom foi preservado', () => {
     expect(DRAWER).not.toContain('line-through')
   })
 
-  it('as ações de WhatsApp e PDF continuam no topo', () => {
+  it('separa o download e o compartilhamento no menu Extrato', () => {
     /* Elas são sobre a PESSOA, não sobre a lista — o lugar delas não mudou. */
     expect(DRAWER).not.toContain('Enviar no WhatsApp')
     expect(DRAWER).toContain('Extrato')
@@ -400,6 +400,9 @@ describe('o que já estava bom foi preservado', () => {
     expect(DRAWER).toContain('onClick={shareStatementPdf}')
     expect(DRAWER).toContain('Baixar PDF')
     expect(DRAWER).toContain('Compartilhar PDF')
+    const download = DRAWER.slice(DRAWER.indexOf('async function downloadStatementPdf'), DRAWER.indexOf('async function shareStatementPdf'))
+    expect(download).toContain('built.doc.save(built.fileName)')
+    expect(download).not.toMatch(/window\.open|navigator\.|WhatsApp/)
   })
 })
 
