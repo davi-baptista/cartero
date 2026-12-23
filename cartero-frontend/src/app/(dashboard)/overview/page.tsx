@@ -8,6 +8,7 @@ import { useQuery } from '@tanstack/react-query'
 import type { LucideIcon } from 'lucide-react'
 import { ChartNoAxesColumnIncreasing, ShoppingBag, CreditCard, HandCoins, Wallet, User, TriangleAlert, RotateCcw, Loader2, ChevronDown, ChevronUp } from 'lucide-react'
 import { Skeleton } from '@/components/ui/skeleton'
+import { ContextHeading } from '@/components/ui/context-heading'
 import { useMonthPeriod } from '@/components/month-nav'
 import { getTransactions } from '@/services/transactions.service'
 import { getInvoices } from '@/services/invoices.service'
@@ -1066,10 +1067,7 @@ export default function OverviewPage() {
 
   return (
     <div className="space-y-6 sm:space-y-8">
-      <header>
-        <h1 className="text-4xl leading-tight font-extrabold tracking-[-0.04em] text-primary sm:text-5xl">Início</h1>
-        <p className="mt-2 text-sm text-muted-foreground sm:text-base">Acompanhe seus gastos, vencimentos e valores a receber.</p>
-      </header>
+      <ContextHeading level={1} title="Início" description="Acompanhe seus gastos, vencimentos e valores a receber." />
 
       <div className="grid items-start gap-4 sm:gap-5 lg:grid-cols-[minmax(0,1.45fr)_minmax(19rem,1fr)]">
         <SpendingMetric

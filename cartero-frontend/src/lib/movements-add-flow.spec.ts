@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { movementAddDestination, movementPostCreateDestination, parseMovementAddTarget } from './movements-add-flow'
 
-const flow = readFileSync(new URL('../app/(dashboard)/movements/movements-add-flow.tsx', import.meta.url), 'utf8')
+const flow = readFileSync(new URL('../app/(dashboard)/movements/movements-add-flow.tsx', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const statementPage = readFileSync(new URL('../app/(dashboard)/movements/statement/page.tsx', import.meta.url), 'utf8')
 const transactionSheet = readFileSync(new URL('../app/(dashboard)/transactions/transaction-sheet.tsx', import.meta.url), 'utf8')
 const paymentMethodChoice = readFileSync(new URL('../components/financial/payment-method-choice.tsx', import.meta.url), 'utf8')

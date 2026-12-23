@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
-const read = (relativePath: string) => readFileSync(new URL(relativePath, import.meta.url), 'utf8')
+const read = (relativePath: string) => readFileSync(new URL(relativePath, import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const statement = read('../app/(dashboard)/movements/statement/page.tsx')
 const list = read('../components/ui/drawer-section.tsx')
 const income = read('../app/(dashboard)/recurring/income-panel.tsx')

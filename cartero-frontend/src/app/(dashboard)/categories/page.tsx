@@ -213,24 +213,14 @@ export default function CategoriesPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Page header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <ContextHeading
-          className="min-w-min flex-1"
-          level={1}
-          title="Categorias"
-          description="Organize seus gastos por categoria"
-          infoLabel="Sobre Categorias"
-          infoContent="Use categorias para identificar seus gastos nas movimentações e acompanhar a distribuição por categoria no Início. Algumas categorias são mantidas pelo Cartero."
-        />
-        <Button
-          className="shrink-0"
-          onClick={openNewCategory}
-        >
-          <Plus className="size-4" />
-          Nova categoria
-        </Button>
-      </div>
+      <ContextHeading
+        level={1}
+        title="Categorias"
+        description="Organize seus gastos por categoria"
+        infoLabel="Sobre Categorias"
+        infoContent="Use categorias para identificar seus gastos nas movimentações e acompanhar a distribuição por categoria no Início. Algumas categorias são mantidas pelo Cartero."
+        actions={<Button onClick={openNewCategory}><Plus aria-hidden="true" /> Nova categoria</Button>}
+      />
 
       {/* Category list */}
       <div className="border-t border-border">

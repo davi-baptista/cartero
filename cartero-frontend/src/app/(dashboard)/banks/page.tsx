@@ -617,24 +617,14 @@ export default function BanksPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Page header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <ContextHeading
-          className="min-w-min flex-1"
-          level={1}
-          title="Bancos"
-          description="Gerencie seus bancos e cartões de crédito"
-          infoLabel="Sobre Bancos"
-          infoContent="Veja seus bancos e cartões e a fatura ligada ao mês selecionado. Você também pode abrir o histórico de faturas de cada cartão e arquivar contas que não usa mais."
-        />
-        <Button
-          className="shrink-0"
-          onClick={openNewBank}
-        >
-          <Plus className="size-4" />
-          Novo banco
-        </Button>
-      </div>
+      <ContextHeading
+        level={1}
+        title="Bancos"
+        description="Gerencie seus bancos e cartões de crédito"
+        infoLabel="Sobre Bancos"
+        infoContent="Veja seus bancos e cartões e a fatura ligada ao mês selecionado. Você também pode abrir o histórico de faturas de cada cartão e arquivar contas que não usa mais."
+        actions={<Button onClick={openNewBank}><Plus aria-hidden="true" /> Novo banco</Button>}
+      />
 
       {tab === 'active' && (
         <div>

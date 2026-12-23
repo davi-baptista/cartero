@@ -43,7 +43,7 @@ describe('Budget V2 contract and movement', () => {
     for (const field of ['budget.realized.inflow', 'budget.realized.outflow', 'budget.realized.balance']) {
       expect(page).toContain(field)
     }
-    expect(page).toContain('flex flex-wrap items-start justify-between gap-3')
+    expect(page).toMatch(/<ContextHeading\s+level=\{1\}\s+title="Orçamento"/)
     expect(page).not.toContain('PeriodSelector')
     expect(page).not.toContain('w-full sm:w-44')
     expect(page).not.toContain('w-[72%]')

@@ -1,6 +1,7 @@
 import {
   ArrowDownUp,
   CalendarClock,
+  FolderKanban,
   Landmark,
   House,
   PiggyBank,
@@ -27,6 +28,7 @@ export const navSections = [
     items: [
       { href: '/budget', label: 'Orçamento', icon: PiggyBank },
       { href: '/commitments', label: 'Parcelas', icon: CalendarClock },
+      { href: '/projects', label: 'Projetos', icon: FolderKanban },
     ],
   },
   {

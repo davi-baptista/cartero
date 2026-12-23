@@ -18,13 +18,10 @@ const componentInvocation = (source: string, name: string) =>
 describe('Movements shell and obligations presentation parity', () => {
   it('keeps the Recorrentes add action aligned with the title like Movimentações', () => {
     const recurringHeader = recurring.slice(recurring.indexOf('return <div className="flex flex-col gap-6">'), recurring.indexOf('<Tabs value={tab}'))
-    expect(shell).toContain('flex min-w-0 items-start justify-between gap-1.5')
-    expect(shell).toContain('min-w-0 flex-1 space-y-1')
-    expect(shell).toContain('flex shrink-0 justify-end')
-    expect(recurringHeader).toContain('flex min-w-0 flex-wrap items-start justify-between gap-1.5')
-    expect(recurringHeader).toContain('min-w-min flex-1')
-    expect(recurringHeader).toContain('flex shrink-0 justify-end')
-    expect(recurringHeader).not.toContain('items-center')
+    expect(shell).toMatch(/<ContextHeading\s+level=\{1\}\s+title="Movimentações"/)
+    expect(shell).toContain('actions={<MovementsAddFlow />}')
+    expect(recurringHeader).toMatch(/<ContextHeading\s+level=\{1\}\s+title="Recorrentes"/)
+    expect(recurringHeader).toContain('actions={<Button ')
     expect(recurringHeader).toContain('Receitas e despesas que se repetem, sem precisar recriar todo mês.')
     expect(recurringHeader).toContain('onClick={() => handleOpenChange(true)}')
   })
@@ -62,7 +59,7 @@ describe('Movements shell and obligations presentation parity', () => {
   })
 
   it('keeps one shell authority for title, subtitle, CTA target, switch, divider, and vertical rhythm', () => {
-    expect(shell.match(/<h1 /g)).toHaveLength(1)
+    expect(shell.match(/<ContextHeading\s+level=\{1\}/g)).toHaveLength(1)
     expect(shell.match(/Acompanhe o que aconteceu/g)).toHaveLength(1)
     expect(shell).toContain('<MovementsAddFlow />')
     expect(shell).toContain('<section className="space-y-4">')

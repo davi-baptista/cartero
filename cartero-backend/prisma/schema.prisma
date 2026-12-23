@@ -52,6 +52,7 @@ model User {
   recurringExpenseOccurrenceExclusions RecurringExpenseOccurrenceExclusion[]
   salaryHistory     SalaryHistory[]
   personSettlementGroups PersonSettlementGroup[]
+  projects         Project[]
 }
 
 /// Renda mensal recorrente ao longo do tempo.
@@ -291,8 +292,31 @@ model Transaction {
   invoiceSettlement InvoiceSettlement?
   resalePurchase    ProductSale?  @relation("ResalePurchase")
   resaleIncome      ProductSale?  @relation("ResaleIncome")
+  projectEntry      ProjectEntry?
 
   @@index([userId, parentId])
+}
+
+model Project {
+  id        String         @id @default(uuid())
+  userId    String
+  name      String
+  createdAt DateTime       @default(now())
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  entries   ProjectEntry[]
+
+  @@unique([userId, name])
+}
+
+model ProjectEntry {
+  transactionId          String      @id
+  projectId              String
+  /// Compra avulsa ou raiz da série. A chave sobrevive à remoção da primeira parcela.
+  appliedToPurchaseGroup String?
+  transaction            Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  project                Project     @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId, appliedToPurchaseGroup])
 }
 
 model ProductSale {

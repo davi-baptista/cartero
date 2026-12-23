@@ -31,6 +31,8 @@ describe('category requests', () => {
     await createCategory({ name: 'Cinema' })
 
     const [[, first], [, second]] = vi.mocked(api.post).mock.calls
+    expect.assert(typeof first === 'object' && first !== null && 'color' in first)
+    expect.assert(typeof second === 'object' && second !== null && 'color' in second)
     expect(first.color).not.toBe(second.color)
   })
 

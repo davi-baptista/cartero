@@ -5,6 +5,7 @@ import { useMutation, useQueryClient, useQuery } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { Eye, EyeOff } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { ContextHeading } from '@/components/ui/context-heading'
 import { Input } from '@/components/ui/input'
 import { CurrencyInput } from '@/components/ui/currency-input'
 import { Label } from '@/components/ui/label'
@@ -457,13 +458,7 @@ export default function ProfilePage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Page header */}
-      <div>
-        <h1 className="text-2xl font-semibold tracking-tight">Meu perfil</h1>
-        <p className="mt-0.5 text-sm text-muted-foreground">
-          Gerencie seus dados pessoais e preferências
-        </p>
-      </div>
+      <ContextHeading level={1} title="Meu perfil" description="Gerencie seus dados pessoais e preferências" />
 
       <div className="flex max-w-xl flex-col gap-4">
         {/* Dados pessoais */}

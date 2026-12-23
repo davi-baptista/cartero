@@ -19,7 +19,7 @@ const primaryDestinations = destinations.filter(({ href }) => (
 ))
 const moreDestinations = [
   ...destinations.filter(({ href }) => href === '/budget'),
-  ...destinations.filter(({ href }) => href === '/recurring' || href === '/commitments' || href === '/categories'),
+  ...destinations.filter(({ href }) => href === '/recurring' || href === '/commitments' || href === '/projects' || href === '/categories'),
   { href: '/profile', label: 'Meu perfil', icon: CircleUserRound },
 ]
 

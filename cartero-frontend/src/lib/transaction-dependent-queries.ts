@@ -72,6 +72,7 @@ export function invalidateTransactionDependents(
 ) {
   /* A lista do Extrato, em qualquer recorte de período ou filtro. */
   qc.invalidateQueries({ queryKey: ['transactions'] })
+  qc.invalidateQueries({ queryKey: ['projects'] })
   /* Read model paginado usado pela view nova de Movimentações. */
   qc.invalidateQueries({ queryKey: ['movement-statement'] })
 

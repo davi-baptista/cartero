@@ -10,7 +10,7 @@ describe('dashboard navigation grouping', () => {
     expect(navSections.map(({ label, items }) => [label, items.map(({ href }) => href)])).toEqual([
       [undefined, ['/overview']],
       ['Operações', ['/movements', '/recurring']],
-      ['Acompanhamento', ['/budget', '/commitments']],
+      ['Acompanhamento', ['/budget', '/commitments', '/projects']],
       ['Contas', ['/banks', '/persons']],
       ['Organização', ['/categories']],
     ])
@@ -37,6 +37,7 @@ describe('dashboard navigation grouping', () => {
     ['/recurring?tab=expenses', 'Operações'],
     ['/budget', 'Acompanhamento'],
     ['/commitments', 'Acompanhamento'],
+    ['/projects', 'Acompanhamento'],
     ['/banks', 'Contas'],
     ['/banks/abc/invoices', 'Contas'],
     ['/persons', 'Contas'],

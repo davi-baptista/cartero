@@ -43,10 +43,12 @@ import { getCategories } from '@/services/categories.service'
 import { formatCurrency, formatDate, isExpense, TRANSACTION_TYPE_LABELS } from '@/lib/formatters'
 import { API_ERROR_CODES, apiErrorDetail, apiErrorMessage, apiErrorStatus, isApiErrorCode } from '@/lib/api-error'
 import { resolveCategoryIcon } from '@/lib/category-icons'
-import { FinancialListRow, ROW_AMOUNT_CLASS, ROW_HIGHLIGHT_CLASS, ROW_TRAILING_META_CLASS } from '@/components/ui/financial-list-row'
+import { FinancialListRow, ROW_AMOUNT_TONE, ROW_HIGHLIGHT_CLASS, ROW_TRAILING_META_CLASS } from '@/components/ui/financial-list-row'
 import { FinancialAvatar } from '@/components/ui/financial-avatar'
 import { FinancialRowList } from '@/components/ui/drawer-section'
 import { TransactionDetailsDrawer } from '@/components/transaction-details-drawer'
+import { TransactionAmount } from '@/components/transaction-amount'
+import { TransactionProjectField } from '@/components/transaction-project-field'
 import { cn } from '@/lib/utils'
 import { useHighlight } from '@/lib/use-highlight'
 import {
@@ -95,23 +97,11 @@ function stripInstallmentSuffix(tx: Transaction): string {
 
 // ─── Sub-components ──────────────────────────────────────────────────────────
 
-/**
- * O valor da row, na escala e nas cores canônicas.
- *
- * Tinha uma variante `size="sm"` (`text-sm font-medium`) usada só no bloco
- * mobile: no celular — onde a lista é mais consultada — o valor do Extrato
- * aparecia menor e mais fraco que o das outras telas. A variante saiu; o
- * tamanho agora é um só.
- *
- * A cor da entrada também vinha de `--color-income`, um verde mais claro e
- * saturado que o `text-receivable` das demais listas. Passou a usar o token
- * compartilhado.
- */
-function AmountDisplay({ amount, type, isRefund = false }: { amount: number; type: TransactionType; isRefund?: boolean }) {
-  const expense = isExpense(type, isRefund)
-  const formatted = formatCurrency(amount)
-  if (type === TransactionType.PRODUCT_SALE) return <span className={ROW_AMOUNT_CLASS}>{formatted}</span>
-  return <span className={ROW_AMOUNT_CLASS}>{expense ? `−${formatted}` : `+${formatted}`}</span>
+function TransactionAvatar({ type, isRefund }: Pick<Transaction, 'type' | 'isRefund'>) {
+  const Icon = TRANSACTION_TYPE_ICONS[type]
+  const iconTone = isExpense(type, isRefund) ? 'text-muted-foreground' : ROW_AMOUNT_TONE.in
+
+  return <FinancialAvatar tone="neutral" icon={<Icon className={cn('size-4.5 sm:size-5', iconTone)} />} />
 }
 
 /** One compact metadata line; generic transaction type stays in filters/details. */
@@ -155,8 +145,6 @@ function TransactionRow({
   isHighlighted?: boolean
   highlightRef?: (node: HTMLElement | null) => void
 }) {
-  const Icon = TRANSACTION_TYPE_ICONS[tx.type]
-
   return (
     <FinancialListRow
       variant="page"
@@ -168,23 +156,18 @@ function TransactionRow({
         status do lançamento; este apaga sozinho depois de alguns segundos.
       */
       className={cn(isHighlighted && ROW_HIGHLIGHT_CLASS)}
-      leading={
-        <FinancialAvatar
-          tone="neutral"
-          icon={<Icon className="size-4.5 text-muted-foreground sm:size-5" />}
-        />
-      }
+      leading={<TransactionAvatar type={tx.type} isRefund={tx.isRefund} />}
       title={tx.title}
       meta={<StatementTransactionMeta tx={tx} />}
       trailing={
         <>
-          <AmountDisplay amount={tx.amount} type={tx.type} isRefund={tx.isRefund} />
+          <TransactionAmount amount={tx.amount} type={tx.type} isRefund={tx.isRefund} />
           <span className={ROW_TRAILING_META_CLASS}>{formatDate(tx.date)}</span>
         </>
       }
       trailingCompact={
         <span className="flex flex-col items-end gap-1">
-          <AmountDisplay amount={tx.amount} type={tx.type} isRefund={tx.isRefund} />
+          <TransactionAmount amount={tx.amount} type={tx.type} isRefund={tx.isRefund} />
           <span className={ROW_TRAILING_META_CLASS}>{formatDate(tx.date)}</span>
         </span>
       }
@@ -222,7 +205,6 @@ function InstallmentGroup({
   const [showAll, setShowAll] = useState(
     highlightedIndex >= VISIBLE_INSTALLMENTS,
   )
-  const Icon = TRANSACTION_TYPE_ICONS[root.type]
   const count = getInstallmentCount(root) ?? installments.length
   const total = installments.reduce((sum, tx) => sum + tx.amount, 0)
   const baseTitle = stripInstallmentSuffix(root)
@@ -236,12 +218,7 @@ function InstallmentGroup({
         variant="page"
         onView={() => onView(root)}
         ariaLabel={`Ver detalhes de ${baseTitle}`}
-        leading={
-          <FinancialAvatar
-            tone="neutral"
-            icon={<Icon className="size-4.5 text-muted-foreground sm:size-5" />}
-          />
-        }
+        leading={<TransactionAvatar type={root.type} isRefund={root.isRefund} />}
         title={baseTitle}
         titleAdornment={
           <span className="shrink-0 text-[11px] font-medium text-primary/70 dark:text-primary">{count}x</span>
@@ -249,13 +226,13 @@ function InstallmentGroup({
         meta={<StatementTransactionMeta tx={root} />}
         trailing={
           <>
-            <AmountDisplay amount={total} type={root.type} isRefund={root.isRefund} />
+            <TransactionAmount amount={total} type={root.type} isRefund={root.isRefund} />
             <span className={ROW_TRAILING_META_CLASS}>{formatDate(root.date)}</span>
           </>
         }
         trailingCompact={
           <span className="flex flex-col items-end gap-1">
-            <AmountDisplay amount={total} type={root.type} isRefund={root.isRefund} />
+            <TransactionAmount amount={total} type={root.type} isRefund={root.isRefund} />
             <span className={ROW_TRAILING_META_CLASS}>{formatDate(root.date)}</span>
           </span>
         }
@@ -1161,6 +1138,10 @@ export default function TransactionsPage() {
           }
           showInvoiceSettlement={Boolean(detailEntity.personSettlementGroupId)}
         >
+          {detailEntity.type !== TransactionType.INVOICE_PAYMENT && !detailEntity.personSettlementGroupId &&
+            !detailEntity.paymentDebt && !detailEntity.paymentReceivable && (
+              <TransactionProjectField transactionId={detailEntity.id} />
+            )}
           <ResaleDetails
             transactionId={detailEntity.id}
             onOpenTransaction={openRelatedTransaction}

@@ -10,7 +10,7 @@ import {
 const overview = readFileSync(
   resolve(__dirname, '../app/(dashboard)/overview/page.tsx'),
   'utf8',
-)
+).replaceAll('\r\n', '\n')
 const details = readFileSync(
   resolve(__dirname, '../components/overview-contextual-details.tsx'),
   'utf8',

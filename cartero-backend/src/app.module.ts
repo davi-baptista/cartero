@@ -23,6 +23,7 @@ import { CommitmentsModule } from './commitments/commitments.module';
 import { RecurringIncomeModule } from './recurring-income/recurring-income.module';
 import { RecurringExpenseModule } from './recurring-expense/recurring-expense.module';
 import { ObligationsModule } from './obligations/obligations.module';
+import { ProjectsModule } from './projects/projects.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { ObligationsModule } from './obligations/obligations.module';
     RecurringIncomeModule,
     RecurringExpenseModule,
     ObligationsModule,
+    ProjectsModule,
     ScheduleModule.forRoot(),
   ],
   providers: [AppScheduler],

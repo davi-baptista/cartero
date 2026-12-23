@@ -13,7 +13,7 @@ import {
 } from './obligation-highlight'
 
 const client = readFileSync(new URL('../app/(dashboard)/movements/obligations/obligations-client.tsx', import.meta.url), 'utf8')
-const calendar = readFileSync(new URL('./calendar-events.ts', import.meta.url), 'utf8')
+const calendar = readFileSync(new URL('./calendar-events.ts', import.meta.url), 'utf8').replaceAll('\r\n', '\n')
 const overview = readFileSync(new URL('./overview-agenda.ts', import.meta.url), 'utf8')
 const statement = readFileSync(new URL('../app/(dashboard)/movements/statement/page.tsx', import.meta.url), 'utf8')
 const settlementRow = readFileSync(new URL('../components/ui/financial-settlement-row.tsx', import.meta.url), 'utf8')

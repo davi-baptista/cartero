@@ -94,7 +94,7 @@ describe('Recurring create drawer', () => {
     expect(flow).toContain('infoLabel="Sobre despesas recorrentes"')
     expect(flow).toContain('infoContent="Cadastre entradas que se repetem, como salário e aluguel recebido. Elas ficam previstas até você registrar o recebimento."')
     expect(flow).toContain('infoContent="Cadastre contas que se repetem, como aluguel, internet e assinaturas. Algumas são lançadas automaticamente; outras ficam em aberto até você registrar o pagamento."')
-    expect(flow.match(/<ContextHeading/g)).toHaveLength(2)
+    expect(flow.match(/<ContextHeading\s+title="(?:Receitas|Despesas) recorrentes"/g)).toHaveLength(2)
   })
 
   it('uses the Movements tab treatment with URL state and the shared financial row shell', () => {

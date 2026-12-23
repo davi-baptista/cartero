@@ -46,6 +46,13 @@ const pages: Array<{
     explanation: 'Algumas categorias são mantidas pelo Cartero.',
     action: 'Nova categoria',
   },
+  {
+    route: 'projects',
+    title: 'Projetos',
+    subtitle: 'Compras, vendas e custo líquido por projeto.',
+    explanation: 'O custo líquido desconta o valor total das vendas, inclusive as parcelas em aberto.',
+    action: 'Novo projeto',
+  },
 ]
 
 describe('page contextual help', () => {
@@ -67,24 +74,22 @@ describe('page contextual help', () => {
       infoContent: 'Entradas e saídas do período.',
       infoLabel: 'Sobre Orçamento',
     }
-    const page = renderToStaticMarkup(createElement(ContextHeading, { ...props, level: 1, className: 'min-w-min flex-1' }))
+    const page = renderToStaticMarkup(createElement(ContextHeading, { ...props, level: 1, actions: createElement('button', null, 'Ver período completo') }))
     const context = renderToStaticMarkup(createElement(ContextHeading, props))
 
     expect(page).toMatch(/<h1[^>]*>Orçamento<\/h1>/)
     expect(page).toMatch(/<button[^>]*aria-label="Sobre Orçamento"/)
     expect(page).toContain('inline-flex max-w-full items-center')
-    expect(page).toContain('min-w-min flex-1')
+    expect(page).toContain('flex min-w-0 flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-between')
+    expect(page.indexOf('Ver período completo')).toBeGreaterThan(page.indexOf('Resumo do período.'))
     expect(page.match(/<p[^>]*>/)?.[0]).not.toContain('whitespace-nowrap')
     expect(context).toMatch(/<h2[^>]*>Orçamento<\/h2>/)
   })
 
-  it.each(['banks', 'persons', 'categories', 'budget'])('%s lets the subtitle shrink before wrapping its action', (route) => {
+  it.each(['banks', 'persons', 'categories', 'budget', 'projects'])('%s delegates the page action to the shared responsive heading', (route) => {
     const source = readFileSync(new URL(`${dashboard}/${route}/page.tsx`, import.meta.url), 'utf8')
     const header = source.slice(source.indexOf('<ContextHeading'), source.indexOf('</Button>', source.indexOf('<ContextHeading')))
 
-    expect(header).toContain('className="min-w-min flex-1"')
-    expect(header).toContain('className="shrink-0"')
-    expect(header).not.toContain('w-full')
-    expect(source).toContain('flex flex-wrap items-start justify-between')
+    expect(header).toMatch(/actions=\{\s*<Button\b/)
   })
 })

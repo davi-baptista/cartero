@@ -3,13 +3,13 @@
 import { Pencil, Trash2 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
+import { TransactionAmount } from '@/components/transaction-amount'
 import { DetailDrawer, DetailFooter, DetailRow, DETAIL_ACTION_CLASS } from '@/components/ui/detail-drawer'
 import { bankDisplayName } from '@/lib/bank-display'
 import { resolveCategoryIcon } from '@/lib/category-icons'
-import { formatCurrency, formatDate, isExpense, TRANSACTION_TYPE_LABELS } from '@/lib/formatters'
+import { formatCurrency, formatDate, TRANSACTION_TYPE_LABELS } from '@/lib/formatters'
 import { belongsToSeries, installmentMetadata } from '@/lib/installment-series'
 import { transactionPersonContext } from '@/lib/transaction-person-context'
-import { ROW_AMOUNT_CLASS } from '@/components/ui/financial-list-row'
 import type { Transaction } from '@/types'
 import { TransactionType } from '@/types'
 
@@ -44,7 +44,6 @@ export function TransactionDetailsDrawer({
   const total = metadata?.count && series.length === metadata.count
     ? series.reduce((sum, item) => sum + item.amount, 0)
     : null
-  const expense = isExpense(transaction.type, transaction.isRefund)
   const deferredSale = transaction.type === TransactionType.PRODUCT_SALE
   const personContext = transactionPersonContext(transaction)
 
@@ -63,7 +62,7 @@ export function TransactionDetailsDrawer({
     >
       <div className="border-b border-border bg-muted/20 px-5 py-4">
         <p className="text-xs font-medium text-muted-foreground">{installment ? 'Valor desta parcela' : 'Valor'}</p>
-        <p className={`${ROW_AMOUNT_CLASS} mt-1`}>{deferredSale ? '' : expense ? '−' : '+'}{formatCurrency(transaction.amount)}</p>
+        <p className="mt-1"><TransactionAmount amount={transaction.amount} type={transaction.type} isRefund={transaction.isRefund} /></p>
         {transaction.isRefund && <p className="mt-1 text-[11px] text-primary">Estorno — reduz o total da fatura</p>}
       </div>
       <dl className="divide-y divide-border px-5">

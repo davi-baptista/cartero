@@ -1,5 +1,11 @@
 import { readFileSync } from 'node:fs'
+import { createElement } from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
+import { TransactionAmount } from '@/components/transaction-amount'
+import { ROW_AMOUNT_CLASS, ROW_AMOUNT_TONE } from '@/components/ui/financial-list-row'
+import { formatCurrency } from '@/lib/formatters'
+import { TransactionType } from '@/types'
 
 const PAGE = readFileSync(
   new URL('../app/(dashboard)/movements/statement/page.tsx', import.meta.url),
@@ -36,7 +42,11 @@ const MOTION_ROW = readFileSync(
 
 const transactionRow = PAGE.slice(
   PAGE.indexOf('function TransactionRow'),
-  PAGE.indexOf('/** Compra parcelada', PAGE.indexOf('function TransactionRow')),
+  PAGE.indexOf('function InstallmentGroup'),
+)
+const transactionAvatar = PAGE.slice(
+  PAGE.indexOf('function TransactionAvatar'),
+  PAGE.indexOf('function StatementTransactionMeta'),
 )
 
 describe('global movement statement page contract', () => {
@@ -59,7 +69,7 @@ describe('global movement statement page contract', () => {
 
   it('preserves shared row authorities, category context, and a single trailing date', () => {
     expect(PAGE).toContain('FinancialListRow')
-    expect(PAGE).toContain('ROW_AMOUNT_CLASS')
+    expect(transactionRow.match(/<TransactionAmount /g)).toHaveLength(2)
     expect(PAGE).toContain('ROW_TRAILING_META_CLASS')
     expect(PAGE).toContain('buildStatementMetadataSegments({')
     expect(PAGE).toContain('categoryName: tx.category?.name')
@@ -74,13 +84,28 @@ describe('global movement statement page contract', () => {
     expect(PAGE).toContain('onClose={() => detail.close()}')
   })
 
-  it('keeps receipt icons and both signed amounts neutral', () => {
-    expect(transactionRow).toContain('tone="neutral"')
-    expect(transactionRow).toContain('text-muted-foreground')
-    expect(PAGE).toContain('className={ROW_AMOUNT_CLASS}')
-    expect(PAGE).toContain('expense ? `−${formatted}` : `+${formatted}`')
+  it('uses the positive amount color on incoming icons over a neutral background', () => {
+    expect(transactionRow).toContain('<TransactionAvatar type={tx.type} isRefund={tx.isRefund} />')
+    expect(transactionAvatar).toContain('tone="neutral"')
+    expect(transactionAvatar).toContain("isExpense(type, isRefund) ? 'text-muted-foreground' : ROW_AMOUNT_TONE.in")
+  })
+
+  it('highlights both kinds of sale as positive', () => {
+    expect(transactionRow).toContain('meta={<StatementTransactionMeta tx={tx} />}')
+    expect(PAGE).toContain("fields.push('Venda a receber')")
     expect(PAGE).not.toContain('TRANSACTION_INCOME_ICON_COLOR')
     expect(PAGE).not.toContain('TRANSACTION_EXPENSE_ICON_COLOR')
+
+    for (const type of [TransactionType.INCOME, TransactionType.PRODUCT_SALE]) {
+      const amount = renderToStaticMarkup(createElement(TransactionAmount, { amount: 120, type }))
+      expect(amount).toContain(ROW_AMOUNT_CLASS)
+      expect(amount).toContain(ROW_AMOUNT_TONE.in)
+      expect(amount).toContain(`+ ${formatCurrency(120)}`)
+    }
+
+    const expense = renderToStaticMarkup(createElement(TransactionAmount, { amount: 500, type: TransactionType.PIX }))
+    expect(expense).not.toContain(ROW_AMOUNT_TONE.in)
+    expect(expense).toContain(`−${formatCurrency(500)}`)
   })
 
   it('uses the shared metadata typography and has no permanent description row', () => {
@@ -130,11 +155,9 @@ describe('global movement statement page contract', () => {
       PAGE.indexOf('{/* Type chips */}'),
     )
     expect(PAGE).not.toContain('Nova transaÃ§Ã£o')
+    expect(SHELL).toContain('<ContextHeading')
     expect(SHELL).toContain('<MovementsAddFlow />')
-    expect(SHELL).toContain('flex min-w-0 items-start justify-between gap-1.5')
-    expect(SHELL).toContain('min-w-0 flex-1 space-y-1')
-    expect(SHELL).toContain('flex shrink-0 justify-end')
-    expect(SHELL).toContain('break-words text-2xl')
+    expect(SHELL).toMatch(/<ContextHeading\s+level=\{1\}[\s\S]*?actions=\{<MovementsAddFlow \/>\}/)
     expect(filterToolbar).not.toContain('Nova transação')
     expect(PAGE).not.toContain('flex justify-end">')
   })
@@ -157,7 +180,7 @@ describe('global movement statement page contract', () => {
 
   it('shows the shared divider between the view switch and either view content', () => {
     expect(SHELL).toContain('className="space-y-2"')
-    expect(SHELL).toContain('<div className="pt-1">\n            <div aria-hidden className="border-t border-border/60" />\n          </div>')
+    expect(SHELL).toMatch(/<div className="pt-1">\s*<div aria-hidden className="border-t border-border\/60" \/>\s*<\/div>/)
     expect(SHELL).toMatch(/<div className="pt-2">\{children\}<\/div>\s*<\/section>/)
   })
 

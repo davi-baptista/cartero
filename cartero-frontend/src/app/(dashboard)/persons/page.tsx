@@ -375,24 +375,14 @@ export default function PersonsPage() {
 
   return (
     <div className="flex flex-col gap-6">
-      {/* Header */}
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <ContextHeading
-          className="min-w-min flex-1"
-          level={1}
-          title="Pessoas"
-          description="Contatos vinculados a dívidas e cobranças"
-          infoLabel="Sobre Pessoas"
-          infoContent="Vincule pessoas a valores a pagar e a receber. Abra uma pessoa para acompanhar pendências e o histórico relacionado ao mês."
-        />
-        <Button
-          className="shrink-0"
-          onClick={openNewPerson}
-        >
-          <Plus className="size-4" />
-          Nova pessoa
-        </Button>
-      </div>
+      <ContextHeading
+        level={1}
+        title="Pessoas"
+        description="Contatos vinculados a dívidas e cobranças"
+        infoLabel="Sobre Pessoas"
+        infoContent="Vincule pessoas a valores a pagar e a receber. Abra uma pessoa para acompanhar pendências e o histórico relacionado ao mês."
+        actions={<Button onClick={openNewPerson}><Plus aria-hidden="true" /> Nova pessoa</Button>}
+      />
 
       <div>
         <p className="text-[11px] font-medium text-muted-foreground">

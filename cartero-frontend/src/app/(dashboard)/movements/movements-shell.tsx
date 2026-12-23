@@ -3,6 +3,7 @@
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 import type { ReactNode } from 'react'
+import { ContextHeading } from '@/components/ui/context-heading'
 import { movementViewLinkClass } from '@/lib/movement-view-switch'
 import { MovementsAddFlow } from './movements-add-flow'
 
@@ -16,17 +17,13 @@ export function MovementsShell({ children }: { children: ReactNode }) {
 
   return (
     <section className="space-y-4">
-        <div className="flex min-w-0 items-start justify-between gap-1.5">
-          <div className="min-w-0 flex-1 space-y-1">
-            <h1 className="break-words text-2xl font-extrabold tracking-tight">Movimentações</h1>
-            <p className="text-sm text-muted-foreground">
-              Acompanhe o que aconteceu e o que ainda está por vir
-            </p>
-          </div>
-          <div className="flex shrink-0 justify-end">
-            <MovementsAddFlow />
-          </div>
-        </div>
+        <ContextHeading
+          level={1}
+          title="Movimentações"
+          description="Acompanhe o que aconteceu e o que ainda está por vir"
+          actions={<MovementsAddFlow />}
+          actionsClassName="hidden md:flex"
+        />
 
         <div className="space-y-2">
           <nav
