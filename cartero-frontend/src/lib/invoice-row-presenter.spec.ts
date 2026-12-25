@@ -8,21 +8,6 @@ import {
 import { BANK_TRAILING_LABEL, BANK_TRAILING_TONE } from './bank-invoice-selection'
 import { InvoiceStatus } from '@/types'
 
-/**
- * ══════════════════════════════════════════════════════════════════════════
- * A mesma fatura, a mesma row — nas duas telas
- * ══════════════════════════════════════════════════════════════════════════
- *
- * Bancos e a seção Faturas do Orçamento montavam a row por caminhos
- * diferentes, e divergiam num ponto difícil de notar: o prazo de uma fatura
- * PAGA saía verde em Bancos e cinza no Orçamento.
- *
- * A causa não era um helper errado — `invoiceTimingClass` devolve muted para
- * `PAID` de propósito. Bancos corrigia com uma condicional dentro do JSX, e
- * ERA ELA a policy real, num lugar onde ninguém que consumisse o helper a
- * encontraria.
- */
-
 const ler = (caminho: string) =>
   readFileSync(new URL(caminho, import.meta.url), 'utf-8')
 const semComentarios = (s: string) =>
@@ -105,17 +90,12 @@ describe('os quatro estados persistidos', () => {
   })
 })
 
-describe('a regressão corrigida: prazo de fatura paga', () => {
-  it('PAGA tinge o prazo com o MESMO verde do trailing', () => {
-    /*
-      "Venceu em 27/09" ao lado de "PAGA" em verde fala do mesmo fato
-      resolvido. Saindo cinza, a linha parecia meio-concluída.
-    */
+describe('tons do prazo e do estado da fatura', () => {
+  it('mostra a data da fatura quitada em cinza e o estado Paga em verde', () => {
     const p = invoiceRowPresentation(fatura(InvoiceStatus.PAID), HOJE)
 
-    expect(p.timingTone).toBe('text-paid')
-    expect(p.timingTone).toBe(p.statusTone)
-    expect(p.timingTone).toBe(BANK_TRAILING_TONE.paid)
+    expect(p.timingTone).toBe('text-muted-foreground')
+    expect(p.statusTone).toBe(BANK_TRAILING_TONE.paid)
   })
 
   it('não é um verde novo', () => {
@@ -123,12 +103,7 @@ describe('a regressão corrigida: prazo de fatura paga', () => {
     expect(BANK_TRAILING_TONE.paid).toBe('text-paid')
   })
 
-  it('o verde é EXCEÇÃO, não substitui a régua de prazo', () => {
-    /*
-      O risco da correção é pintar tudo de verde. Os outros estados continuam
-      com a régua temporal: vermelho no atraso, âmbar em ≤7 dias, neutro no
-      resto.
-    */
+  it('distingue uma fatura vencida de um prazo distante', () => {
     const vencida = invoiceRowPresentation(
       fatura(InvoiceStatus.OVERDUE, { close: 1, due: 5 }),
       HOJE,
@@ -194,10 +169,6 @@ describe('as duas telas consomem a MESMA autoridade', () => {
   })
 
   it('nenhuma das duas decide o tom localmente', () => {
-    /*
-      O assert que impede a divergência de voltar: a condicional
-      `status === PAID ? verde : régua` era a policy, e vivia no JSX de Bancos.
-    */
     for (const [nome, code] of [
       ['banks', BANKS],
       ['budget', BUDGET],

@@ -1172,7 +1172,9 @@ export function PersonStatementDrawer({
                   </DrawerSummaryMeta>
                 )}
                 {cardCompetencia.settledNote && (
-                  <div className="mt-2"><DrawerCompletionStatus>{cardCompetencia.settledNote}</DrawerCompletionStatus></div>
+                  <div className="mt-2">
+                    <DrawerCompletionStatus><span className="text-muted-foreground">{cardCompetencia.settledNote}</span></DrawerCompletionStatus>
+                  </div>
                 )}
               </DrawerSummaryCard>
 

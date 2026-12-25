@@ -486,34 +486,16 @@ describe('os rótulos de ciclo NÃO são mais renderizados', () => {
   })
 })
 
-describe('a fatura paga tinge o prazo de verde', () => {
+describe('metadados de prazo e composição em Bancos', () => {
   const PAGE = readFileSync(
     new URL('../app/(dashboard)/banks/page.tsx', import.meta.url),
     'utf-8',
   )
   const code = PAGE.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
 
-  it('usa a MESMA cor do trailing "Paga"', () => {
-    /*
-      "Venceu em 10/09" saía cinza ao lado de "PAGA" em verde, e os dois falam
-      do mesmo fato resolvido. Sem inventar tom: é o `BANK_TRAILING_TONE.paid`.
-    */
-    /*
-      A condicional saiu do JSX para o presenter — era ELA a policy real, e
-      vivia num lugar onde quem consumisse o helper não a encontraria. Foi
-      exatamente por isso que o Orçamento divergiu.
-    */
-    const presenter = ler('./invoice-row-presenter.ts')
-    expect(presenter).toContain('BANK_TRAILING_TONE.paid')
-    expect(presenter).toContain("state === 'paid'")
+  it('usa o tom de prazo compartilhado na metadata', () => {
     expect(code).toContain('apresentacao.timingTone')
-  })
-
-  it('as outras faturas continuam com a cor da urgência', () => {
-    /* O verde é exceção para o resolvido, não substituto da régua de prazo. */
-    expect(ler('./invoice-row-presenter.ts')).toContain(
-      'invoiceTimingClass(invoice, today)',
-    )
+    expect(ler('./invoice-row-presenter.ts')).toContain('timingTone: invoiceTimingClass(invoice, today)')
   })
 
   it('o azul informativo identifica só a parte de outras pessoas', () => {

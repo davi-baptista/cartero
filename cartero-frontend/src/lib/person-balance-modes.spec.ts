@@ -156,9 +156,9 @@ describe('P5-P8: SETTLED usa histórico', () => {
     expect(rowSubtext('finalBalance', null, null)).toBe('Acerto concluído')
   })
 
-  it('o verde de conclusão vale para o trailing e a metadata', () => {
+  it('usa cinza para a data do histórico e verde para o saldo final', () => {
     expect(PERSON_ROW_TONE.finalBalance).toBe('text-paid')
-    expect(rowSubtextTone('finalBalance', null)).toBe('text-paid')
+    expect(rowSubtextTone('finalBalance', null)).toBe('text-muted-foreground')
   })
 
   it('P7/§7: o trailing NÃO diz mais RECEBIDO nem PAGO', () => {

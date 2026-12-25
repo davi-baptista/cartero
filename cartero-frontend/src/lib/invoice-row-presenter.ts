@@ -7,41 +7,7 @@ import {
 import { invoiceTimingClass, invoiceTimingLabel } from '@/lib/invoice-timing'
 import { InvoiceStatus } from '@/types'
 
-/**
- * ══════════════════════════════════════════════════════════════════════════
- * A row de fatura, decidida em UM lugar
- * ══════════════════════════════════════════════════════════════════════════
- *
- * A mesma fatura aparece em Bancos e na seção Faturas do Orçamento, e as duas
- * telas montavam a row por caminhos diferentes. O resultado divergiu num ponto
- * específico e difícil de notar:
- *
- *   Bancos      Inter · Venceu em 10/09/2026 [VERDE]   R$ 10,00   PAGA
- *   Orçamento   Inter · Venceu em 10/09/2026 [cinza]   R$ 10,00   PAGA
- *
- * A causa não era um helper errado: `invoiceTimingClass` devolve
- * `text-muted-foreground` para `PAID` — um ciclo quitado não tem prazo a
- * cumprir, e a cor dele vem do status. Bancos corrigia isso com uma
- * condicional DENTRO do JSX, trocando o tom por `text-paid` quando pago.
- *
- * Aquela condicional era a policy real, e vivia num lugar onde ninguém que
- * consumisse o helper a encontraria. Este módulo a transforma na autoridade
- * única: as duas telas passam a pedir o mesmo objeto e não têm mais como
- * divergir.
- *
- * ── A anatomia que as duas compartilham ──
- *
- *   nome                        ← identidade
- *   prazo                       ← o que acontece temporalmente
- *                    valor      ← quanto (sempre NEUTRO)
- *                    estado     ← o fato persistido
- *
- * ── Por que o valor nunca entra aqui ──
- *
- * R$ 1.940,95 é o mesmo número pago ou não. A cor informa ESTADO, e o estado
- * tem dois lugares próprios: o prazo e o trailing. Este presenter devolve tom
- * para os dois e para nada mais — não há como uma tela pedir "a cor do valor".
- */
+/** Prazo e estado compartilhados pelas listas de faturas em Bancos e no Orçamento. */
 
 export interface InvoiceRowPresentation {
   /** Prazo abaixo do nome — "Fecha em 4d", "Venceu em 10/09/2026". */
@@ -92,21 +58,7 @@ export function invoiceRowPresentation(
 
   return {
     timingLabel: invoiceTimingLabel(invoice, today),
-    /*
-      ── Fatura paga tinge o prazo de verde ──
-
-      "Venceu em 10/09" ao lado de "PAGA" fala do MESMO fato resolvido, e sair
-      cinza fazia a linha parecer meio-concluída. Com a cor compartilhada ela
-      se lê como encerrada de relance — e não é um tom inventado: é o mesmo
-      `text-paid` do trailing.
-
-      Nos outros estados vale a régua temporal (`invoiceTimingClass`): vermelho
-      no atraso, âmbar em ≤7 dias, neutro no resto.
-    */
-    timingTone:
-      state === 'paid'
-        ? BANK_TRAILING_TONE.paid
-        : invoiceTimingClass(invoice, today),
+    timingTone: invoiceTimingClass(invoice, today),
     statusLabel: BANK_TRAILING_LABEL[state],
     statusTone: BANK_TRAILING_TONE[state],
     state,

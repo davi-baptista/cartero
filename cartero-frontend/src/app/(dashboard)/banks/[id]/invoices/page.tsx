@@ -766,7 +766,7 @@ export default function BankInvoicesPage() {
           {/* ── Histórico ──────────────────────────────────────────────── */}
           {paidInvoices.length > 0 && (
             <div>
-              <p className="mb-2 text-[11px] font-medium text-paid/90">Histórico</p>
+              <p className="mb-2 text-[11px] font-medium text-muted-foreground">Histórico</p>
               <div className="border-t border-border">
                 {paidInvoices.slice(0, PAID_VISIBLE).map((invoice, i) => (
                   <MotionRow key={invoice.id} index={i}>

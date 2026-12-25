@@ -149,23 +149,6 @@ function BankRow({
         */
         meta={
           invoice ? (
-            /*
-              A cor vem da URGÊNCIA, não do status: "Fecha amanhã" e "Fecha em
-              12d" saíam no mesmo cinza, e o prazo — a razão de a lista existir
-              — só aparecia para quem lesse o número.
-
-              Só as pontas ganham cor (atrasado, ≤2 dias). O que não é urgente
-              continua muted: pintar tudo encheria a lista de tons sem
-              hierarquia.
-            */
-            /*
-              Fatura paga tinge o prazo de verde também.
-
-              "Venceu em 10/09" saía cinza ao lado de "PAGA" em verde, e os
-              dois falam do MESMO fato resolvido. Com a cor compartilhada, a
-              linha inteira se lê como concluída de relance — sem inventar
-              tom: é o mesmo `text-paid` do trailing.
-            */
             <span className={cn('truncate', apresentacao.timingTone)}>
               {apresentacao.timingLabel}
             </span>

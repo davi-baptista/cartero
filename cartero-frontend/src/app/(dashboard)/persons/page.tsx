@@ -537,17 +537,6 @@ export default function PersonsPage() {
                 ),
                 balance.settledAt,
               )
-              /*
-                O tom segue o ESTADO da row, não só o prazo.
-
-                Resolvido usa o verde de conclusão — o mesmo do trailing e o
-                mesmo que Bancos aplica ao "Venceu em" de uma fatura paga.
-                Antes saía neutro, e a row ficava meio-concluída: "Quitado em
-                18/08" em cinza ao lado de `PAGO` em verde.
-
-                Aberto mantém a régua canônica de urgência (vermelho no
-                atraso, âmbar em ≤7 dias, neutro no resto).
-              */
               const prazoTone = rowSubtextTone(status, displayItem)
 
               /*

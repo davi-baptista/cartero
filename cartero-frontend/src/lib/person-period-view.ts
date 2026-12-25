@@ -415,23 +415,13 @@ export function subtextTone(
   }
 }
 
-/**
- * O tom do subtexto da row, pelo seu ESTADO.
- *
- * `subtextTone` responde sobre um PRAZO, e uma row resolvida não tem prazo: o
- * `nextItem` dela pode estar preenchido (item de outra competência), e aplicar
- * a régua temporal ali pintaria de vermelho uma linha que diz `PAGO`.
- *
- * Resolvido usa `ROW_RESOLVED_TONE` — o mesmo verde do trailing, e o mesmo que
- * Bancos aplica ao "Venceu em" de uma fatura paga. Os dois falam do mesmo
- * fato, e sair em cores diferentes fazia a row parecer meio-concluída.
- */
+/** A data de quitação fica em cinza. Prazos em aberto seguem a régua de urgência. */
 export function rowSubtextTone(
   status: PersonRowStatus,
   item: NextSettlementItem | null,
   today?: Date,
 ): string {
-  if (isResolvedStatus(status)) return ROW_RESOLVED_TONE
+  if (isResolvedStatus(status)) return 'text-muted-foreground'
 
   return subtextTone(item, today)
 }

@@ -14,7 +14,7 @@ describe('obligations section totals presentation', () => {
     expect(obligationDateTone('pending', '2026-12-27', today)).toBe('text-pending')
     expect(obligationDateTone('pending', '2026-12-28', today)).toBe('text-muted-foreground')
     expect(obligationDateTone('pending', null, today)).toBe('text-muted-foreground')
-    expect(obligationDateTone('paid', '2026-12-19', today)).toBe('text-paid')
+    expect(obligationDateTone('paid', '2026-12-19', today)).toBe('text-muted-foreground')
   })
 
   it('formats positive, negative, and zero net totals as one neutral value', () => {

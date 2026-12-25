@@ -364,7 +364,7 @@ describe('parte C: a geometria das seções tem uma autoridade', () => {
     expect(FATURA).toContain('accountCivilDayOf(invoice.settlement.paidAt, user?.timeZone ?? null)')
     expect(FATURA).toContain('invoiceSummaryStatusPresentation')
     expect(FATURA).toContain('DrawerCompletionStatus')
-    expect(PESSOA).toContain('<DrawerCompletionStatus>{cardCompetencia.settledNote}</DrawerCompletionStatus>')
+    expect(PESSOA).toContain('<DrawerCompletionStatus><span className="text-muted-foreground">{cardCompetencia.settledNote}</span></DrawerCompletionStatus>')
   })
 
   it('valores da Invoice são neutros e o sinal permanece na transação', () => {
